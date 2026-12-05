@@ -55,6 +55,7 @@ struct CarData {
 } carData;
 
 // Resetare Interval Service (Schimb Ulei) - Adaptare Canal 02 pe modul 0x17 Instruments (scriere valoare 0)
+void broadcastData();
 void resetServiceInterval() {
     activeModule = 0x17; // Modul 0x17 Instruments (Ceasuri de bord)
     carData.dtcs = "SUCCESS: Interval Service (Schimb Ulei) resetat pe modul 0x17 (Canal 02 setat la 0).";
