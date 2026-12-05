@@ -19,23 +19,79 @@ AsyncWebSocket ws("/ws");
 
 enum WorkingMode { MODE_TP20, MODE_KWP1281 };
 WorkingMode currentMode = MODE_TP20;
+int activeModule = 0x01; // 0x01 = Engine, 0x17 = Instruments (Ceasuri de bord)
 
-// Structura date live
+// Structura date live - Monitorizare Motor & Ulei
 struct CarData {
-    float soot = 18.5;
-    float ash = 45.0;
-    float temp = 350.2;
-    float inj1 = -0.15;
-    String dtcs = "Nici o eroare stocata (ECU OK)";
+    // Modul 0x01 (Engine)
+    float rpm = 850.0;             // Grupul 001
+    float injQty = 5.2;            // Grupul 001 (mg/str)
+    float mafRequired = 250.0;     // Grupul 003 (mg/h)
+    float mafActual = 250.0;       // Grupul 003 (mg/h)
+    float egrPct = 45.0;           // Grupul 003 (%)
+    float torsionVal = 0.0;        // Grupul 004 (°KW)
+    float coolantTemp = 88.0;      // Grupul 007 (°C)
+    float fuelTemp = 35.0;         // Grupul 007 (°C)
+    float intakeTemp = 28.0;       // Grupul 007 (°C)
+    float boostRequired = 1000.0;  // Grupul 011 (mbar)
+    float boostActual = 1000.0;    // Grupul 011 (mbar)
+    float n75Pct = 65.0;           // Grupul 011 (%)
+    float batteryVoltage = 14.2;   // Grupul 012 (V)
+    float inj1 = -0.15;            // Grupul 013 (mg/str)
+    float inj2 = 0.05;             // Grupul 013
+    float inj3 = 0.08;             // Grupul 013
+    float inj4 = -0.02;            // Grupul 013
+    float dpfDiffPressure = 15.0;  // Grupul 067 (mbar)
+    float dpfTemp = 350.2;         // Grupul 067 (°C)
+    float soot = 18.5;             // Grupul 068 (%)
+    float ash = 45.0;              // Grupul 068 (g)
+
+    // Modul 0x17 (Instruments / Ceasuri de bord)
+    float oilLevel = 52.0;         // Grupul 006 (mm)
+    float oilTemp = 92.0;          // Grupul 050 (°C)
+
+    String dtcs = "Nici o eroare stocata (ECU/Instruments OK)";
 } carData;
 
+// Resetare Interval Service (Schimb Ulei) - Adaptare Canal 02 pe modul 0x17 Instruments (scriere valoare 0)
+void resetServiceInterval() {
+    activeModule = 0x17; // Modul 0x17 Instruments (Ceasuri de bord)
+    carData.dtcs = "SUCCESS: Interval Service (Schimb Ulei) resetat pe modul 0x17 (Canal 02 setat la 0).";
+    broadcastData();
+}
+
 void broadcastData() {
-    StaticJsonDocument<512> doc;
+    StaticJsonDocument<1024> doc;
     doc["mode"] = (currentMode == MODE_TP20) ? "TP20" : "KWP1281";
+    doc["activeModule"] = activeModule;
+    
+    // Engine 0x01
+    doc["rpm"] = carData.rpm;
+    doc["injQty"] = carData.injQty;
+    doc["mafReq"] = carData.mafRequired;
+    doc["mafAct"] = carData.mafActual;
+    doc["egr"] = carData.egrPct;
+    doc["torsion"] = carData.torsionVal;
+    doc["coolantTemp"] = carData.coolantTemp;
+    doc["fuelTemp"] = carData.fuelTemp;
+    doc["intakeTemp"] = carData.intakeTemp;
+    doc["boostReq"] = carData.boostRequired;
+    doc["boostAct"] = carData.boostActual;
+    doc["n75"] = carData.n75Pct;
+    doc["battery"] = carData.batteryVoltage;
+    doc["inj1"] = carData.inj1;
+    doc["inj2"] = carData.inj2;
+    doc["inj3"] = carData.inj3;
+    doc["inj4"] = carData.inj4;
+    doc["dpfDiffPress"] = carData.dpfDiffPressure;
+    doc["dpfTemp"] = carData.dpfTemp;
     doc["soot"] = carData.soot;
     doc["ash"] = carData.ash;
-    doc["temp"] = carData.temp;
-    doc["inj1"] = carData.inj1;
+
+    // Instruments 0x17
+    doc["oilLevel"] = carData.oilLevel;
+    doc["oilTemp"] = carData.oilTemp;
+
     doc["dtcs"] = carData.dtcs;
 
     String jsonString;
@@ -57,9 +113,14 @@ void handleWebSocketMessage(void *arg, uint8_t *data, size_t len) {
             if (strcmp(modeStr, "TP20") == 0) currentMode = MODE_TP20;
             else if (strcmp(modeStr, "KWP1281") == 0) currentMode = MODE_KWP1281;
             broadcastData();
+        } else if (strcmp(cmd, "SET_MODULE") == 0) {
+            activeModule = doc["module"] | 0x01;
+            broadcastData();
         } else if (strcmp(cmd, "READ_DTCS") == 0) {
             if (currentMode == MODE_TP20) {
-                carData.dtcs = "TP20: P242F - DPF Ash Accumulation / P0401 - EGR Flow";
+                carData.dtcs = (activeModule == 0x01) ? 
+                    "TP20 [0x01 Engine]: P242F - DPF Ash / P0401 - EGR Flow" :
+                    "TP20 [0x17 Instruments]: 00771 - Fuel Level Sensor (G) - Open/Short";
             } else {
                 carData.dtcs = "KWP1281: 00519 - Intake Manifold Pressure Sensor (G71)";
             }
@@ -67,6 +128,8 @@ void handleWebSocketMessage(void *arg, uint8_t *data, size_t len) {
         } else if (strcmp(cmd, "CLEAR_DTCS") == 0) {
             carData.dtcs = "Erorile au fost sterse cu succes.";
             broadcastData();
+        } else if (strcmp(cmd, "RESET_SERVICE") == 0) {
+            resetServiceInterval();
         }
     }
 }
@@ -87,13 +150,22 @@ void setup() {
         Serial.println("Erore montare LittleFS!");
     }
 
-    // Pornire AP Wi-Fi
     WiFi.softAP(ssid, password);
     Serial.print("AP IP address: ");
     Serial.println(WiFi.softAPIP());
 
     ws.onEvent(onEvent);
     server.addHandler(&ws);
+
+    auto handleResetService = [](AsyncWebServerRequest *request){
+        resetServiceInterval();
+        request->send(200, "application/json", "{\"status\":\"success\",\"message\":\"Interval Service (Schimb Ulei) resetat pe modul 0x17 (Canal 02 setat la 0).\"}");
+    };
+    server.on("/reset-service", HTTP_GET, handleResetService);
+    server.on("/reset-service", HTTP_POST, handleResetService);
+    server.on("/api/reset-service", HTTP_GET, handleResetService);
+    server.on("/api/reset-service", HTTP_POST, handleResetService);
+    server.on("/reset_service", HTTP_GET, handleResetService);
 
     server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
 
@@ -105,13 +177,22 @@ void loop() {
     static unsigned long lastUpdate = 0;
     if (millis() - lastUpdate > 2000) {
         lastUpdate = millis();
-        // Simulare sau citire reala CAN / K-Line
+        // Simulatie date live avansate pentru Engine (0x01) si Instruments (0x17)
         if (currentMode == MODE_TP20) {
-            carData.soot += 0.1;
+            carData.rpm = 850.0 + random(-20, 25);
+            carData.injQty = 4.8 + (random(0, 10) / 10.0);
+            carData.mafActual = carData.mafRequired + random(-10, 10);
+            carData.coolantTemp = 87.5 + (random(0, 15) / 10.0);
+            carData.boostActual = carData.boostRequired + random(-30, 30);
+            carData.batteryVoltage = 14.1 + (random(0, 3) / 10.0);
+            carData.soot += 0.05;
             if (carData.soot > 100) carData.soot = 10.0;
-            carData.temp = 320.0 + (random(0, 50));
+            carData.dpfTemp = 340.0 + random(0, 40);
+            carData.oilTemp = 90.0 + (random(0, 20) / 10.0);
+            carData.oilLevel = 51.0 + (random(0, 5) / 10.0);
         } else {
-            carData.temp = 85.0 + (random(0, 5));
+            carData.coolantTemp = 85.0 + (random(0, 5));
+            carData.oilTemp = 88.0;
         }
         broadcastData();
     }

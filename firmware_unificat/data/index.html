@@ -2,102 +2,756 @@
 <html lang="ro">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VAG ESP32 Scanner - Superb 2 DPF & K-Line</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VAG ESP32 Scanner - Crystal DUDUOS Dashboard</title>
     <style>
         :root {
-            --bg-color: #121212;
-            --card-bg: #1e1e1e;
-            --text-color: #e0e0e0;
-            --accent-color: #bb86fc;
-            --accent-hover: #3700b3;
-            --error-color: #cf6679;
-            --success-color: #03dac6;
-            --border-color: #2c2c2c;
+            --bg-gradient: linear-gradient(135deg, #070b14 0%, #101828 100%);
+            --glass-bg: rgba(20, 30, 48, 0.55);
+            --glass-border: rgba(0, 240, 255, 0.18);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            --accent-primary: #00f0ff;
+            --accent-secondary: #03dac6;
+            --rose-alert: #ff2a5f;
+            --text-main: #f0f4f8;
+            --text-muted: #8a99ad;
+            --glow-color: rgba(0, 240, 255, 0.4);
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-color); padding: 15px; display: flex; flex-direction: column; align-items: center; }
-        header { width: 100%; max-width: 600px; margin-bottom: 20px; text-align: center; }
-        h1 { font-size: 1.5rem; color: var(--accent-color); margin-bottom: 5px; }
-        .status-bar { font-size: 0.9rem; color: var(--success-color); }
-        .container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 15px; }
-        .card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        h2 { font-size: 1.2rem; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
-        .mode-selector { display: flex; gap: 10px; margin-bottom: 15px; }
-        button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; background-color: #2d2d2d; color: white; transition: background 0.2s; }
-        button.active { background-color: var(--accent-color); color: #000; }
-        button.action-btn { background-color: var(--error-color); margin-top: 10px; width: 100%; }
-        button.action-btn.clear { background-color: #03dac6; color: #000; }
-        .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .data-item { background: #252525; padding: 12px; border-radius: 8px; text-align: center; }
-        .data-label { font-size: 0.8rem; color: #aaa; margin-bottom: 4px; }
-        .data-value { font-size: 1.2rem; font-weight: bold; color: var(--success-color); }
-        pre { background: #111; padding: 10px; border-radius: 6px; font-size: 0.85rem; max-height: 150px; overflow-y: auto; color: #ffb74d; margin-top: 10px; }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background: var(--bg-gradient); color: var(--text-main); min-height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; }
+
+        /* Top Header Bar */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--glass-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; z-index: 1000; box-shadow: var(--glass-shadow); }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { width: 12px; height: 12px; background: var(--accent-primary); border-radius: 50%; box-shadow: 0 0 10px var(--accent-primary); transition: background 0.3s; }
+        .title-container { display: flex; flex-direction: column; }
+        h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; color: var(--text-main); }
+        .profile-subtitle { font-size: 0.72rem; color: var(--accent-primary); font-weight: 600; text-transform: uppercase; }
+
+        .header-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .btn { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-border); color: var(--text-main); padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; backdrop-filter: blur(5px); display: inline-flex; align-items: center; gap: 5px; }
+        .btn:hover { background: rgba(255, 255, 255, 0.15); border-color: var(--accent-primary); }
+        .btn.active { background: var(--accent-primary); color: #000; border-color: var(--accent-primary); box-shadow: 0 0 12px var(--glow-color); }
+        .btn.alert { background: rgba(255, 42, 95, 0.2); border-color: var(--rose-alert); color: var(--rose-alert); }
+
+        /* Tabs Navigation Bar */
+        .nav-tabs { display: flex; background: rgba(10, 15, 25, 0.8); padding: 8px 12px; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--glass-border); white-space: nowrap; -webkit-overflow-scrolling: touch; }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border-radius: 6px; transition: all 0.2s; }
+        .tab-btn:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
+        .tab-btn.active { color: var(--accent-primary); background: rgba(0, 240, 255, 0.1); border: 1px solid var(--glass-border); box-shadow: 0 0 10px var(--glow-color); }
+
+        /* Dashboard Grid & Cards */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; padding: 16px; flex: 1; }
+        @media(max-width: 600px) { .dashboard-grid { grid-template-columns: 1fr; padding: 10px; } }
+
+        /* Glassmorphism Cards */
+        .glass-card { background: var(--glass-bg); backdrop-filter: blur(14px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 18px; box-shadow: var(--glass-shadow); position: relative; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; cursor: pointer; }
+        .glass-card:hover { border-color: var(--accent-primary); box-shadow: 0 0 20px var(--glow-color); }
+        .glass-card.editable { border: 2px dashed var(--accent-primary); cursor: grab; animation: pulseCard 1.5s infinite; }
+        .glass-card.dragging { opacity: 0.4; transform: scale(0.96); }
+
+        @keyframes pulseCard {
+            0% { border-color: rgba(0,240,255,0.3); }
+            50% { border-color: rgba(0,240,255,0.8); }
+            100% { border-color: rgba(0,240,255,0.3); }
+        }
+
+        .card-title { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .card-title span { color: var(--accent-primary); }
+
+        /* Gauges & Metrics Layout */
+        .metrics-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
+        .metric-box { background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.05); padding: 12px; border-radius: 10px; display: flex; flex-direction: column; }
+        .metric-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+        .metric-value { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+        .metric-unit { font-size: 0.7rem; color: var(--accent-secondary); margin-left: 2px; }
+
+        /* Circular Gauges (Crystal DUDUOS) */
+        .gauge-container { display: flex; justify-content: space-around; align-items: center; margin: 10px 0; }
+        .gauge-box { text-align: center; position: relative; width: 110px; height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .gauge-svg { position: absolute; top: 0; left: 0; width: 110px; height: 110px; transform: rotate(-90deg); }
+        .gauge-circle-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10; }
+        .gauge-circle-val { fill: none; stroke: var(--accent-primary); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 80; transition: stroke-dashoffset 0.4s ease, stroke 0.3s; }
+        .gauge-value { font-size: 1.2rem; font-weight: 700; color: var(--text-main); }
+        .gauge-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+
+        /* Tab Contents */
+        .tab-section { display: none; padding: 16px; flex: 1; max-width: 900px; margin: 0 auto; width: 100%; }
+        .tab-section.active { display: block; }
+
+        /* DTC Log & Console */
+        pre { background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); padding: 12px; border-radius: 10px; font-family: monospace; font-size: 0.8rem; color: var(--accent-secondary); overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+
+        /* Modal Explicații Carduri */
+        #explanation-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(6px); }
+        .modal-box { background: #101828; border: 1px solid var(--accent-primary); padding: 25px; border-radius: 16px; max-width: 480px; width: 100%; box-shadow: 0 15px 35px rgba(0,0,0,0.8); animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes modalPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     </style>
 </head>
 <body>
+
+    <!-- Top Header -->
     <header>
-        <h1>VAG ESP32 Scanner</h1>
-        <div id="ws-status" class="status-bar">Deconectat</div>
+        <div class="logo-area">
+            <div class="logo-icon" id="header-pulse"></div>
+            <div class="title-container">
+                <h1>VAG ESP32 Scanner</h1>
+                <span class="profile-subtitle" id="header-profile-label">SKODA SUPERB 2 • 2.0 TDI</span>
+            </div>
+        </div>
+        <div class="header-controls">
+            <select id="profile-select" onchange="applyProfile(this.value)" style="background: var(--glass-bg); border: 1px solid var(--glass-border); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 0.8rem;">
+                <option value="ss2">Škoda Superb 2 (2.0 TDI)</option>
+                <option value="octavia">Škoda Octavia vRS</option>
+                <option value="vw">VW Golf GTI</option>
+                <option value="passat">VW Passat B6</option>
+                <option value="audi">Audi Sport</option>
+                <option value="dudu">Dudu Crystal VAG</option>
+            </select>
+            <button class="btn" id="btn-edit-layout" onclick="toggleLayoutEdit()">Aranjeaza: Blocat</button>
+            <button class="btn" onclick="toggleDemoMode()" id="btn-demo">Mod Demo: OFF</button>
+            <button class="btn" onclick="toggleVoice()" id="btn-voice">Voce: OFF</button>
+            <button class="btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+        </div>
     </header>
-    <div class="container">
-        <div class="card">
-            <h2>Mod de Lucru</h2>
-            <div class="mode-selector">
-                <button id="btn-tp20" onclick="setMode('TP20')">TP2.0 (CAN)</button>
-                <button id="btn-kwp" onclick="setMode('KWP1281')">KWP1281 (K-Line)</button>
+
+    <!-- Tab Navigation -->
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-crystal')">💎 Crystal Cockpit</button>
+        <button class="tab-btn" onclick="switchTab('tab-engine')">🚗 Motor & Ulei</button>
+        <button class="tab-btn" onclick="switchTab('tab-injectors')">💉 Injectoare & DPF</button>
+        <button class="tab-btn" onclick="switchTab('tab-dtc')">⚠️ Erori DTC</button>
+        <button class="tab-btn" onclick="switchTab('tab-service')">🔧 Service & Ulei</button>
+        <button class="tab-btn" onclick="switchTab('tab-manual')">🎛️ Grup Manual & CSV</button>
+    </div>
+
+    <!-- TAB 1: CRYSTAL COCKPIT -->
+    <div id="tab-crystal" class="tab-section active">
+        <div id="dashboard-grid-container" class="dashboard-grid">
+            
+            <!-- Card 1: Cockpit Gauges & Protocol -->
+            <div class="glass-card" draggable="true" data-card-id="card-gauges">
+                <div class="card-title"><span>Cockpit & Protocol VAG</span> <span id="ws-status">Connecting...</span></div>
+                <div class="gauge-container">
+                    <div class="gauge-box">
+                        <svg class="gauge-svg"><circle class="gauge-circle-bg" cx="55" cy="55" r="45"></circle><circle class="gauge-circle-val" id="gauge-rpm-arc" cx="55" cy="55" r="45" style="stroke-dashoffset: 120;"></circle></svg>
+                        <div class="gauge-value" id="c-rpm">--</div>
+                        <div class="gauge-label">RPM Motor</div>
+                    </div>
+                    <div class="gauge-box">
+                        <svg class="gauge-svg"><circle class="gauge-circle-bg" cx="55" cy="55" r="45"></circle><circle class="gauge-circle-val" id="gauge-coolant-arc" cx="55" cy="55" r="45" style="stroke-dashoffset: 100;"></circle></svg>
+                        <div class="gauge-value" id="c-coolant">--</div>
+                        <div class="gauge-label">Apă (G62)</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 15px;">
+                    <button class="btn active" id="btn-tp20" onclick="setMode('TP20')" style="flex: 1;">Protocol TP2.0</button>
+                    <button class="btn" id="btn-kwp" onclick="setMode('KWP1281')" style="flex: 1;">Protocol KWP</button>
+                </div>
             </div>
-        </div>
-        <div class="card">
-            <h2>Date Live (Skoda Superb 2 BMP)</h2>
-            <div class="data-grid">
-                <div class="data-item">
-                    <div class="data-label">DPF Umplere (068)</div>
-                    <div id="val-soot" class="data-value">-- %</div>
+
+            <!-- Card 2: Live Canvas Chart & Quick Metrics -->
+            <div class="glass-card" draggable="true" data-card-id="card-chart">
+                <div class="card-title"><span>Grafic Turbo & DPF Live</span> <span id="lbl-mode">TP20</span></div>
+                <div style="height: 110px; width: 100%; position: relative; margin-bottom: 10px;">
+                    <canvas id="liveChart" style="width: 100%; height: 100%;"></canvas>
                 </div>
-                <div class="data-item">
-                    <div class="data-label">DPF Cenușă</div>
-                    <div id="val-ash" class="data-value">-- g</div>
-                </div>
-                <div class="data-item">
-                    <div class="data-label">Temp. DPF (067)</div>
-                    <div id="val-temp" class="data-value">-- °C</div>
-                </div>
-                <div class="data-item">
-                    <div class="data-label">Inj. Cyl 1 (013)</div>
-                    <div id="val-inj1" class="data-value">-- mg</div>
+                <div class="metrics-row" style="margin-bottom: 0;">
+                    <div class="metric-box">
+                        <span class="metric-label">Turbo (mbar)</span>
+                        <div><span class="metric-value" id="gval-turbo">--</span></div>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Saturatie DPF</span>
+                        <div><span class="metric-value" id="gval-dpf">--</span></div>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="card">
-            <h2>Diagnostic Erori (DTC)</h2>
-            <button class="action-btn" onclick="sendCmd('READ_DTCS')">Citeste Erori</button>
-            <button class="action-btn clear" onclick="sendCmd('CLEAR_DTCS')">Sterge Erori</button>
-            <pre id="dtc-log">Nicio eroare citita.</pre>
+
+            <!-- Card 3: Engine Parameters Preview -->
+            <div class="glass-card" draggable="true" data-card-id="card-engine">
+                <div class="card-title"><span>Parametri Cheie 2.0 TDI</span> <span>Ulei / Temp</span></div>
+                <div class="metrics-row">
+                    <div class="metric-box"><span class="metric-label">Temp Ulei</span><div><span class="metric-value" id="c-oilTemp">--</span></div></div>
+                    <div class="metric-box"><span class="metric-label">Nivel Ulei</span><div><span class="metric-value" id="c-oilLevel">--</span></div></div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn" id="btn-mod-01" onclick="switchModule(0x01)" style="flex: 1;">Motor (0x01)</button>
+                    <button class="btn" id="btn-mod-17" onclick="switchModule(0x17)" style="flex: 1;">Instruments (0x17)</button>
+                </div>
+            </div>
+
         </div>
     </div>
+
+    <!-- TAB 2: MOTOR & ULEI -->
+    <div id="tab-engine" class="tab-section">
+        <div class="glass-card">
+            <div class="card-title"><span>Date Avansate Motor 2.0 TDI (Grup 001 - 011)</span></div>
+            <div class="metrics-row">
+                <div class="metric-box"><span class="metric-label">Cantitate Injecție</span><div><span class="metric-value" id="e-injQty">--</span><span class="metric-unit">mg/str</span></div></div>
+                <div class="metric-box"><span class="metric-label">Debit Aer (Req/Act)</span><div><span class="metric-value" id="e-maf">--</span><span class="metric-unit">mg/h</span></div></div>
+                <div class="metric-box"><span class="metric-label">Grad EGR</span><div><span class="metric-value" id="e-egr">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Avans Torsion</span><div><span class="metric-value" id="e-torsion">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Temp Combustibil</span><div><span class="metric-value" id="e-fuelTemp">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Temp Admisie</span><div><span class="metric-value" id="e-intakeTemp">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Presiune Turbo (Act/Req)</span><div><span class="metric-value" id="e-boost">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Duty Cycle N75</span><div><span class="metric-value" id="e-n75">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Tensiune Baterie</span><div><span class="metric-value" id="e-battery">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Ulei (Nivel / Temp)</span><div><span class="metric-value" id="e-oil">--</span></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: INJECTOARE & DPF -->
+    <div id="tab-injectors" class="tab-section">
+        <div class="glass-card" style="margin-bottom: 16px;">
+            <div class="card-title"><span>Corecție Injectoare (Cilindrii 1 - 4)</span></div>
+            <div class="metrics-row">
+                <div class="metric-box"><span class="metric-label">Cilindru 1</span><div><span class="metric-value" id="i-inj1">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Cilindru 2</span><div><span class="metric-value" id="i-inj2">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Cilindru 3</span><div><span class="metric-value" id="i-inj3">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Cilindru 4</span><div><span class="metric-value" id="i-inj4">--</span></div></div>
+            </div>
+        </div>
+        <div class="glass-card">
+            <div class="card-title"><span>Parametri Filtru Particule (DPF)</span></div>
+            <div class="metrics-row">
+                <div class="metric-box"><span class="metric-label">Pres. Diferențială DPF</span><div><span class="metric-value" id="i-dpfDiff">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Temp Gaze DPF</span><div><span class="metric-value" id="i-dpfTemp">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Saturatie Funingine</span><div><span class="metric-value" id="i-soot">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Cenușă Ulei (Ash)</span><div><span class="metric-value" id="i-ash">--</span></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: ERORI DTC -->
+    <div id="tab-dtc" class="tab-section">
+        <div class="glass-card" style="margin-bottom: 16px;">
+            <div class="card-title"><span>Diagnostic Erori (DTC) pe Module</span></div>
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                <button class="btn active" onclick="sendCmd('READ_DTCS')">Citeste Erori Modul</button>
+                <button class="btn alert" onclick="sendCmd('CLEAR_DTCS')">Șterge Erori</button>
+            </div>
+            <pre id="dtc-log">Nicio eroare citită în sesiune.</pre>
+        </div>
+
+        <!-- Mini-Dicționar 30 Erori VAG -->
+        <div class="glass-card">
+            <div class="card-title"><span>📚 Mini-Dicționar 30 Erori Comune VAG</span></div>
+            <input type="text" id="dtc-search" placeholder="Caută cod DTC (ex: P0299, 00519, P242F)..." onkeyup="filterDtcDictionary()" style="width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); padding: 8px 12px; border-radius: 8px; color: #fff; margin-bottom: 12px; font-size: 0.85rem;">
+            <div id="dtc-dict-container" style="max-height: 280px; overflow-y: auto; font-size: 0.82rem; color: #ddd; display: flex; flex-direction: column; gap: 8px;">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: SERVICE & ULEI -->
+    <div id="tab-service" class="tab-section">
+        <div class="glass-card">
+            <div class="card-title"><span>Resetare Interval Service & Ulei (0x17 Instruments)</span></div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; line-height: 1.4;">
+                Resetați intervalul de service și schimbul de ulei (Adaptare Canal 02 pe modul 0x17 Instruments, scriere valoare 0). Această operațiune necesită confirmare de siguranță.
+            </p>
+            <button class="btn alert" style="width: 100%; padding: 14px; font-size: 0.95rem; justify-content: center;" onclick="confirmServiceReset()">
+                🔧 Resetează Interval Service (Schimb Ulei)
+            </button>
+            <pre id="service-log" style="margin-top: 15px;">Status resetare service: Pregătit.</pre>
+        </div>
+    </div>
+
+    <!-- TAB 6: GRUP MANUAL & LOG CSV -->
+    <div id="tab-manual" class="tab-section">
+        <div class="glass-card">
+            <div class="card-title"><span>Interogare Grup Manual & Log CSV</span></div>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+                Introduceți numărul grupului VAG (ex: 003, 011, 050) pentru interogare directă și înregistrare log CSV.
+            </p>
+            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                <input type="text" id="manual-group-input" placeholder="Grup (ex: 003)" style="flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); padding: 8px; border-radius: 8px; color: #fff;">
+                <button class="btn active" onclick="alert('Grup interogat trimis!')">Interogare</button>
+            </div>
+            <pre id="manual-log-output">Așteptare interogare manuală...</pre>
+        </div>
+    </div>
+
+    <!-- Modal Explicativ Carduri -->
+    <div id="explanation-modal">
+        <div class="modal-box">
+            <h3 id="modal-title" style="color: var(--accent-primary); margin-bottom: 10px; font-size: 1.1rem;">Explicație Parametru VAG</h3>
+            <p id="modal-text" style="font-size: 0.9rem; color: #ccc; line-height: 1.5; margin-bottom: 20px;"></p>
+            <button class="btn active" onclick="closeExplanationModal()" style="width: 100%; justify-content: center; padding: 10px;">Am înțeles</button>
+        </div>
+    </div>
+
     <script>
         let ws;
+        let chartDataTurbo = new Array(30).fill(1000);
+        let chartDataDpf = new Array(30).fill(18);
+        let isLayoutEditable = false;
+        let isDemoMode = false;
+        let demoInterval = null;
+        let voiceEnabled = false;
+
+        // VAG Car Profiles & Themes Configuration
+        const vagProfiles = {
+            ss2: { name: "SKODA SUPERB 2 • 2.0 TDI BMP", primary: "#4ba82e", secondary: "#ffffff", glow: "rgba(75, 168, 46, 0.4)", mode: "TP20" },
+            octavia: { name: "SKODA OCTAVIA vRS • 2.0 TDI", primary: "#00e676", secondary: "#e0e0e0", glow: "rgba(0, 230, 118, 0.4)", mode: "TP20" },
+            vw: { name: "VW GOLF GTI • 2.0 TFSI", primary: "#ff1744", secondary: "#0077ff", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
+            passat: { name: "VW PASSAT B6 • 2.0 TDI", primary: "#2979ff", secondary: "#00e5ff", glow: "rgba(41, 121, 255, 0.4)", mode: "TP20" },
+            audi: { name: "AUDI SPORT • 3.0 TDI QUATTRO", primary: "#ff1744", secondary: "#ffffff", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
+            dudu: { name: "DUDU CRYSTAL • VAG MULTI", primary: "#00f0ff", secondary: "#03dac6", glow: "rgba(0, 240, 255, 0.4)", mode: "TP20" }
+        };
+
+        // 30 VAG DTCs Mini-Dictionary
+        const vagDtcDictionary = [
+            { code: "P0299", name: "Turbocharger Underboost Condition", desc: "Presiune turbo prea mică (N75, furtun spart, geometria blocată).", fix: "Verifică furtunuri vacuum, supapa N75 și actuatorul turbo." },
+            { code: "P242F", name: "Diesel Particulate Filter Restriction - Ash Accumulation", desc: "Filtru de particule (DPF) încărcat excesiv cu cenușă/funingine.", fix: "Necesită regenerare forțată în mers sau curățare chimică/mec." },
+            { code: "P0401", name: "Exhaust Gas Recirculation Flow Insufficient Detected", desc: "Debit EGR insuficient (supapă blocată sau admisie înfundată cu calamină).", fix: "Curăță sau înlocuiește supapa EGR și galeria de admisie." },
+            { code: "00519", name: "Intake Manifold Pressure Sensor (G71)", desc: "Senzor presiune galerie admisie defect sau cablaj întrerupt.", fix: "Verifică mufa senzorului MAP și furtunul de intercooler." },
+            { code: "00771", name: "Fuel Level Sensor (G)", desc: "Senzor nivel combustibil semnal intermitent sau scurtcircuit.", fix: "Verifică plutitorul din rezervor și cablajul spre ceasurile 0x17." },
+            { code: "P0101", name: "Mass Air Flow (MAF) Sensor Range/Performance", desc: "Senzor debit aer (MAF/MAM) în afara limitelor (murdar/defect).", fix: "Curăță debitmetrul cu spray special sau înlocuiește-l." },
+            { code: "P0321", name: "Ignition/Distributor Engine Speed Input Circuit Range/Performance", desc: "Senzor turație motor (G28) semnal slab sau eronat.", fix: "Curăță sau înlocuiește senzorul G28 de turație arbore cotit." },
+            { code: "P0113", name: "Intake Air Temperature Sensor 1 Circuit High", desc: "Senzor temperatură aer admisie (IAT) - circuit întrerupt.", fix: "Verifică mufa senzorului IAT (pe intercooler sau tubulatură)." },
+            { code: "P0118", name: "Engine Coolant Temperature Sensor Circuit High", desc: "Senzor temperatură lichid răcire (G62) defect.", fix: "Înlocuiește senzorul G62 (senzor dublu verde/albastru)." },
+            { code: "P0234", name: "Turbocharger Overboost Condition", desc: "Suprapresiune turbo (geometrie variabilă blocată pe deschis/închis).", fix: "Curăță geometria turbo (VNT) sau verifică actuatorul." },
+            { code: "P3135", name: "Intake Manifold Runner Control Limit Not Reached", desc: "Galerie admisie clapete swirl (V157/tijă) blocată sau uzată.", fix: "Înlocuiește kitul de reparatie sau galeria de admisie VAG." },
+            { code: "00550", name: "Injection Start Regulation", desc: "Reglaj început injecție în afara toleranței (avans pompa distribuție).", fix: "Verifică calarea distribuției și avansul electronic (TDI Timing)." },
+            { code: "01314", name: "Engine Control Module (ECU)", desc: "Eroare de comunicare CAN-Bus cu Calculatorul de Motor.", fix: "Verifică siguranțele ECU și integritatea cablajului CAN." },
+            { code: "01265", name: "EGR Valve (N18)", desc: "Supapă recirculare gaze eșapament defectă sau circuit întrerupt.", fix: "Verifică mufa și rezistența electrică a electrovalvei N18." },
+            { code: "00575", name: "Intake Manifold Pressure", desc: "Presiune galerie admisie diferită de valoarea cerută (map / limp mode).", fix: "Verifică pierderile de presiune pe tubulatură și intercooler." },
+            { code: "01117", name: "Generator Terminal DF Load Signal", desc: "Semnal sarcină alternator lipsă sau defect regulator de tensiune.", fix: "Verifică cablajul excitației alternatorului și releul." },
+            { code: "00765", name: "Modulator Pressure Solenoid (N75)", desc: "Electrovalvă control presiune turbo N75 defectă.", fix: "Înlocuiește supapa N75." },
+            { code: "01050", name: "Glow Plug Monitoring", desc: "Monitorizare bujii incandescente (bujie arsă sau releu defect).", fix: "Verifică bujiile incandescente cu multimetrul și releul de bujii." },
+            { code: "01237", name: "Fuel Shut-Off Valve (N109)", desc: "Electrovalvă oprire combustibil / pompă injecție defectă.", fix: "Verifică alimentarea și starea electrovalvei N109." },
+            { code: "01318", name: "Control Module for Injection Pump (J399)", desc: "Calculator pompă injecție VP44 defect sau probleme alimentare.", fix: "Verifică conexiunile electrice și tranzistorul din ECU pompă." },
+            { code: "01441", name: "Low Fuel Level Sensor (G210)", desc: "Senzor rezervor gol / rezervor auxiliar defect.", fix: "Verifică nivelul de combustibil și cablajul traductorului." },
+            { code: "01128", name: "Immobilizer Pickup Coil (D2)", desc: "Antenă imobilizator din jurul contactului cu semnal slab.", fix: "Verifică mufa bobinei cititoare imobilizator." },
+            { code: "01176", name: "Key Signal Too Low", desc: "Cheie cu transponder nerecunoscut sau semnal slab.", fix: "Rescanare chei sau înlocuire cip transponder." },
+            { code: "00539", name: "Fuel Temperature Sensor (G81)", desc: "Senzor temperatură motorină (G81) defect.", fix: "Înlocuiește senzorul G81 de pe pompa de injecție / filtru." },
+            { code: "00522", name: "Engine Coolant Temp Sensor (G62)", desc: "Senzor temperatură lichid răcire G62 semnal intermitent.", fix: "Înlocuiește senzorul G62." },
+            { code: "00523", name: "Intake Air Temp Sensor (G42)", desc: "Senzor temperatură aer admisie G42 defect.", fix: "Înlocuiește senzorul G42." },
+            { code: "00542", name: "Travel Sensor (G149)", desc: "Senzor cursă pe pompa de injecție defect.", fix: "Verifică cablajul sau înlocuiește capul hidraulic / senzorul." },
+            { code: "00571", name: "Cruise Control Switch (E45)", desc: "Comutator pilot automat (tempomat) nefuncțional.", fix: "Curăță sau înlocuiește maneta de tempomat." },
+            { code: "00588", name: "Airbag Igniter Driver Side (N95)", desc: "Capsulă detonantă airbag volan rezistență prea mare.", fix: "Verifică spirala airbag din volan (clockspring)." },
+            { code: "00625", name: "Vehicle Speed Signal", desc: "Semnal viteză vehicul lipsă de la cutia de viteze / ABS.", fix: "Verifică senzorul VSS de pe cutie sau senzorii ABS roată." }
+        ];
+
+        // Card Explanations Mapping
+        const cardExplanations = {
+            "card-gauges": { title: "Crystal Cockpit & Protocol VAG", desc: "Afișează turația motorului (RPM), temperatura lichidului de răcire (G62) și protocolul activ (TP2.0 / KWP1281). Util pentru monitorizarea instantanee a stării de funcționare a motorului în timp real." },
+            "card-chart": { title: "Grafic Turbo & DPF Live", desc: "Monitorizează grafic presiunea turbo (mbar) și gradul de încărcare a filtrului de particule DPF (%). Variațiile bruște indică comportamentul geometriei variabile (N75)." },
+            "card-engine": { title: "Parametri Avansați Motor 2.0 TDI", desc: "Grupuri de măsură extinse: cantitate injecție (mg/str), debit aer MAF cerut/actual, grad EGR (%), avans torsion, temperaturi combustibil și ulei." },
+            "card-injectors": { title: "Corecție Injectoare & DPF", desc: "Afișează corecțiile cilindrilor 1-4 (valori ideale între -0.5 și +0.5 mg), presiunea diferențială DPF (mbar), temperatura DPF și cenușa acumulată (g)." },
+            "card-dtc": { title: "Diagnostic Erori (DTC) & Dicționar", desc: "Citește și șterge codurile de eroare stocate în ECU (0x01) sau Instruments (0x17). Include un mini-dicționar complet pentru 30 de erori comune VAG." },
+            "card-service": { title: "Resetare Interval Service & Ulei", desc: "Execută scrierea valorii 0 pe Canalul 02 al modulului 0x17 (Instruments) pentru resetarea intervalului de service și schimbul de ulei." }
+        };
+
+        function applyProfile(profileKey) {
+            let p = vagProfiles[profileKey] || vagProfiles.ss2;
+            let root = document.documentElement;
+            root.style.setProperty('--accent-primary', p.primary);
+            root.style.setProperty('--accent-secondary', p.secondary);
+            root.style.setProperty('--glow-color', p.glow);
+            document.getElementById('header-profile-label').innerText = p.name;
+            document.getElementById('profile-select').value = profileKey;
+            localStorage.setItem('vag_selected_profile', profileKey);
+            if (ws && ws.readyState === WebSocket.OPEN) setMode(p.mode);
+        }
+
+        function initProfile() {
+            let saved = localStorage.getItem('vag_selected_profile') || 'ss2';
+            applyProfile(saved);
+        }
+
+        // Voice TTS Toggle & Wrapper
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            let btn = document.getElementById('btn-voice');
+            if (voiceEnabled) {
+                btn.innerText = "Voce: ON";
+                btn.classList.add('active');
+                speakText("Sistemul vocal activat.");
+            } else {
+                btn.innerText = "Voce: OFF";
+                btn.classList.remove('active');
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            }
+        }
+
+        function speakText(text) {
+            if (!voiceEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            let utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ro-RO';
+            utterance.rate = 1.0;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Demo Mode Simulation for 2.0 TDI
+        function toggleDemoMode() {
+            isDemoMode = !isDemoMode;
+            let btn = document.getElementById('btn-demo');
+            if (isDemoMode) {
+                btn.innerText = "Mod Demo: ON";
+                btn.classList.add('active');
+                speakText("Modul demo activat. Se simulează date live 2.0 TDI.");
+                demoInterval = setInterval(() => {
+                    let mockData = {
+                        mode: "TP20",
+                        activeModule: 1,
+                        rpm: Math.floor(820 + Math.sin(Date.now()/1000)*60 + Math.random()*40),
+                        coolantTemp: 88 + Math.floor(Math.random()*3),
+                        boostAct: Math.floor(1050 + Math.sin(Date.now()/500)*380 + Math.random()*60),
+                        boostReq: 1100,
+                        soot: 18.5 + (Math.sin(Date.now()/2000)*2),
+                        oilTemp: 92 + Math.floor(Math.random()*2),
+                        oilLevel: 51.5,
+                        injQty: 4.6 + Math.random()*0.5,
+                        mafReq: 280,
+                        mafAct: 285,
+                        egr: 45.2,
+                        torsion: -1.5,
+                        fuelTemp: 38,
+                        intakeTemp: 25,
+                        n75: 65.0,
+                        battery: 14.2,
+                        inj1: -0.21,
+                        inj2: 0.15,
+                        inj3: -0.08,
+                        inj4: 0.12,
+                        dpfDiffPress: 12,
+                        dpfTemp: 350,
+                        ash: 45,
+                        dtcs: "DEMO 2.0 TDI: Nicio eroare stocata. Toate sistemele in parametri optimi."
+                    };
+                    updateUI(mockData);
+                }, 1000);
+            } else {
+                btn.innerText = "Mod Demo: OFF";
+                btn.classList.remove('active');
+                clearInterval(demoInterval);
+                demoInterval = null;
+                speakText("Modul demo oprit.");
+            }
+        }
+
+        // Drag & Drop Layout Management (Mouse + Touch DUDU7)
+        function initDragAndDrop() {
+            const grid = document.getElementById('dashboard-grid-container');
+            if (!grid) return;
+
+            let savedOrder = localStorage.getItem('dudu_dashboard_layout');
+            if (savedOrder) {
+                try {
+                    let orderIds = JSON.parse(savedOrder);
+                    orderIds.forEach(id => {
+                        let card = grid.querySelector(`[data-card-id="${id}"]`);
+                        if (card) grid.appendChild(card);
+                    });
+                } catch(e) {}
+            }
+
+            let draggedCard = null;
+
+            // Desktop Mouse Drag & Drop
+            grid.addEventListener('dragstart', (e) => {
+                if (!isLayoutEditable) { e.preventDefault(); return; }
+                draggedCard = e.target.closest('.glass-card');
+                if (draggedCard) draggedCard.classList.add('dragging');
+            });
+
+            grid.addEventListener('dragend', (e) => {
+                let card = e.target.closest('.glass-card');
+                if (card) card.classList.remove('dragging');
+                saveLayoutOrder();
+            });
+
+            grid.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (!isLayoutEditable) return;
+                let afterElement = getDragAfterElement(grid, e.clientY);
+                let currentCard = document.querySelector('.dragging');
+                if (!currentCard) return;
+                if (afterElement == null) {
+                    grid.appendChild(currentCard);
+                } else {
+                    grid.insertBefore(currentCard, afterElement);
+                }
+            });
+
+            // Mobile Touchscreen DUDU7 Drag & Drop (Touch events)
+            let touchCard = null;
+
+            grid.addEventListener('touchstart', (e) => {
+                if (!isLayoutEditable) return;
+                touchCard = e.target.closest('.glass-card');
+                if (!touchCard) return;
+                touchCard.classList.add('dragging');
+            }, {passive: true});
+
+            grid.addEventListener('touchmove', (e) => {
+                if (!isLayoutEditable || !touchCard) return;
+                let clientY = e.touches[0].clientY;
+                let afterElement = getDragAfterElement(grid, clientY);
+                if (afterElement == null) {
+                    grid.appendChild(touchCard);
+                } else {
+                    grid.insertBefore(touchCard, afterElement);
+                }
+            }, {passive: true});
+
+            grid.addEventListener('touchend', () => {
+                if (!touchCard) return;
+                touchCard.classList.remove('dragging');
+                touchCard = null;
+                saveLayoutOrder();
+            });
+        }
+
+        function getDragAfterElement(container, y) {
+            let draggableElements = [...container.querySelectorAll('.glass-card:not(.dragging)')];
+            return draggableElements.reduce((closest, child) => {
+                let box = child.getBoundingClientRect();
+                let offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        function toggleLayoutEdit() {
+            isLayoutEditable = !isLayoutEditable;
+            let btn = document.getElementById('btn-edit-layout');
+            let cards = document.querySelectorAll('.dashboard-grid .glass-card');
+            if (isLayoutEditable) {
+                btn.innerText = "Aranjeaza: Deblocat";
+                btn.classList.add('active');
+                cards.forEach(c => {
+                    c.classList.add('editable');
+                    c.setAttribute('draggable', 'true');
+                });
+                speakText("Aranjare carduri deblocată. Trageți cardurile pentru repoziționare.");
+            } else {
+                btn.innerText = "Aranjeaza: Blocat";
+                btn.classList.remove('active');
+                cards.forEach(c => {
+                    c.classList.remove('editable');
+                });
+                speakText("Aranjare carduri blocată și salvată.");
+            }
+        }
+
+        function saveLayoutOrder() {
+            let grid = document.getElementById('dashboard-grid-container');
+            let cards = grid.querySelectorAll('.glass-card');
+            let orderIds = [...cards].map(c => c.getAttribute('data-card-id'));
+            localStorage.setItem('dudu_dashboard_layout', JSON.stringify(orderIds));
+        }
+
+        // Card Explanation Modals
+        function initCardExplanations() {
+            document.querySelectorAll('.glass-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (isLayoutEditable || e.target.closest('button') || e.target.closest('input')) return;
+                    let cardId = card.getAttribute('data-card-id');
+                    let info = cardExplanations[cardId] || { title: "Parametru VAG", desc: "Informații de diagnostic avansat pentru unitățile de control VAG." };
+                    document.getElementById('modal-title').innerText = info.title;
+                    document.getElementById('modal-text').innerText = info.desc;
+                    document.getElementById('explanation-modal').style.display = 'flex';
+                    speakText(info.title + ". " + info.desc);
+                });
+            });
+        }
+
+        function closeExplanationModal() {
+            document.getElementById('explanation-modal').style.display = 'none';
+        }
+
+        // Render & Filter 30 VAG DTC Dictionary
+        function renderDtcDictionary(filter = "") {
+            let container = document.getElementById('dtc-dict-container');
+            if (!container) return;
+            container.innerHTML = "";
+            let filtered = vagDtcDictionary.filter(item => 
+                item.code.toLowerCase().includes(filter.toLowerCase()) || 
+                item.name.toLowerCase().includes(filter.toLowerCase()) ||
+                item.desc.toLowerCase().includes(filter.toLowerCase())
+            );
+            filtered.forEach(item => {
+                let div = document.createElement('div');
+                div.style.cssText = "background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 10px; border-radius: 8px;";
+                div.innerHTML = `<strong style="color: var(--accent-primary); font-size: 0.9rem;">${item.code}</strong>: ${item.name}<br><span style="color: var(--text-muted);">${item.desc}</span><br><em style="color: #00e676; display: inline-block; margin-top: 4px;">💡 Soluție: ${item.fix}</em>`;
+                container.appendChild(div);
+            });
+        }
+
+        function filterDtcDictionary() {
+            let query = document.getElementById('dtc-search').value;
+            renderDtcDictionary(query);
+        }
+
+        function confirmServiceReset() {
+            if (confirm("ATENȚIE: Sigur doriți să resetați intervalul de service (schimb ulei) pe modul 0x17 Instruments? Această acțiune va seta Canalul 02 la valoarea 0.")) {
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({command: 'RESET_SERVICE'}));
+                }
+                // Fallback HTTP request
+                fetch('/reset-service').catch(e => {});
+                document.getElementById('service-log').innerText = "Trimitere comandă resetare service către modul 0x17 Instruments (Canal 02 = 0)...";
+                speakText("S-a trimis comanda de resetare a intervalului de service.");
+            }
+        }
+
         function initWS() {
             ws = new WebSocket('ws://' + location.hostname + '/ws');
-            ws.onopen = () => document.getElementById('ws-status').innerText = 'Conectat (Live)';
-            ws.onclose = () => { document.getElementById('ws-status').innerText = 'Deconectat - Reconectare...'; setTimeout(initWS, 2000); };
+            ws.onopen = () => document.getElementById('ws-status').innerText = 'Online Crystal';
+            ws.onclose = () => {
+                document.getElementById('ws-status').innerText = 'Reconectare...';
+                setTimeout(initWS, 2000);
+            };
             ws.onmessage = (event) => {
-                let data = JSON.parse(event.data);
-                if(data.soot !== undefined) document.getElementById('val-soot').innerText = data.soot + ' %';
-                if(data.ash !== undefined) document.getElementById('val-ash').innerText = data.ash + ' g';
-                if(data.temp !== undefined) document.getElementById('val-temp').innerText = data.temp + ' °C';
-                if(data.inj1 !== undefined) document.getElementById('val-inj1').innerText = data.inj1 + ' mg';
-                if(data.dtcs !== undefined) document.getElementById('dtc-log').innerText = data.dtcs;
-                if(data.mode !== undefined) {
-                    document.getElementById('btn-tp20').classList.toggle('active', data.mode === 'TP20');
-                    document.getElementById('btn-kwp').classList.toggle('active', data.mode === 'KWP1281');
-                }
+                let d = JSON.parse(event.data);
+                if (!isDemoMode) updateUI(d);
             };
         }
-        function setMode(mode) { ws.send(JSON.stringify({command: 'SET_MODE', mode: mode})); }
-        function sendCmd(cmd) { ws.send(JSON.stringify({command: cmd})); }
-        window.onload = initWS;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        function setMode(mode) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({command: 'SET_MODE', mode: mode})); }
+        function switchModule(modId) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({command: 'SET_MODULE', module: modId})); }
+        function sendCmd(cmd) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({command: cmd})); }
+
+        function updateUI(d) {
+            if (d.mode) {
+                document.getElementById('lbl-mode').innerText = d.mode;
+                document.getElementById('btn-tp20').classList.toggle('active', d.mode === 'TP20');
+                document.getElementById('btn-kwp').classList.toggle('active', d.mode === 'KWP1281');
+            }
+            if (d.activeModule !== undefined) {
+                document.getElementById('btn-mod-01').classList.toggle('active', d.activeModule === 1);
+                document.getElementById('btn-mod-17').classList.toggle('active', d.activeModule === 23);
+            }
+
+            // Update Cockpit & Gauges
+            if (d.rpm !== undefined) {
+                document.getElementById('c-rpm').innerText = d.rpm + ' rpm';
+            }
+            if (d.coolantTemp !== undefined) {
+                document.getElementById('c-coolant').innerText = d.coolantTemp + '°C';
+            }
+            if (d.boostAct !== undefined) {
+                document.getElementById('gval-turbo').innerText = d.boostAct;
+                let offset = 283 - (Math.min(d.boostAct, 2500) / 2500) * 283;
+                let arc = document.getElementById('gauge-rpm-arc');
+                if (arc) arc.style.strokeDashoffset = offset;
+                chartDataTurbo.shift(); chartDataTurbo.push(d.boostAct);
+            }
+            if (d.soot !== undefined) {
+                document.getElementById('gval-dpf').innerText = Math.round(d.soot) + '%';
+                let offsetDpf = 283 - (d.soot / 100) * 283;
+                let dpfArc = document.getElementById('gauge-coolant-arc');
+                if (dpfArc) dpfArc.style.strokeDashoffset = offsetDpf;
+                chartDataDpf.shift(); chartDataDpf.push(d.soot);
+            }
+
+            if (d.oilTemp !== undefined) document.getElementById('c-oilTemp').innerText = d.oilTemp + '°C';
+            if (d.oilLevel !== undefined) document.getElementById('c-oilLevel').innerText = d.oilLevel + ' mm';
+
+            // Engine tab fills
+            if (d.injQty !== undefined) document.getElementById('e-injQty').innerText = d.injQty + ' mg/str';
+            if (d.mafReq !== undefined && d.mafAct !== undefined) document.getElementById('e-maf').innerText = d.mafReq + '/' + d.mafAct;
+            if (d.egr !== undefined) document.getElementById('e-egr').innerText = d.egr + '%';
+            if (d.torsion !== undefined) document.getElementById('e-torsion').innerText = d.torsion + '°KW';
+            if (d.fuelTemp !== undefined) document.getElementById('e-fuelTemp').innerText = d.fuelTemp + '°C';
+            if (d.intakeTemp !== undefined) document.getElementById('e-intakeTemp').innerText = d.intakeTemp + '°C';
+            if (d.boostReq !== undefined && d.boostAct !== undefined) document.getElementById('e-boost').innerText = d.boostAct + ' (req ' + d.boostReq + ')';
+            if (d.n75 !== undefined) document.getElementById('e-n75').innerText = d.n75 + '%';
+            if (d.battery !== undefined) document.getElementById('e-battery').innerText = d.battery + 'V';
+            if (d.oilLevel !== undefined && d.oilTemp !== undefined) document.getElementById('e-oil').innerText = d.oilLevel + 'mm / ' + d.oilTemp + '°C';
+
+            // Injectors tab
+            if (d.inj1 !== undefined) document.getElementById('i-inj1').innerText = d.inj1 + ' mg';
+            if (d.inj2 !== undefined) document.getElementById('i-inj2').innerText = d.inj2 + ' mg';
+            if (d.inj3 !== undefined) document.getElementById('i-inj3').innerText = d.inj3 + ' mg';
+            if (d.inj4 !== undefined) document.getElementById('i-inj4').innerText = d.inj4 + ' mg';
+            if (d.dpfDiffPress !== undefined) document.getElementById('i-dpfDiff').innerText = d.dpfDiffPress + ' mbar';
+            if (d.dpfTemp !== undefined) document.getElementById('i-dpfTemp').innerText = d.dpfTemp + '°C';
+            if (d.soot !== undefined) document.getElementById('i-soot').innerText = d.soot + '%';
+            if (d.ash !== undefined) document.getElementById('i-ash').innerText = d.ash + ' g';
+
+            if (d.dtcs !== undefined) {
+                document.getElementById('dtc-log').innerText = d.dtcs;
+                if (d.dtcs.startsWith("SUCCESS:")) {
+                    document.getElementById('service-log').innerText = d.dtcs;
+                }
+            }
+
+            drawChart();
+        }
+
+        // HTML5 Canvas Live Chart
+        function drawChart() {
+            let canvas = document.getElementById('liveChart');
+            if (!canvas) return;
+            let ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let computedPrimary = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim();
+
+            // Draw Turbo line
+            ctx.beginPath();
+            ctx.strokeStyle = computedPrimary || '#00f0ff';
+            ctx.lineWidth = 2;
+            let stepX = canvas.width / (chartDataTurbo.length - 1);
+            for (let i = 0; i < chartDataTurbo.length; i++) {
+                let val = chartDataTurbo[i];
+                let y = canvas.height - ((val - 800) / 1700) * canvas.height;
+                if (i === 0) ctx.moveTo(i * stepX, y);
+                else ctx.lineTo(i * stepX, y);
+            }
+            ctx.stroke();
+
+            // Draw DPF Soot line
+            ctx.beginPath();
+            ctx.strokeStyle = '#ff9f1c';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < chartDataDpf.length; i++) {
+                let val = chartDataDpf[i];
+                let y = canvas.height - (val / 100) * canvas.height;
+                if (i === 0) ctx.moveTo(i * stepX, y);
+                else ctx.lineTo(i * stepX, y);
+            }
+            ctx.stroke();
+        }
+
+        window.onload = () => {
+            initProfile();
+            initDragAndDrop();
+            initCardExplanations();
+            renderDtcDictionary();
+            initWS();
+        };
+        window.onresize = drawChart;
     </script>
 </body>
 </html>

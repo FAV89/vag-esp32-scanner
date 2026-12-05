@@ -1,7 +1,5 @@
 # Arhitectura si Pinout - VAG ESP32 Scanner
 
-Acest document centralizează arhitectura sistemului pentru utilizarea simultană a protocoalelor **KWP1281 (K-Line)** și **VW TP2.0 (CAN Bus)** pe un microcontroler **ESP32**, targetând diagnoza pentru **Skoda Superb 2 (2008, 2.0 TDI BMP)** – citirea grupurilor 067, 068 (DPF) și 013 (Injectoare), plus expunerea datelor printr-un **WebServer Wi-Fi local (HTML / WebSockets)**.
-
 ---
 
 ## 1. Pinout Complet și Comun (ESP32 + SN65HVD230 + L9637D)
@@ -38,15 +36,27 @@ Pentru compilarea completă a aplicației integrate sunt necesare următoarele l
 ### Pasul 2: Implementarea Task-urilor FreeRTOS (Multitasking pe ESP32)
 Deoarece ESP32 are două nuclee, separați comunicația auto de serverul Web:
 - **Core 0 (Comunicație Auto):**
-  - Task dedicat pentru VW TP2.0 care se conectează la Engine Control Unit (ECU - adresa 01 sau 11) pentru a interoga grupurile **067, 068 (DPF)** și **013 (Corecție Injectoare)**.
-  - Task sau secvență comutabilă pentru KWP1281 (dacă este cazul pentru module mai vechi de pe CAN gateway / comfort).
+  - Task dedicat pentru VW TP2.0 care se conectează la Engine Control Unit (ECU - adresa 01 sau 11) și Instruments (0x17) pentru a interoga grupurile live.
 - **Core 1 (Aplicație & Wi-Fi):**
   - Rulare **Access Point (AP)** sau Stație Wi-Fi locală.
   - Server HTTP + WebSockets (`AsyncWebSocket`) pentru a trimite fluxul de date live în browser fără refresh.
 
-### Pasul 3: Interfața HTML / WebSockets
-- Un fișier HTML/JS găzduit în SPIFFS/LittleFS sau hardcodat în firmware.
-- Conexiune WebSocket (`ws://192.168.4.1/ws`) care preia JSON-ul cu valorile din grupurile 067, 068 și 013 și actualizează dinamic graficele / valorile numerice (temperatura DPF, gradul de umplere, deviațiile injectoarelor).
+### Pasul 3: Interfața HTML / WebSockets (Tab "Monitorizare Motor & Ulei")
+- Tab dedicat în `index.html` cu interschimbare de module (0x01 Motor / 0x17 Ceasuri de bord).
+- Grupurile monitorizate live:
+  1. **Modul 0x01 (Engine):**
+     - Grupul 001: Turație (RPM) și cantitate injectată (mg/str)
+     - Grupul 003: Debitmetru aer (MAF cerut vs actual) și EGR (%)
+     - Grupul 004: Unghi sincronizare ax came (Torsion Value °KW)
+     - Grupul 007: Temperatura antigel (°C), temperatura motorină (°C), temperatura aer admisie (°C)
+     - Grupul 011: Presiune turbină (cerută vs reală în mbar) și N75 (%)
+     - Grupul 012: Tensiune baterie / încărcare alternator (V)
+     - Grupul 013: Corecție injectoare (Cyl 1-4)
+     - Grupul 067: Presiune diferențială DPF și Temp. DPF
+     - Grupul 068: Umplere funingine (%) și Cenușă DPF (g)
+  2. **Modul 0x17 (Instruments):**
+     - Grupul 006: Nivelul uleiului (mm)
+     - Grupul 050: Temperatura uleiului (°C)
 
 ### Pasul 4: Validare și Testare pe Skoda Superb 2 (2008, 2.0 TDI BMP)
 - Conectați pinii CAN_H și CAN_L la pinii corespunzători din mufa OBD2 (Pin 6 și 14 sau CAN Comfort).
