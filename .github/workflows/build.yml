@@ -5,13 +5,16 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -23,40 +26,40 @@ jobs:
         python -m pip install --upgrade pip
         pip install platformio
 
-    - name: Run PlatformIO Build
+    - name: Run PlatformIO Build (Firmware + LittleFS)
       working-directory: ./firmware_unificat
-      run: pio run
+      run: |
+        pio run
+        pio run --target buildfs
 
     - name: Prepare ESP Web Tools release directory
       run: |
         mkdir -p build_output
-        find firmware_unificat/.pio/build -name "firmware.bin" -exec cp {} build_output/ \; || true
-        find firmware_unificat/.pio/build -name "bootloader.bin" -exec cp {} build_output/ \; || true
-        find firmware_unificat/.pio/build -name "partitions.bin" -exec cp {} build_output/ \; || true
-        find firmware_unificat/.pio/build -name "partition-table.bin" -exec cp {} build_output/ \; || true
-        find firmware_unificat/data -name "index.html" -exec cp {} build_output/ \; || true
-        find firmware_unificat/data -name "manifest.json" -exec cp {} build_output/ \; || true
-        find firmware_unificat/data -name "sw.js" -exec cp {} build_output/ \; || true
+        touch build_output/.nojekyll
+        cp firmware_unificat/.pio/build/esp32dev/bootloader.bin build_output/
+        cp firmware_unificat/.pio/build/esp32dev/partitions.bin build_output/
+        cp firmware_unificat/.pio/build/esp32dev/firmware.bin build_output/
+        cp firmware_unificat/.pio/build/esp32dev/littlefs.bin build_output/
 
-        # Create ESP Web Tools manifest.json in build_output
-        cat << 'EOF' > build_output/manifest.json
+        cat << 'JSON' > build_output/manifest.json
         {
           "name": "VAG ESP32 Scanner Crystal DUDUOS",
+          "version": "1.0.0",
           "builds": [
             {
               "chipFamily": "ESP32",
               "parts": [
                 { "path": "bootloader.bin", "offset": 4096 },
                 { "path": "partitions.bin", "offset": 32768 },
-                { "path": "firmware.bin", "offset": 65536 }
+                { "path": "firmware.bin", "offset": 65536 },
+                { "path": "littlefs.bin", "offset": 2686976 }
               ]
             }
           ]
         }
-        EOF
+        JSON
 
-        # Create an index.html for ESP Web Tools installation page
-        cat << 'EOF' > build_output/index.html
+        cat << 'HTML' > build_output/index.html
         <!DOCTYPE html>
         <html lang="ro">
         <head>
@@ -70,22 +73,22 @@ jobs:
                 p { color: #8a99ad; font-size: 0.9rem; margin-bottom: 25px; }
                 esp-web-install-button { margin: 20px 0; }
             </style>
-            <script type="module" src="https://unpkg.com/esp-web-tools@9.3.0/dist/web/install-button.js?module"></script>
+            <script type="module" src="https://unpkg.com"></script>
         </head>
         <body>
             <div class="card">
                 <h1>VAG ESP32 Scanner - Flash Installer</h1>
-                <p>Conectează dispozitivul ESP32 prin USB și apasă butonul de mai jos pentru a instala firmware-ul direct din browser.</p>
+                <p>Conectează dispozitivul ESP32 prin USB și apasă butonul de mai jos pentru a instala firmware-ul și interfața Crystal direct din browser (Chrome / Edge).</p>
                 <esp-web-install-button manifest="manifest.json">
-                    <button slot="activate" style="background: #00f0ff; color: #000; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem;">Instalează Firmware</button>
+                    <button slot="activate" style="background: #00f0ff; color: #000; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem;">Instalează Firmware + UI</button>
                 </esp-web-install-button>
             </div>
         </body>
         </html>
-        EOF
+        HTML
 
     - name: Deploy to GitHub Pages
-      uses: peaceiris/actions-gh-pages@v3
+      uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         publish_dir: ./build_output
