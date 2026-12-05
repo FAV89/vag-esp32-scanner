@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAG ESP32 Scanner - Superb 2 DPF & K-Line</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --accent-color: #bb86fc;
+            --accent-hover: #3700b3;
+            --error-color: #cf6679;
+            --success-color: #03dac6;
+            --border-color: #2c2c2c;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); padding: 15px; display: flex; flex-direction: column; align-items: center; }
+        header { width: 100%; max-width: 600px; margin-bottom: 20px; text-align: center; }
+        h1 { font-size: 1.5rem; color: var(--accent-color); margin-bottom: 5px; }
+        .status-bar { font-size: 0.9rem; color: var(--success-color); }
+        .container { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 15px; }
+        .card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        h2 { font-size: 1.2rem; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; }
+        .mode-selector { display: flex; gap: 10px; margin-bottom: 15px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; background-color: #2d2d2d; color: white; transition: background 0.2s; }
+        button.active { background-color: var(--accent-color); color: #000; }
+        button.action-btn { background-color: var(--error-color); margin-top: 10px; width: 100%; }
+        button.action-btn.clear { background-color: #03dac6; color: #000; }
+        .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .data-item { background: #252525; padding: 12px; border-radius: 8px; text-align: center; }
+        .data-label { font-size: 0.8rem; color: #aaa; margin-bottom: 4px; }
+        .data-value { font-size: 1.2rem; font-weight: bold; color: var(--success-color); }
+        pre { background: #111; padding: 10px; border-radius: 6px; font-size: 0.85rem; max-height: 150px; overflow-y: auto; color: #ffb74d; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>VAG ESP32 Scanner</h1>
+        <div id="ws-status" class="status-bar">Deconectat</div>
+    </header>
+    <div class="container">
+        <div class="card">
+            <h2>Mod de Lucru</h2>
+            <div class="mode-selector">
+                <button id="btn-tp20" onclick="setMode('TP20')">TP2.0 (CAN)</button>
+                <button id="btn-kwp" onclick="setMode('KWP1281')">KWP1281 (K-Line)</button>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Date Live (Skoda Superb 2 BMP)</h2>
+            <div class="data-grid">
+                <div class="data-item">
+                    <div class="data-label">DPF Umplere (068)</div>
+                    <div id="val-soot" class="data-value">-- %</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">DPF Cenușă</div>
+                    <div id="val-ash" class="data-value">-- g</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Temp. DPF (067)</div>
+                    <div id="val-temp" class="data-value">-- °C</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-label">Inj. Cyl 1 (013)</div>
+                    <div id="val-inj1" class="data-value">-- mg</div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Diagnostic Erori (DTC)</h2>
+            <button class="action-btn" onclick="sendCmd('READ_DTCS')">Citeste Erori</button>
+            <button class="action-btn clear" onclick="sendCmd('CLEAR_DTCS')">Sterge Erori</button>
+            <pre id="dtc-log">Nicio eroare citita.</pre>
+        </div>
+    </div>
+    <script>
+        let ws;
+        function initWS() {
+            ws = new WebSocket('ws://' + location.hostname + '/ws');
+            ws.onopen = () => document.getElementById('ws-status').innerText = 'Conectat (Live)';
+            ws.onclose = () => { document.getElementById('ws-status').innerText = 'Deconectat - Reconectare...'; setTimeout(initWS, 2000); };
+            ws.onmessage = (event) => {
+                let data = JSON.parse(event.data);
+                if(data.soot !== undefined) document.getElementById('val-soot').innerText = data.soot + ' %';
+                if(data.ash !== undefined) document.getElementById('val-ash').innerText = data.ash + ' g';
+                if(data.temp !== undefined) document.getElementById('val-temp').innerText = data.temp + ' °C';
+                if(data.inj1 !== undefined) document.getElementById('val-inj1').innerText = data.inj1 + ' mg';
+                if(data.dtcs !== undefined) document.getElementById('dtc-log').innerText = data.dtcs;
+                if(data.mode !== undefined) {
+                    document.getElementById('btn-tp20').classList.toggle('active', data.mode === 'TP20');
+                    document.getElementById('btn-kwp').classList.toggle('active', data.mode === 'KWP1281');
+                }
+            };
+        }
+        function setMode(mode) { ws.send(JSON.stringify({command: 'SET_MODE', mode: mode})); }
+        function sendCmd(cmd) { ws.send(JSON.stringify({command: cmd})); }
+        window.onload = initWS;
+    </script>
+</body>
+</html>
