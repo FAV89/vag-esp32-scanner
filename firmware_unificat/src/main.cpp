@@ -4,6 +4,7 @@
 #include <ESPAsyncWebServer.h>
 #include <ArduinoJson.h>
 #include <LittleFS.h>
+#include <Update.h>
 
 // Definitii pini conform ARHITECTURA_SI_PINOUT.md
 #define CAN_TX_PIN 22
@@ -168,6 +169,49 @@ void setup() {
     server.on("/reset_service", HTTP_GET, handleResetService);
 
     server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
+
+    server.on("/update", HTTP_POST, [](AsyncWebServerRequest *request){
+        bool success = !Update.hasError();
+        AsyncWebServerResponse *response = request->beginResponse(200, "application/json", success ? "{\"status\":\"success\",\"message\":\"Update success! Rebooting...\"}" : "{\"status\":\"error\",\"message\":\"Update failed!\"}");
+        response->addHeader("Connection", "close");
+        request->send(response);
+        if (success) {
+            delay(500);
+            ESP.restart();
+        }
+    }, [](AsyncWebServerRequest *request, const String& filename, size_t index, uint8_t *data, size_t len, bool final){
+        if (index == 0) {
+            Serial.printf("Update Start: %s\n", filename.c_str());
+            int type = U_FLASH;
+            if (request->hasParam("type", true)) {
+                if (request->getParam("type", true)->value() == "spiffs" || request->getParam("type", true)->value() == "filesystem" || request->getParam("type", true)->value() == "fs") {
+                    type = U_SPIFFS;
+                }
+            } else if (request->hasParam("type")) {
+                if (request->getParam("type")->value() == "spiffs" || request->getParam("type")->value() == "filesystem" || request->getParam("type")->value() == "fs") {
+                    type = U_SPIFFS;
+                }
+            } else if (filename.indexOf("spiffs") >= 0 || filename.indexOf("littlefs") >= 0 || filename.indexOf("fs") >= 0) {
+                type = U_SPIFFS;
+            }
+
+            if (!Update.begin(UPDATE_SIZE_UNKNOWN, type)) {
+                Update.printError(Serial);
+            }
+        }
+        if (!Update.hasError()) {
+            if (Update.write(data, len) != len) {
+                Update.printError(Serial);
+            }
+        }
+        if (final) {
+            if (Update.end(true)) {
+                Serial.printf("Update Success: %uB\n", index + len);
+            } else {
+                Update.printError(Serial);
+            }
+        }
+    });
 
     server.begin();
     Serial.println("WebServer pornit.");

@@ -1,0 +1,91 @@
+name: Build PlatformIO & Deploy ESP Web Tools
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+
+    - name: Install PlatformIO Core
+      run: |
+        python -m pip install --upgrade pip
+        pip install platformio
+
+    - name: Run PlatformIO Build
+      working-directory: ./firmware_unificat
+      run: pio run
+
+    - name: Prepare ESP Web Tools release directory
+      run: |
+        mkdir -p build_output
+        find firmware_unificat/.pio/build -name "firmware.bin" -exec cp {} build_output/ \; || true
+        find firmware_unificat/.pio/build -name "bootloader.bin" -exec cp {} build_output/ \; || true
+        find firmware_unificat/.pio/build -name "partitions.bin" -exec cp {} build_output/ \; || true
+        find firmware_unificat/.pio/build -name "partition-table.bin" -exec cp {} build_output/ \; || true
+        find firmware_unificat/data -name "index.html" -exec cp {} build_output/ \; || true
+        find firmware_unificat/data -name "manifest.json" -exec cp {} build_output/ \; || true
+        find firmware_unificat/data -name "sw.js" -exec cp {} build_output/ \; || true
+
+        # Create ESP Web Tools manifest.json in build_output
+        cat << 'EOF' > build_output/manifest.json
+        {
+          "name": "VAG ESP32 Scanner Crystal DUDUOS",
+          "builds": [
+            {
+              "chipFamily": "ESP32",
+              "parts": [
+                { "path": "bootloader.bin", "offset": 4096 },
+                { "path": "partitions.bin", "offset": 32768 },
+                { "path": "firmware.bin", "offset": 65536 }
+              ]
+            }
+          ]
+        }
+        EOF
+
+        # Create an index.html for ESP Web Tools installation page
+        cat << 'EOF' > build_output/index.html
+        <!DOCTYPE html>
+        <html lang="ro">
+        <head>
+            <meta charset="UTF-8">
+            <title>VAG ESP32 Scanner - Flash Web Tools</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <style>
+                body { background: #070b14; color: #f0f4f8; font-family: sans-serif; text-align: center; padding: 50px; }
+                .card { background: rgba(20,30,48,0.7); border: 1px solid rgba(0,240,255,0.3); padding: 30px; border-radius: 16px; max-width: 500px; margin: 0 auto; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+                h1 { color: #00f0ff; font-size: 1.5rem; margin-bottom: 15px; }
+                p { color: #8a99ad; font-size: 0.9rem; margin-bottom: 25px; }
+                esp-web-install-button { margin: 20px 0; }
+            </style>
+            <script type="module" src="https://unpkg.com/esp-web-tools@9.3.0/dist/web/install-button.js?module"></script>
+        </head>
+        <body>
+            <div class="card">
+                <h1>VAG ESP32 Scanner - Flash Installer</h1>
+                <p>Conectează dispozitivul ESP32 prin USB și apasă butonul de mai jos pentru a instala firmware-ul direct din browser.</p>
+                <esp-web-install-button manifest="manifest.json">
+                    <button slot="activate" style="background: #00f0ff; color: #000; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem;">Instalează Firmware</button>
+                </esp-web-install-button>
+            </div>
+        </body>
+        </html>
+        EOF
+
+    - name: Deploy to GitHub Pages
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./build_output
