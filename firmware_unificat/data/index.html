@@ -130,6 +130,7 @@
         <button class="tab-btn" onclick="switchTab('tab-dtc')">⚠️ Erori DTC</button>
         <button class="tab-btn" onclick="switchTab('tab-service')">🔧 Service & Ulei</button>
         <button class="tab-btn" onclick="switchTab('tab-manual')">🎛️ Grup Manual & CSV</button>
+        <button class="tab-btn" onclick="openTab('tab-ota', this)">⚙️ Update OTA</button>
     </div>
 
     <!-- TAB 1: CRYSTAL COCKPIT -->
@@ -758,5 +759,33 @@
         };
         window.onresize = drawChart;
     </script>
+
+<div id="tab-ota" class="tab-content" style="display:none; padding:20px;">
+  <div class="card" style="max-width:500px; margin:auto; text-align:center;">
+    <h3 style="color:var(--accent-primary);">Actualizare Wireless (Web OTA)</h3>
+    <p style="color:#8a99ad; font-size:0.9rem;">Selectează <b>firmware.bin</b> (cod C++) sau <b>littlefs.bin</b> (interfață web) descărcat din GitHub.</p>
+    <input type="file" id="otaFile" accept=".bin" style="margin:15px 0; color:#fff;"><br>
+    <button onclick="uploadOTA()" style="background:var(--accent-primary); color:#000; border:none; padding:10px 20px; border-radius:8px; font-weight:bold; cursor:pointer;">Încarcă și Actualizează</button>
+    <div id="otaStatus" style="margin-top:15px; font-weight:bold; color:var(--accent-primary);"></div>
+  </div>
+</div>
+<script>
+async function uploadOTA() {
+  const f = document.getElementById("otaFile").files[0];
+  const st = document.getElementById("otaStatus");
+  if (!f) { st.innerText = "Selectează un fișier .bin mai întâi!"; return; }
+  st.innerText = "Se încarcă " + f.name + "... Nu închide pagina!";
+  const fd = new FormData();
+  fd.append("update", f, f.name);
+  try {
+    const r = await fetch("/update", { method: "POST", body: fd });
+    const t = await r.text();
+    st.innerText = (t === "OK") ? "Actualizare reușită! ESP32 repornește..." : "Eroare la actualizare!";
+  } catch (e) {
+    st.innerText = "ESP32 repornește... Reîncarcă pagina în 5 secunde.";
+  }
+}
+</script>
+
 </body>
 </html>
