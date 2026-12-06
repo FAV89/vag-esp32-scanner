@@ -130,7 +130,7 @@
         <button class="tab-btn" onclick="switchTab('tab-dtc')">⚠️ Erori DTC</button>
         <button class="tab-btn" onclick="switchTab('tab-service')">🔧 Service & Ulei</button>
         <button class="tab-btn" onclick="switchTab('tab-manual')">🎛️ Grup Manual & CSV</button>
-        <button class="tab-btn" onclick="openTab('tab-ota', this)">⚙️ Update OTA</button>
+        <button class="tab-btn" onclick="switchTab('tab-ota', this)">⚙️ Update OTA</button>
     </div>
 
     <!-- TAB 1: CRYSTAL COCKPIT -->
@@ -760,7 +760,7 @@
         window.onresize = drawChart;
     </script>
 
-<div id="tab-ota" class="tab-content" style="display:none; padding:20px;">
+<div id="tab-ota" class="tab-section active" style="display:none; padding:20px;">
   <div class="card" style="max-width:500px; margin:auto; text-align:center;">
     <h3 style="color:var(--accent-primary);">Actualizare Wireless (Web OTA)</h3>
     <p style="color:#8a99ad; font-size:0.9rem;">Selectează <b>firmware.bin</b> (cod C++) sau <b>littlefs.bin</b> (interfață web) descărcat din GitHub.</p>
