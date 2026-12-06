@@ -290,8 +290,12 @@
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; line-height: 1.4;">
                 Selectează <b>firmware.bin</b> (cod C++) sau <b>littlefs.bin</b> (interfață web) descărcat din GitHub.
             </p>
-            <input type="file" id="otaFile" accept=".bin" style="margin: 15px 0; color: #fff; font-size: 0.85rem;"><br>
-            <button class="btn active" onclick="uploadOTA()" style="width: 100%; justify-content: center; padding: 12px; font-weight: bold;">Încarcă și Actualizează</button>
+            <input type="file" id="otaFile" accept=".bin" style="display:none;" onchange="document.getElementById('otaFileName').innerText = this.files[0] ? '📄 Fișier pregătit: ' + this.files[0].name : 'Niciun fișier ales';">
+    <div style="display:flex; flex-direction:column; gap:12px; margin:18px 0;">
+      <button type="button" onclick="document.getElementById('otaFile').click()" style="background:rgba(255,255,255,0.07); color:var(--accent-primary); border:1px solid var(--accent-primary); padding:12px 20px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:0.95rem;">📂 1. Alege fișierul (.bin)</button>
+      <div id="otaFileName" style="color:#8a99ad; font-size:0.85rem;">Niciun fișier ales</div>
+      <button type="button" onclick="uploadOTA()" style="background:var(--accent-primary); color:#000; border:none; padding:12px 20px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:0.95rem;">🚀 2. Pornește Actualizarea</button>
+    </div>
             <div id="otaStatus" style="margin-top: 15px; font-weight: bold; color: var(--accent-primary); font-size: 0.85rem;"></div>
         </div>
     </div>

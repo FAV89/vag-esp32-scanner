@@ -145,14 +145,16 @@ void onEvent(AsyncWebSocket *server, AsyncWebSocketClient *client, AwsEventType 
 }
 
 void setup() {
-    Serial.begin(115200);
+    setCpuFrequencyMhz(160);
+  Serial.begin(115200);
     delay(1000);
 
     if(!LittleFS.begin(true)){
         Serial.println("Erore montare LittleFS!");
     }
 
-    WiFi.softAP(ssid, password);
+    WiFi.setTxPower(WIFI_POWER_11dBm);
+  WiFi.softAP(ssid, password);
     Serial.print("AP IP address: ");
     Serial.println(WiFi.softAPIP());
 
