@@ -73,7 +73,7 @@ jobs:
                 p { color: #8a99ad; font-size: 0.9rem; margin-bottom: 25px; }
                 esp-web-install-button { margin: 20px 0; }
             </style>
-            <script type="module" src="https://unpkg.com"></script>
+            <script type="module" src="https://unpkg.com{PKG}"></script>
         </head>
         <body>
             <div class="card">
