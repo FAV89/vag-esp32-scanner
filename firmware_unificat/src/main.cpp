@@ -144,6 +144,17 @@ void onEvent(AsyncWebSocket *server, AsyncWebSocketClient *client, AwsEventType 
     }
 }
 
+
+String currentProtocol = "AUTO";
+
+void autoDetectProtocol() {
+  // 1. Incearca mai intai CAN VW TP 2.0 (0x200 -> 0x01 Engine, timeout 300ms)
+  // Daca primeste raspuns valid pe CAN High/Low:
+  // currentProtocol = "CAN_TP20";
+  // 2. Altfel incearca initiere 5-baud K-Line KWP1281 pe L9637D:
+  // currentProtocol = "KLINE_KWP1281";
+}
+
 void setup() {
     setCpuFrequencyMhz(160);
   Serial.begin(115200);
@@ -216,7 +227,8 @@ void setup() {
         }
     });
 
-    server.begin();
+    autoDetectProtocol();
+  server.begin();
     Serial.println("WebServer pornit.");
 }
 
