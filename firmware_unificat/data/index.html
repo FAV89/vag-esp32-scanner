@@ -683,12 +683,12 @@
             // Engine tab fills
             if (d.injQty !== undefined) document.getElementById('e-injQty').innerText = d.injQty + ' mg/str';
             if (d.mafReq !== undefined && d.mafAct !== undefined) document.getElementById('e-maf').innerText = d.mafReq + '/' + d.mafAct;
-            if (d.egr !== undefined) document.getElementById('e-egr').innerText = d.egr + '%';
+            if (d.egr !== undefined) document.getElementById('e-egr').innerText = Number(d.egr).toFixed(1) + "%";
             if (d.torsion !== undefined) document.getElementById('e-torsion').innerText = d.torsion + '°KW';
             if (d.fuelTemp !== undefined) document.getElementById('e-fuelTemp').innerText = d.fuelTemp + '°C';
             if (d.intakeTemp !== undefined) document.getElementById('e-intakeTemp').innerText = d.intakeTemp + '°C';
             if (d.boostReq !== undefined && d.boostAct !== undefined) document.getElementById('e-boost').innerText = d.boostAct + ' (req ' + d.boostReq + ')';
-            if (d.n75 !== undefined) document.getElementById('e-n75').innerText = d.n75 + '%';
+            if (d.n75 !== undefined) document.getElementById('e-n75').innerText = Number(d.n75).toFixed(1) + "%";
             if (d.battery !== undefined) document.getElementById('e-battery').innerText = d.battery + 'V';
             if (d.oilLevel !== undefined && d.oilTemp !== undefined) document.getElementById('e-oil').innerText = d.oilLevel + 'mm / ' + d.oilTemp + '°C';
 
@@ -699,7 +699,7 @@
             if (d.inj4 !== undefined) document.getElementById('i-inj4').innerText = d.inj4 + ' mg';
             if (d.dpfDiffPress !== undefined) document.getElementById('i-dpfDiff').innerText = d.dpfDiffPress + ' mbar';
             if (d.dpfTemp !== undefined) document.getElementById('i-dpfTemp').innerText = d.dpfTemp + '°C';
-            if (d.soot !== undefined) document.getElementById('i-soot').innerText = d.soot + '%';
+            if (d.soot !== undefined) document.getElementById('i-soot').innerText = Number(d.soot).toFixed(1) + "%";
             if (d.ash !== undefined) document.getElementById('i-ash').innerText = d.ash + ' g';
 
             if (d.dtcs !== undefined) {
