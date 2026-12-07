@@ -1,10 +1,11 @@
 {
-  "name": "VAG ESP32 Scanner",
+  "name": "VAG Scanner",
   "short_name": "VAG Scanner",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#070b14",
-  "theme_color": "#070b14",
+  "background_color": "#0b111a",
+  "theme_color": "#0b111a",
   "icons": [
     {
       "src": "icon-192.png",
