@@ -116,7 +116,7 @@
                 <option value="dudu">Dudu Crystal VAG</option>
             </select>
             <button class="btn" id="btn-edit-layout" onclick="toggleLayoutEdit()">Aranjeaza: Blocat</button>
-            <button class="btn" onclick="toggleDemoMode()" id="btn-demo">Mod Demo: OFF</button>
+            <button class="btn" onclick="toggleVgate()" id="btn-vgate">Vgate BLE: OFF</button>
             <button class="btn" onclick="toggleVoice()" id="btn-voice">Voce: OFF</button>
             <button class="btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
         </div>
@@ -173,6 +173,17 @@
                         <span class="metric-label">Saturatie DPF</span>
                         <div><span class="metric-value" id="gval-dpf">--</span></div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Vgate OBD2 Live (BLE) -->
+            <div class="glass-card" draggable="true" data-card-id="card-obd">
+                <div class="card-title"><span>OBD2 Vgate BLE</span> <span id="obd-status">OFF</span></div>
+                <div class="metrics-row">
+                    <div class="metric-box"><span class="metric-label">Viteză</span><div><span class="metric-value" id="o-speed">--</span><span class="metric-unit">km/h</span></div></div>
+                    <div class="metric-box"><span class="metric-label">Sarcină motor</span><div><span class="metric-value" id="o-load">--</span><span class="metric-unit">%</span></div></div>
+                    <div class="metric-box"><span class="metric-label">MAP</span><div><span class="metric-value" id="o-map">--</span><span class="metric-unit">kPa</span></div></div>
+                    <div class="metric-box"><span class="metric-label">MAF</span><div><span class="metric-value" id="o-maf">--</span><span class="metric-unit">g/s</span></div></div>
                 </div>
             </div>
 
@@ -314,8 +325,6 @@
         let chartDataTurbo = new Array(30).fill(1000);
         let chartDataDpf = new Array(30).fill(18);
         let isLayoutEditable = false;
-        let isDemoMode = false;
-        let demoInterval = null;
         let voiceEnabled = false;
 
         // VAG Car Profiles & Themes Configuration
@@ -413,52 +422,223 @@
             window.speechSynthesis.speak(utterance);
         }
 
-        // Demo Mode Simulation for 2.0 TDI
-        function toggleDemoMode() {
-            isDemoMode = !isDemoMode;
-            let btn = document.getElementById('btn-demo');
-            if (isDemoMode) {
-                btn.innerText = "Mod Demo: ON";
-                btn.classList.add('active');
-                speakText("Modul demo activat. Se simulează date live 2.0 TDI.");
-                demoInterval = setInterval(() => {
-                    let mockData = {
-                        mode: "TP20",
-                        activeModule: 1,
-                        rpm: Math.floor(820 + Math.sin(Date.now()/1000)*60 + Math.random()*40),
-                        coolantTemp: 88 + Math.floor(Math.random()*3),
-                        boostAct: Math.floor(1050 + Math.sin(Date.now()/500)*380 + Math.random()*60),
-                        boostReq: 1100,
-                        soot: 18.5 + (Math.sin(Date.now()/2000)*2),
-                        oilTemp: 92 + Math.floor(Math.random()*2),
-                        oilLevel: 51.5,
-                        injQty: 4.6 + Math.random()*0.5,
-                        mafReq: 280,
-                        mafAct: 285,
-                        egr: 45.2,
-                        torsion: -1.5,
-                        fuelTemp: 38,
-                        intakeTemp: 25,
-                        n75: 65.0,
-                        battery: 14.2,
-                        inj1: -0.21,
-                        inj2: 0.15,
-                        inj3: -0.08,
-                        inj4: 0.12,
-                        dpfDiffPress: 12,
-                        dpfTemp: 350,
-                        ash: 45,
-                        dtcs: "DEMO 2.0 TDI: Nicio eroare stocata. Toate sistemele in parametri optimi."
-                    };
-                    updateUI(mockData);
-                }, 1000);
-            } else {
-                btn.innerText = "Mod Demo: OFF";
-                btn.classList.remove('active');
-                clearInterval(demoInterval);
-                demoInterval = null;
-                speakText("Modul demo oprit.");
+        // Vgate iCar Pro BLE (Web Bluetooth): OBD2 live + DTC, fara ESP32
+        const VGATE = { device: null, rx: null, tx: null, connected: false, connecting: false, busy: false, session: 0, buffer: '', pending: null, chain: Promise.resolve() };
+        const VGATE_SERVICES = [
+            { svc: '000018f0-0000-1000-8000-00805f9b34fb', rx: '00002af0-0000-1000-8000-00805f9b34fb', tx: '00002af1-0000-1000-8000-00805f9b34fb' },
+            { svc: '0000fff0-0000-1000-8000-00805f9b34fb', rx: '0000fff1-0000-1000-8000-00805f9b34fb', tx: '0000fff2-0000-1000-8000-00805f9b34fb' }
+        ];
+        const VGATE_INIT = ['ATZ', 'ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATSP0', 'ATST32'];
+        const VGATE_MODULES = [
+            { name: 'Motor', tx: '7E0', rx: '7E8' },
+            { name: 'Airbag', tx: '715', rx: '77F' },
+            { name: 'ABS', tx: '713', rx: '77D' },
+            { name: 'Cluster', tx: '714', rx: '77E' }
+        ];
+
+        // Returneaza octetii de date dupa "41 <pid>", sau null (NO DATA)
+        function obdBytes(resp, pid) {
+            let hex = resp.replace(/\s/g, '').toUpperCase();
+            let key = '41' + pid;
+            let i = hex.indexOf(key);
+            if (i < 0) return null;
+            return (hex.slice(i + key.length).match(/../g) || []).map(h => parseInt(h, 16));
+        }
+        const obdPid = (pid, conv) => ({ cmd: pid, fn: r => { let b = obdBytes(r, pid.slice(2)); return b && b.length ? conv(b) : null; } });
+
+        const VGATE_POLL = [
+            { key: 'battery', cmd: 'ATRV', fn: r => { let m = r.match(/(\d+(?:\.\d+)?)\s*V/); return m ? parseFloat(m[1]) : null; } },
+            { key: 'rpm', ...obdPid('010C', b => b.length >= 2 ? Math.round(((b[0] << 8) + b[1]) / 4) : null) },
+            { key: 'coolantTemp', ...obdPid('0105', b => b[0] - 40) },
+            { key: 'oilTemp', ...obdPid('015C', b => b[0] - 40) },
+            { key: 'map', ...obdPid('010B', b => b[0]) },
+            { key: 'maf', ...obdPid('0110', b => b.length >= 2 ? (((b[0] << 8) + b[1]) / 100).toFixed(2) : null) },
+            { key: 'load', ...obdPid('0104', b => (b[0] * 100 / 255).toFixed(1)) },
+            { key: 'speed', ...obdPid('010D', b => b[0]) },
+            { key: 'intakeTemp', ...obdPid('010F', b => b[0] - 40) }
+        ];
+
+        function vgateSetStatus(text) {
+            document.getElementById('btn-vgate').innerText = 'Vgate BLE: ' + text;
+        }
+
+        function vgateOnData(e) {
+            VGATE.buffer += new TextDecoder().decode(e.target.value);
+            if (VGATE.pending && VGATE.buffer.includes('>')) VGATE.pending.done();
+        }
+
+        async function vgateWrite(bytes) {
+            // BLE MTU implicit 23 -> scriem in bucati de 20 octeti
+            for (let i = 0; i < bytes.length; i += 20) {
+                let chunk = bytes.slice(i, i + 20);
+                if (VGATE.tx.properties.writeWithoutResponse) await VGATE.tx.writeValueWithoutResponse(chunk);
+                else await VGATE.tx.writeValueWithResponse(chunk);
             }
+        }
+
+        // Comenzi serializate: un singur request in zbor. Raspuns = '>' sau timeout.
+        function vgateSend(cmd, timeoutMs = 1500) {
+            const run = () => new Promise((resolve, reject) => {
+                VGATE.buffer = '';
+                let timer = null;
+                const done = () => {
+                    clearTimeout(timer);
+                    VGATE.pending = null;
+                    resolve(VGATE.buffer.replace(/>/g, '').trim());
+                };
+                VGATE.pending = { done };
+                timer = setTimeout(done, timeoutMs);
+                vgateWrite(new TextEncoder().encode(cmd + '\r')).catch(err => {
+                    clearTimeout(timer);
+                    VGATE.pending = null;
+                    reject(err);
+                });
+            });
+            VGATE.chain = VGATE.chain.then(run, run);
+            return VGATE.chain;
+        }
+
+        async function vgateConnect() {
+            if (!navigator.bluetooth) throw new Error('Web Bluetooth indisponibil (foloseste Chrome/Edge pe HTTPS sau localhost).');
+            const device = await navigator.bluetooth.requestDevice({
+                filters: [{ namePrefix: 'IOS-Vlink' }, { services: [VGATE_SERVICES[0].svc] }, { services: [VGATE_SERVICES[1].svc] }],
+                optionalServices: VGATE_SERVICES.map(s => s.svc)
+            });
+            VGATE.device = device;
+            device.addEventListener('gattserverdisconnected', vgateOnDisconnect);
+            const server = await device.gatt.connect();
+
+            let link = null;
+            for (const cfg of VGATE_SERVICES) {
+                try {
+                    const svc = await server.getPrimaryService(cfg.svc);
+                    link = { rx: await svc.getCharacteristic(cfg.rx), tx: await svc.getCharacteristic(cfg.tx) };
+                    break;
+                } catch (e) { /* serviciu absent: incearca fallback */ }
+            }
+            if (!link) throw new Error('Serviciu Vgate BLE negasit (000018f0 / fff0).');
+
+            VGATE.tx = link.tx;
+            VGATE.rx = link.rx;
+            link.rx.addEventListener('characteristicvaluechanged', vgateOnData);
+            await link.rx.startNotifications();
+            VGATE.session++;
+            const session = VGATE.session;
+
+            for (const cmd of VGATE_INIT) await vgateSend(cmd);
+            VGATE.connected = true;
+            vgateSetStatus('ON');
+            vgatePollLoop(session);
+        }
+
+        function vgateOnDisconnect() {
+            VGATE.connected = false;
+            VGATE.busy = false;
+            VGATE.session++;
+            vgateSetStatus('OFF');
+            ['speed', 'load', 'map', 'maf'].forEach(k => document.getElementById('o-' + k).innerText = '--');
+            document.getElementById('obd-status').innerText = 'OFF';
+        }
+
+        async function toggleVgate() {
+            if (VGATE.connected) {
+                if (VGATE.device && VGATE.device.gatt.connected) VGATE.device.gatt.disconnect();
+                else vgateOnDisconnect();
+                return;
+            }
+            if (VGATE.connecting) return;
+            VGATE.connecting = true;
+            vgateSetStatus('Conectare...');
+            try {
+                await vgateConnect();
+                speakText('Vgate Bluetooth conectat.');
+            } catch (e) {
+                if (VGATE.device && VGATE.device.gatt.connected) VGATE.device.gatt.disconnect();
+                vgateSetStatus('OFF');
+                if (e.name !== 'NotFoundError') alert('Vgate BLE: ' + e.message);
+            } finally {
+                VGATE.connecting = false;
+            }
+        }
+
+        async function vgatePollOnce(session) {
+            const d = { mode: 'VGATE BLE' };
+            for (const p of VGATE_POLL) {
+                if (VGATE.busy || VGATE.session !== session) return;
+                let val = null;
+                try { val = p.fn(await vgateSend(p.cmd)); } catch (e) { return; }
+                d[p.key] = val === null ? '--' : val;
+            }
+            if (VGATE.session !== session) return;
+            updateUI(d);
+            ['speed', 'load', 'map', 'maf'].forEach(k => document.getElementById('o-' + k).innerText = d[k] === undefined ? '--' : d[k]);
+            document.getElementById('obd-status').innerText = 'LIVE';
+        }
+
+        async function vgatePollLoop(session) {
+            while (VGATE.connected && VGATE.session === session) {
+                const t0 = Date.now();
+                if (!VGATE.busy) await vgatePollOnce(session);
+                await new Promise(r => setTimeout(r, Math.max(0, 1000 - (Date.now() - t0))));
+            }
+        }
+
+        function vgateDecodeDtc(a, b) {
+            const letter = ['P', 'C', 'B', 'U'][a >> 6];
+            const digit = (a >> 4) & 3;
+            const rest = (((a & 0x0F) << 8) | b).toString(16).toUpperCase().padStart(3, '0');
+            return letter + digit + rest;
+        }
+
+        function vgateParseDtc(resp, mode) {
+            const expect = mode === 'READ' ? '43' : '44';
+            let payload = '';
+            let started = false;
+            for (const raw of resp.split(/[\r\n]+/)) {
+                const s = raw.replace(/\s/g, '').toUpperCase().replace(/^[0-9A-F]:/, '');
+                if (!/^[0-9A-F]+$/.test(s)) continue;
+                if (!started) {
+                    if (s.startsWith('7F')) return 'respins ECU (NRC ' + s.slice(4, 6) + ')';
+                    if (!s.startsWith(expect)) continue;
+                    started = true;
+                    payload += s.slice(2);
+                } else {
+                    payload += s;
+                }
+            }
+            if (!started) return 'fara raspuns (' + (resp || 'gol') + ')';
+            if (mode === 'CLEAR') return 'erori sterse';
+            const codes = [];
+            for (let i = 0; i + 4 <= payload.length; i += 4) {
+                const a = parseInt(payload.slice(i, i + 2), 16);
+                const b = parseInt(payload.slice(i + 2, i + 4), 16);
+                if (a === 0 && b === 0) continue;
+                codes.push(vgateDecodeDtc(a, b));
+            }
+            return codes.length ? codes.join(', ') : 'fara erori';
+        }
+
+        // mode: 'READ' (Mode 03) sau 'CLEAR' (Mode 04); reseteaza header la final
+        async function vgateDtc(mode) {
+            if (VGATE.busy) return;
+            const out = document.getElementById('dtc-log');
+            VGATE.busy = true;
+            out.innerText = mode === 'READ' ? 'Citire DTC prin Vgate...' : 'Stergere DTC prin Vgate...';
+            const lines = [];
+            try {
+                for (const m of VGATE_MODULES) {
+                    await vgateSend('ATSH ' + m.tx);
+                    await vgateSend('ATCRA ' + m.rx);
+                    const resp = await vgateSend(mode === 'READ' ? '03' : '04', 3000);
+                    lines.push(m.name + ' (' + m.tx + '): ' + vgateParseDtc(resp, mode));
+                }
+            } catch (e) {
+                lines.push('Eroare Vgate: ' + e.message);
+            } finally {
+                try { await vgateSend('ATSH 7DF'); await vgateSend('ATAR'); } catch (e) { /* deconectat */ }
+                VGATE.busy = false;
+            }
+            out.innerText = lines.join('\n');
         }
 
         // Drag & Drop Layout Management (Mouse + Touch DUDU7)
@@ -639,7 +819,7 @@
             };
             ws.onmessage = (event) => {
                 let d = JSON.parse(event.data);
-                if (!isDemoMode) updateUI(d);
+                if (!VGATE.connected) updateUI(d);
             };
         }
 
@@ -660,7 +840,14 @@
 
         function setMode(mode) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({command: 'SET_MODE', mode: mode})); }
         function switchModule(modId) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({command: 'SET_MODULE', module: modId})); }
-        function sendCmd(cmd) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({command: cmd})); }
+        function sendCmd(cmd) {
+            if (VGATE.connected && (cmd === 'READ_DTCS' || cmd === 'CLEAR_DTCS')) {
+                if (cmd === 'CLEAR_DTCS' && !confirm('ATENȚIE: Ștergi erorile DTC pe Motor, Airbag, ABS și Cluster prin Vgate?')) return;
+                vgateDtc(cmd === 'READ_DTCS' ? 'READ' : 'CLEAR');
+                return;
+            }
+            if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({command: cmd}));
+        }
 
         function updateUI(d) {
             if (d.mode) {

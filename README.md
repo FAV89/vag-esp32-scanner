@@ -22,7 +22,7 @@ Interfața web este inspirată din design-ul **DUDUOS Crystal (Glassmorphism)**,
   * **Drag & Drop Touch/Mouse:** Rearanjarea cardurilor pe ecranul tactil DUDU7 cu salvare automată în `localStorage`.
   * **Ceasuri radiale SVG (Gauges) & Grafic Live Canvas** optimizate pentru Fullscreen și Split-Screen lângă Waze.
   * **Asistent Vocal Auto (TTS)** în limba română pentru alerte critice (regenerare DPF activă, antigel > 105°C).
-  * **Datalogger CSV** cu descărcare directă în browser + **Mod Demo Live** pentru testare în casă.
+  * **Datalogger CSV** cu descărcare directă în browser + **Vgate iCar Pro BLE** (OBD2 live + DTC prin Web Bluetooth, fără ESP32) pentru testare în casă.
 
 ---
 
@@ -132,3 +132,63 @@ Instalația electrică a unui motor diesel (în special la pornirea la rece / de
 
 ### 3. Actualizări viitoare prin Wi-Fi (Web OTA)
 * Descarcă fișierele `firmware.bin` sau `littlefs.bin` din GitHub Actions/Pages și încarcă-le din secțiunea **Sistem & Update OTA** a aplicației (`http://192.168.4.1`).
+
+---
+
+## 📡 Vgate iCar Pro BLE (Web Bluetooth)
+
+Dashboard-ul se poate conecta direct la dongle-ul **Vgate iCar Pro** (BLE, nume `IOS-Vlink`) din browser, fără ESP32.
+
+### Utilizare
+1. Introdu Vgate în portul OBD2 și pune contactul.
+2. Deschide dashboard-ul în **Chrome sau Edge pe Android/Desktop** (Web Bluetooth nu merge pe iOS).
+3. Dashboard-ul trebuie servit în **context sigur**: `https://...` sau `http://localhost`. La `http://192.168.4.1` (AP-ul ESP32) browserul **blochează** Web Bluetooth.
+4. Apasă **„Vgate BLE: OFF”** -> alege `IOS-Vlink` din lista Bluetooth.
+5. Inițializare automată: `ATZ`, `ATE0`, `ATL0`, `ATS0`, `ATH0`, `ATSP0`, `ATST32` (așteaptă `>` sau timeout 1500 ms).
+6. Date live (1 Hz): `ATRV` (tensiune), `010C` (RPM), `0105` (apă), `015C` (ulei), `010B` (MAP), `0110` (MAF), `0104` (sarcină), `010D` (viteză), `010F` (IAT). `NO DATA` afișează `--`.
+7. **Citește Erori** / **Șterge Erori** scanează Motor (`7E0`/`7E8`), Airbag (`715`/`77F`), ABS (`713`/`77D`), Cluster (`714`/`77E`), apoi revine la `ATSH 7DF` + `ATAR`. Ștergerea cere confirmare.
+
+### BLE UUID-uri
+| Serviciu | RX (notify) | TX (write) |
+| :--- | :--- | :--- |
+| `000018f0-0000-1000-8000-00805f9b34fb` (primar) | `2af0` | `2af1` |
+| `0000fff0-0000-1000-8000-00805f9b34fb` (fallback) | `fff1` | `fff2` |
+
+### Pinout OBD2 Male (vedere din fața pinilor, ca portul mașinii)
+```
+        +---------------------------+
+        |  1   2   3   4   5   6   7   8  |
+        |  9  10  11  12  13  14  15  16  |
+        +---------------------------+
+```
+| Pin | Semnal | Folosit în proiect |
+| :--- | :--- | :--- |
+| `4` | Chassis GND | Nu (masă auto) |
+| `5` | Signal GND | Masa comună `GND` |
+| `6` | CAN High | `SN65HVD230 CANH` |
+| `7` | K-Line | `L9637D K` (pull-up 510 Ω) |
+| `14` | CAN Low | `SN65HVD230 CANL` |
+| `16` | +12V (baterie) | Intrare protecție `+12V_PROT` |
+
+Vedere din spate (pini spre cablu): coloanele sunt inversate (`8 7 6 5 4 3 2 1` / `16 15 14 13 12 11 10 9`).
+
+### Alimentare 3.3V / 5V (Buck) — protecții
+Lanț obligatoriu: `OBD2 Pin 16` -> `Siguranță 1A` -> `1N4007` (A->K, blochează întoarcerea de la USB/buck) -> `Nod +12V_PROT`.
+
+| Componentă | Rol | Poziție |
+| :--- | :--- | :--- |
+| Siguranță `1A` | Limitare curent defect | Serie, imediat după Pin 16 |
+| Diodă `1N4007` | Protecție polaritate inversă + back-feed | Serie, A la siguranță, K la `+12V_PROT` |
+| TVS `P6KE18CA` | Supresie vârfuri load-dump | `+12V_PROT` la `GND` |
+| Condensator `100µF/25V` | Filtrare la intrarea buck | `+12V_PROT` la `GND` (plus `100nF` lângă buck) |
+| Rezistență `100 Ω` | Limitare curent pe linii de date | Serie pe `CTX`, `CRX`, `L9637D Pin 1` |
+| Zener `3.6V` | Limitare tensiune RX K-Line la 3.3V | `L9637D Pin 1` la `GND` (după rezistența de 100 Ω) |
+
+* **Varianta 3.3V:** `Nod +12V_PROT` -> `Buck 3.3V IN+`, `OUT+` -> `ESP32 3V3`.
+* **Varianta 5V:** `Nod +12V_PROT` -> `Buck 5V IN+`, `OUT+` -> `ESP32 VIN`.
+* Ambele: verifică tensiunea cu multimetrul **înainte** de a conecta ESP32.
+
+### Note de siguranță
+* Nu conecta 12V direct pe pinii ESP32 (3.3V logic). Zenerul și rezistențele sunt obligatorii pe RX.
+* Nu scoate/introduce OBD2 cu contactul pornit în timpul scrierii DTC.
+* Ștergerea DTC modifică memoria calculatoarelor auto: folosește doar când ești sigur.
