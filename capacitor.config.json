@@ -1,6 +1,6 @@
 {
   "appId": "ro.vagscanner.crystal",
-  "appName": "VAG Scanner",
+  "appName": "AeroOBD Pro",
   "webDir": "www",
   "server": {
     "androidScheme": "https",

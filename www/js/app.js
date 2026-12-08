@@ -20,12 +20,13 @@
 
         // VAG Car Profiles & Themes Configuration
         const vagProfiles = {
-            ss2: { name: "SKODA SUPERB 2 • 2.0 TDI BMP", primary: "#4ba82e", secondary: "#ffffff", glow: "rgba(75, 168, 46, 0.4)", mode: "TP20" },
-            octavia: { name: "SKODA OCTAVIA vRS • 2.0 TDI", primary: "#00e676", secondary: "#e0e0e0", glow: "rgba(0, 230, 118, 0.4)", mode: "TP20" },
-            vw: { name: "VW GOLF GTI • 2.0 TFSI", primary: "#ff1744", secondary: "#0077ff", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
-            passat: { name: "VW PASSAT B6 • 2.0 TDI", primary: "#2979ff", secondary: "#00e5ff", glow: "rgba(41, 121, 255, 0.4)", mode: "TP20" },
-            audi: { name: "AUDI SPORT • 3.0 TDI QUATTRO", primary: "#ff1744", secondary: "#ffffff", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
-            dudu: { name: "DUDU CRYSTAL • VAG MULTI", primary: "#00f0ff", secondary: "#03dac6", glow: "rgba(0, 240, 255, 0.4)", mode: "TP20" }
+            ss2: { name: "SKODA SUPERB 2 • 2.0 TDI BMP", primary: "#39ff14", secondary: "#d4ff00", border: "rgba(57, 255, 20, 0.28)", amb1: "rgba(57, 255, 20, 0.16)", amb2: "rgba(212, 255, 0, 0.09)", glow: "rgba(57, 255, 20, 0.4)", mode: "TP20" },
+            octavia: { name: "SKODA OCTAVIA vRS • 2.0 TDI", primary: "#00e676", secondary: "#b9f6ca", border: "rgba(0, 230, 118, 0.28)", amb1: "rgba(0, 230, 118, 0.16)", amb2: "rgba(255, 255, 255, 0.06)", glow: "rgba(0, 230, 118, 0.4)", mode: "TP20" },
+            vw: { name: "VW GOLF GTI • 2.0 TFSI", primary: "#ff1744", secondary: "#ff8a80", border: "rgba(255, 23, 68, 0.32)", amb1: "rgba(255, 23, 68, 0.18)", amb2: "rgba(255, 82, 82, 0.08)", glow: "rgba(255, 23, 68, 0.45)", mode: "TP20" },
+            passat: { name: "VW PASSAT B6 • 2.0 TDI", primary: "#2979ff", secondary: "#00e5ff", border: "rgba(41, 121, 255, 0.30)", amb1: "rgba(41, 121, 255, 0.18)", amb2: "rgba(0, 229, 255, 0.09)", glow: "rgba(41, 121, 255, 0.42)", mode: "TP20" },
+            audi: { name: "AUDI SPORT • 3.0 TDI QUATTRO", primary: "#ff003c", secondary: "#ff6d00", border: "rgba(255, 0, 60, 0.32)", amb1: "rgba(255, 0, 60, 0.18)", amb2: "rgba(255, 109, 0, 0.08)", glow: "rgba(255, 0, 60, 0.45)", mode: "TP20" },
+            bmw: { name: "BMW M-SPORT • OBD2 / UDS", primary: "#00a8ff", secondary: "#ff1744", border: "rgba(0, 168, 255, 0.30)", amb1: "rgba(0, 168, 255, 0.17)", amb2: "rgba(255, 23, 68, 0.11)", glow: "rgba(0, 168, 255, 0.42)", mode: "UDS" },
+            dudu: { name: "UNIVERSAL OBD2 • LIQUID GLASS", primary: "#00f0ff", secondary: "#00e676", border: "rgba(0, 240, 255, 0.28)", amb1: "rgba(0, 240, 255, 0.16)", amb2: "rgba(0, 230, 118, 0.09)", glow: "rgba(0, 240, 255, 0.4)", mode: "OBD2" }
         };
 
         // ... (VAG DTCs & Explanations) ...
@@ -35,6 +36,9 @@
             let root = document.documentElement;
             root.style.setProperty('--accent-primary', p.primary);
             root.style.setProperty('--accent-secondary', p.secondary);
+            root.style.setProperty('--glass-border', p.border || 'rgba(0, 240, 255, 0.25)');
+            root.style.setProperty('--ambient-1', p.amb1 || 'rgba(0, 240, 255, 0.15)');
+            root.style.setProperty('--ambient-2', p.amb2 || 'rgba(0, 230, 118, 0.08)');
             root.style.setProperty('--glow-color', p.glow);
             document.getElementById('header-profile-label').innerText = p.name;
             document.getElementById('profile-select').value = profileKey;

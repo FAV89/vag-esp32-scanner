@@ -37,15 +37,15 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk VAG-Crystal-OBD2.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk AeroOBD-Pro.apk
 
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
-          name: VAG Crystal OBD2 (Android APK)
+          name: AeroOBD Pro (Android APK)
           body: Ultima versiune compilata automat pentru Android / DUDU7 (ESP32 + Vgate iCar Pro / ELM327).
-          files: VAG-Crystal-OBD2.apk
+          files: AeroOBD-Pro.apk
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
