@@ -1,0 +1,13 @@
+{
+  "appId": "ro.vagscanner.crystal",
+  "appName": "VAG Scanner",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#0b111a"
+  }
+}

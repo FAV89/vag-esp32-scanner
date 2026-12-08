@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VAG ESP32 Scanner - Crystal DUDUOS Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0b111a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="css/crystal.css">
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon" id="header-pulse"></div>
+            <div class="title-container">
+                <h1>VAG ESP32 Scanner</h1>
+                <span class="profile-subtitle" id="header-profile-label">SKODA SUPERB 2 • 2.0 TDI</span>
+                <span class="vehicle-info" id="vehicle-info" style="display: none;"></span>
+            </div>
+        </div>
+        <div class="header-controls">
+            <select id="profile-select" onchange="applyProfile(this.value)" style="background: var(--glass-bg); border: 1px solid var(--glass-border); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 0.8rem;">
+                <option value="ss2">Škoda Superb 2 (2.0 TDI)</option>
+                <option value="octavia">Škoda Octavia vRS</option>
+                <option value="vw">VW Golf GTI</option>
+                <option value="passat">VW Passat B6</option>
+                <option value="audi">Audi Sport</option>
+                <option value="dudu">Dudu Crystal VAG</option>
+            </select>
+            <button class="btn" id="btn-edit-layout" onclick="toggleLayoutEdit()">Aranjeaza: Blocat</button>
+            <div class="source-switch" role="group" aria-label="Sursa date">
+                <button class="btn active" id="btn-src-esp32" onclick="selectSource('esp32')">ESP32</button>
+                <button class="btn" id="btn-src-vgate" onclick="selectSource('vgate')">OBD2 BLE</button>
+            </div>
+            <button class="btn" onclick="toggleVoice()" id="btn-voice">Voce: OFF</button>
+            <button class="btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+        </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-crystal')">💎 Crystal Cockpit</button>
+        <button class="tab-btn" onclick="switchTab('tab-engine')">🚗 Motor & Ulei</button>
+        <button class="tab-btn" onclick="switchTab('tab-injectors')">💉 Injectoare & DPF</button>
+        <button class="tab-btn" onclick="switchTab('tab-dtc')">⚠️ Erori DTC</button>
+        <button class="tab-btn" onclick="switchTab('tab-service')">🔧 Service & Ulei</button>
+        <button class="tab-btn" onclick="switchTab('tab-manual')">🎛️ Grup Manual & CSV</button>
+        <button class="tab-btn" onclick="switchTab('tab-ota')">⚙️ Update OTA</button>
+    </div>
+
+    <!-- TAB 1: CRYSTAL COCKPIT -->
+    <div id="tab-crystal" class="tab-section active">
+        <div id="dashboard-grid-container" class="dashboard-grid">
+            
+            <!-- Card 1: Cockpit Gauges & Protocol -->
+            <div class="glass-card" draggable="true" data-card-id="card-gauges">
+                <div class="card-title"><span>Cockpit & Protocol VAG</span> <span id="ws-status">Connecting...</span></div>
+                <div class="gauge-container">
+                    <div class="gauge-box">
+                        <svg class="gauge-svg"><circle class="gauge-circle-bg" cx="55" cy="55" r="45"></circle><circle class="gauge-circle-val" id="gauge-rpm-arc" cx="55" cy="55" r="45" style="stroke-dashoffset: 120;"></circle></svg>
+                        <div class="gauge-value" id="c-rpm">--</div>
+                        <div class="gauge-label">RPM Motor</div>
+                    </div>
+                    <div class="gauge-box">
+                        <svg class="gauge-svg"><circle class="gauge-circle-bg" cx="55" cy="55" r="45"></circle><circle class="gauge-circle-val" id="gauge-coolant-arc" cx="55" cy="55" r="45" style="stroke-dashoffset: 100;"></circle></svg>
+                        <div class="gauge-value" id="c-coolant">--</div>
+                        <div class="gauge-label">Apă (G62)</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 15px;">
+                    <button class="btn active" id="btn-tp20" onclick="setMode('TP20')" style="flex: 1;">Protocol TP2.0</button>
+                    <button class="btn" id="btn-kwp" onclick="setMode('KWP1281')" style="flex: 1;">Protocol KWP</button>
+                </div>
+            </div>
+
+            <!-- Card 2: Live Canvas Chart & Quick Metrics -->
+            <div class="glass-card" draggable="true" data-card-id="card-chart">
+                <div class="card-title"><span>Grafic Turbo & DPF Live</span> <span id="lbl-mode">TP20</span></div>
+                <div style="height: 110px; width: 100%; position: relative; margin-bottom: 10px;">
+                    <canvas id="liveChart" style="width: 100%; height: 100%;"></canvas>
+                </div>
+                <div class="metrics-row" style="margin-bottom: 0;">
+                    <div class="metric-box">
+                        <span class="metric-label">Turbo (mbar)</span>
+                        <div><span class="metric-value" id="gval-turbo">--</span></div>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Saturatie DPF</span>
+                        <div><span class="metric-value" id="gval-dpf">--</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Engine Parameters Preview (ESP32 si Vgate) -->
+
+            <div class="glass-card" draggable="true" data-card-id="card-engine">
+                <div class="card-title"><span>Parametri Cheie 2.0 TDI</span> <span>Ulei / Temp</span></div>
+                <div class="metrics-row">
+                    <div class="metric-box"><span class="metric-label">Temp Ulei</span><div><span class="metric-value" id="c-oilTemp">--</span></div></div>
+                    <div class="metric-box"><span class="metric-label">Nivel Ulei</span><div><span class="metric-value" id="c-oilLevel">--</span></div></div>
+                </div>
+                <div class="metrics-row">
+                    <div class="metric-box"><span class="metric-label">Viteză</span><div><span class="metric-value" id="c-speed">--</span><span class="metric-unit">km/h</span></div></div>
+                    <div class="metric-box"><span class="metric-label">Sarcină motor</span><div><span class="metric-value" id="c-load">--</span><span class="metric-unit">%</span></div></div>
+                    <div class="metric-box"><span class="metric-label">MAF</span><div><span class="metric-value" id="c-maf">--</span><span class="metric-unit">g/s</span></div></div>
+                    <div class="metric-box"><span class="metric-label">Baterie</span><div><span class="metric-value" id="c-battery">--</span><span class="metric-unit">V</span></div></div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn" id="btn-mod-01" onclick="switchModule(0x01)" style="flex: 1;">Motor (0x01)</button>
+                    <button class="btn" id="btn-mod-17" onclick="switchModule(0x17)" style="flex: 1;">Instruments (0x17)</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TAB 2: MOTOR & ULEI -->
+    <div id="tab-engine" class="tab-section">
+        <div class="glass-card">
+            <div class="card-title"><span>Date Avansate Motor 2.0 TDI (Grup 001 - 011)</span></div>
+            <div class="metrics-row">
+                <div class="metric-box"><span class="metric-label">Cantitate Injecție</span><div><span class="metric-value" id="e-injQty">--</span><span class="metric-unit">mg/str</span></div></div>
+                <div class="metric-box"><span class="metric-label">Debit Aer (Req/Act)</span><div><span class="metric-value" id="e-maf">--</span><span class="metric-unit">mg/h</span></div></div>
+                <div class="metric-box"><span class="metric-label">Grad EGR</span><div><span class="metric-value" id="e-egr">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Avans Torsion</span><div><span class="metric-value" id="e-torsion">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Temp Combustibil</span><div><span class="metric-value" id="e-fuelTemp">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Temp Admisie</span><div><span class="metric-value" id="e-intakeTemp">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Presiune Turbo (Act/Req)</span><div><span class="metric-value" id="e-boost">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Duty Cycle N75</span><div><span class="metric-value" id="e-n75">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Tensiune Baterie</span><div><span class="metric-value" id="e-battery">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Ulei (Nivel / Temp)</span><div><span class="metric-value" id="e-oil">--</span></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: INJECTOARE & DPF -->
+    <div id="tab-injectors" class="tab-section">
+        <div class="glass-card" style="margin-bottom: 16px;">
+            <div class="card-title"><span>Corecție Injectoare (Cilindrii 1 - 4)</span></div>
+            <div class="metrics-row">
+                <div class="metric-box"><span class="metric-label">Cilindru 1</span><div><span class="metric-value" id="i-inj1">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Cilindru 2</span><div><span class="metric-value" id="i-inj2">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Cilindru 3</span><div><span class="metric-value" id="i-inj3">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Cilindru 4</span><div><span class="metric-value" id="i-inj4">--</span></div></div>
+            </div>
+        </div>
+        <div class="glass-card">
+            <div class="card-title"><span>Parametri Filtru Particule (DPF)</span></div>
+            <div class="metrics-row">
+                <div class="metric-box"><span class="metric-label">Pres. Diferențială DPF</span><div><span class="metric-value" id="i-dpfDiff">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Temp Gaze DPF</span><div><span class="metric-value" id="i-dpfTemp">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Saturatie Funingine</span><div><span class="metric-value" id="i-soot">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Cenușă Ulei (Ash)</span><div><span class="metric-value" id="i-ash">--</span></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: ERORI DTC -->
+    <div id="tab-dtc" class="tab-section">
+        <div class="glass-card" style="margin-bottom: 16px;">
+            <div class="card-title"><span>Diagnostic Erori (DTC) pe Module</span></div>
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                <button class="btn active" onclick="sendCmd('READ_DTCS')">Citeste Erori Modul</button>
+                <button class="btn alert" onclick="sendCmd('CLEAR_DTCS')">Șterge Erori</button>
+            </div>
+            <pre id="dtc-log">Nicio eroare citită în sesiune.</pre>
+        </div>
+
+        <!-- Mini-Dicționar 30 Erori VAG -->
+        <div class="glass-card">
+            <div class="card-title"><span>📚 Mini-Dicționar 30 Erori Comune VAG</span></div>
+            <input type="text" id="dtc-search" placeholder="Caută cod DTC (ex: P0299, 00519, P242F)..." onkeyup="filterDtcDictionary()" style="width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); padding: 8px 12px; border-radius: 8px; color: #fff; margin-bottom: 12px; font-size: 0.85rem;">
+            <div id="dtc-dict-container" style="max-height: 280px; overflow-y: auto; font-size: 0.82rem; color: #ddd; display: flex; flex-direction: column; gap: 8px;">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: SERVICE & ULEI -->
+    <div id="tab-service" class="tab-section">
+        <div class="glass-card">
+            <div class="card-title"><span>Resetare Interval Service & Ulei (0x17 Instruments)</span></div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; line-height: 1.4;">
+                Resetați intervalul de service și schimbul de ulei (Adaptare Canal 02 pe modul 0x17 Instruments, scriere valoare 0). Această operațiune necesită confirmare de siguranță.
+            </p>
+            <button class="btn alert" style="width: 100%; padding: 14px; font-size: 0.95rem; justify-content: center;" onclick="confirmServiceReset()">
+                🔧 Resetează Interval Service (Schimb Ulei)
+            </button>
+            <pre id="service-log" style="margin-top: 15px;">Status resetare service: Pregătit.</pre>
+        </div>
+    </div>
+
+    <!-- TAB 6: GRUP MANUAL & LOG CSV -->
+    <div id="tab-manual" class="tab-section">
+        <div class="glass-card">
+            <div class="card-title"><span>Interogare Grup Manual & Log CSV</span></div>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+                Introduceți numărul grupului VAG (ex: 003, 011, 050) pentru interogare directă și înregistrare log CSV.
+            </p>
+            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                <input type="text" id="manual-group-input" placeholder="Grup (ex: 003)" style="flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); padding: 8px; border-radius: 8px; color: #fff;">
+                <button class="btn active" onclick="alert('Grup interogat trimis!')">Interogare</button>
+            </div>
+            <pre id="manual-log-output">Așteptare interogare manuală...</pre>
+        </div>
+    </div>
+
+    <!-- TAB 7: UPDATE OTA -->
+    <div id="tab-ota" class="tab-section">
+        <div class="glass-card" style="max-width: 500px; margin: 0 auto; text-align: center;">
+            <div class="card-title" style="justify-content: center;"><span>Actualizare Wireless (Web OTA)</span></div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; line-height: 1.4;">
+                Selectează <b>firmware.bin</b> (cod C++) sau <b>littlefs.bin</b> (interfață web) descărcat din GitHub.
+            </p>
+            <input type="file" id="otaFile" accept=".bin" style="display:none;" onchange="document.getElementById('otaFileName').innerText = this.files[0] ? '📄 Fișier pregătit: ' + this.files[0].name : 'Niciun fișier ales';">
+    <div style="display:flex; flex-direction:column; gap:12px; margin:18px 0;">
+      <button type="button" onclick="document.getElementById('otaFile').click()" style="background:rgba(255,255,255,0.07); color:var(--accent-primary); border:1px solid var(--accent-primary); padding:12px 20px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:0.95rem;">📂 1. Alege fișierul (.bin)</button>
+      <div id="otaFileName" style="color:#8a99ad; font-size:0.85rem;">Niciun fișier ales</div>
+      <button type="button" onclick="uploadOTA()" style="background:var(--accent-primary); color:#000; border:none; padding:12px 20px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:0.95rem;">🚀 2. Pornește Actualizarea</button>
+    </div>
+            <div id="otaStatus" style="margin-top: 15px; font-weight: bold; color: var(--accent-primary); font-size: 0.85rem;"></div>
+        </div>
+    </div>
+
+    <!-- Modal Explicativ Carduri -->
+    <div id="explanation-modal">
+        <div class="modal-box">
+            <h3 id="modal-title" style="color: var(--accent-primary); margin-bottom: 10px; font-size: 1.1rem;">Explicație Parametru VAG</h3>
+            <p id="modal-text" style="font-size: 0.9rem; color: #ccc; line-height: 1.5; margin-bottom: 20px;"></p>
+            <button class="btn active" onclick="closeExplanationModal()" style="width: 100%; justify-content: center; padding: 10px;">Am înțeles</button>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+
+</body>
+</html>

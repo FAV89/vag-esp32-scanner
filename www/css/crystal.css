@@ -1,0 +1,89 @@
+        :root {
+            --bg-gradient: linear-gradient(135deg, #070b14 0%, #101828 100%);
+            --glass-bg: rgba(20, 30, 48, 0.55);
+            --glass-border: rgba(0, 240, 255, 0.18);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            --accent-primary: #00f0ff;
+            --accent-secondary: #03dac6;
+            --rose-alert: #ff2a5f;
+            --text-main: #f0f4f8;
+            --text-muted: #8a99ad;
+            --glow-color: rgba(0, 240, 255, 0.4);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background: var(--bg-gradient); color: var(--text-main); min-height: 100vh; overflow-x: hidden; display: flex; flex-direction: column; }
+
+        /* Top Header Bar */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--glass-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; z-index: 1000; box-shadow: var(--glass-shadow); }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { width: 12px; height: 12px; background: var(--accent-primary); border-radius: 50%; box-shadow: 0 0 10px var(--accent-primary); transition: background 0.3s; }
+        .title-container { display: flex; flex-direction: column; }
+        h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; color: var(--text-main); }
+        .profile-subtitle { font-size: 0.72rem; color: var(--accent-primary); font-weight: 600; text-transform: uppercase; }
+        .vehicle-info { font-size: 0.68rem; color: var(--text-muted); font-family: monospace; letter-spacing: 0.3px; }
+        .source-switch { display: inline-flex; gap: 0; }
+        .source-switch .btn { border-radius: 0; }
+        .source-switch .btn:first-child { border-radius: 8px 0 0 8px; }
+        .source-switch .btn:last-child { border-radius: 0 8px 8px 0; }
+
+        .header-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .btn { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-border); color: var(--text-main); padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; backdrop-filter: blur(5px); display: inline-flex; align-items: center; gap: 5px; }
+        .btn:hover { background: rgba(255, 255, 255, 0.15); border-color: var(--accent-primary); }
+        .btn.active { background: var(--accent-primary); color: #000; border-color: var(--accent-primary); box-shadow: 0 0 12px var(--glow-color); }
+        .btn.alert { background: rgba(255, 42, 95, 0.2); border-color: var(--rose-alert); color: var(--rose-alert); }
+
+        /* Tabs Navigation Bar */
+        .nav-tabs { display: flex; background: rgba(10, 15, 25, 0.8); padding: 8px 12px; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--glass-border); white-space: nowrap; -webkit-overflow-scrolling: touch; }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border-radius: 6px; transition: all 0.2s; }
+        .tab-btn:hover { color: var(--text-main); background: rgba(255,255,255,0.05); }
+        .tab-btn.active { color: var(--accent-primary); background: rgba(0, 240, 255, 0.1); border: 1px solid var(--glass-border); box-shadow: 0 0 10px var(--glow-color); }
+
+        /* Dashboard Grid & Cards */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; padding: 16px; flex: 1; }
+        @media(max-width: 600px) { .dashboard-grid { grid-template-columns: 1fr; padding: 10px; } }
+
+        /* Glassmorphism Cards */
+        .glass-card { background: var(--glass-bg); backdrop-filter: blur(14px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 18px; box-shadow: var(--glass-shadow); position: relative; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; cursor: pointer; }
+        .glass-card:hover { border-color: var(--accent-primary); box-shadow: 0 0 20px var(--glow-color); }
+        .glass-card.editable { border: 2px dashed var(--accent-primary); cursor: grab; animation: pulseCard 1.5s infinite; }
+        .glass-card.dragging { opacity: 0.4; transform: scale(0.96); }
+
+        @keyframes pulseCard {
+            0% { border-color: rgba(0,240,255,0.3); }
+            50% { border-color: rgba(0,240,255,0.8); }
+            100% { border-color: rgba(0,240,255,0.3); }
+        }
+
+        .card-title { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .card-title span { color: var(--accent-primary); }
+
+        /* Gauges & Metrics Layout */
+        .metrics-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
+        .metric-box { background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.05); padding: 12px; border-radius: 10px; display: flex; flex-direction: column; }
+        .metric-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+        .metric-value { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+        .metric-unit { font-size: 0.7rem; color: var(--accent-secondary); margin-left: 2px; }
+
+        /* Circular Gauges (Crystal DUDUOS) */
+        .gauge-container { display: flex; justify-content: space-around; align-items: center; margin: 10px 0; }
+        .gauge-box { text-align: center; position: relative; width: 110px; height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .gauge-svg { position: absolute; top: 0; left: 0; width: 110px; height: 110px; transform: rotate(-90deg); }
+        .gauge-circle-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10; }
+        .gauge-circle-val { fill: none; stroke: var(--accent-primary); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 80; transition: stroke-dashoffset 0.4s ease, stroke 0.3s; }
+        .gauge-value { font-size: 1.2rem; font-weight: 700; color: var(--text-main); }
+        .gauge-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+
+        /* Tab Contents */
+        .tab-section { display: none; padding: 16px; flex: 1; max-width: 900px; margin: 0 auto; width: 100%; }
+        .tab-section.active { display: block; }
+
+        /* DTC Log & Console */
+        pre { background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); padding: 12px; border-radius: 10px; font-family: monospace; font-size: 0.8rem; color: var(--accent-secondary); overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+
+        /* Modal Explicații Carduri */
+        #explanation-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(6px); }
+        .modal-box { background: #101828; border: 1px solid var(--accent-primary); padding: 25px; border-radius: 16px; max-width: 480px; width: 100%; box-shadow: 0 15px 35px rgba(0,0,0,0.8); animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes modalPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    

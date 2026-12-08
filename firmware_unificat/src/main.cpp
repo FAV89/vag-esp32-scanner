@@ -18,7 +18,7 @@ const char* password = "12345678";
 AsyncWebServer server(80);
 AsyncWebSocket ws("/ws");
 
-enum WorkingMode { MODE_TP20, MODE_KWP1281 };
+enum WorkingMode { MODE_TP20, MODE_KWP1281, MODE_UDS };
 WorkingMode currentMode = MODE_TP20;
 int activeModule = 0x01; // 0x01 = Engine, 0x17 = Instruments (Ceasuri de bord)
 
@@ -62,9 +62,15 @@ void resetServiceInterval() {
     broadcastData();
 }
 
+const char* modeName() {
+    if (currentMode == MODE_KWP1281) return "KWP1281";
+    if (currentMode == MODE_UDS) return "UDS";
+    return "TP20";
+}
+
 void broadcastData() {
     StaticJsonDocument<1024> doc;
-    doc["mode"] = (currentMode == MODE_TP20) ? "TP20" : "KWP1281";
+    doc["mode"] = modeName();
     doc["activeModule"] = activeModule;
     
     // Engine 0x01
@@ -101,6 +107,33 @@ void broadcastData() {
     ws.textAll(jsonString);
 }
 
+// Grup de masurare VAG (4 campuri) - raspuns la READ_GROUP pentru tabul "Grup Manual & CSV"
+void sendGroup(int group) {
+    float v[4] = {0, 0, 0, 0};
+    switch (group) {
+        case 1:  v[0] = carData.rpm; v[1] = carData.injQty; v[2] = carData.coolantTemp; v[3] = carData.torsionVal; break;
+        case 3:  v[0] = carData.rpm; v[1] = carData.mafRequired; v[2] = carData.mafActual; v[3] = carData.egrPct; break;
+        case 4:  v[0] = carData.rpm; v[1] = carData.batteryVoltage; v[2] = carData.coolantTemp; v[3] = carData.torsionVal; break;
+        case 6:  v[0] = carData.oilLevel; v[1] = carData.oilTemp; break;
+        case 7:  v[0] = carData.fuelTemp; v[1] = carData.intakeTemp; v[2] = carData.coolantTemp; break;
+        case 11: v[0] = carData.rpm; v[1] = carData.boostRequired; v[2] = carData.boostActual; v[3] = carData.n75Pct; break;
+        case 12: v[0] = carData.batteryVoltage; v[1] = carData.coolantTemp; break;
+        case 13: v[0] = carData.inj1; v[1] = carData.inj2; v[2] = carData.inj3; v[3] = carData.inj4; break;
+        case 50: v[0] = carData.rpm; v[1] = carData.oilTemp; v[2] = carData.coolantTemp; break;
+        case 67: v[0] = carData.dpfDiffPressure; v[1] = carData.dpfTemp; v[2] = carData.soot; break;
+        case 68: v[0] = carData.soot; v[1] = carData.ash; v[2] = carData.dpfTemp; break;
+    }
+    StaticJsonDocument<256> doc;
+    doc["mode"] = modeName();
+    doc["activeModule"] = activeModule;
+    doc["group"] = group;
+    JsonArray arr = doc["groupValues"].to<JsonArray>();
+    for (int i = 0; i < 4; i++) arr.add(v[i]);
+    String out;
+    serializeJson(doc, out);
+    ws.textAll(out);
+}
+
 void handleWebSocketMessage(void *arg, uint8_t *data, size_t len) {
     AwsFrameInfo *info = (AwsFrameInfo*)arg;
     if (info->final && info->index == 0 && info->len == len && info->opcode == WS_TEXT) {
@@ -110,10 +143,12 @@ void handleWebSocketMessage(void *arg, uint8_t *data, size_t len) {
         if (error) return;
 
         const char* cmd = doc["command"];
+        if (!cmd) return;
         if (strcmp(cmd, "SET_MODE") == 0) {
-            const char* modeStr = doc["mode"];
+            const char* modeStr = doc["mode"] | "";
             if (strcmp(modeStr, "TP20") == 0) currentMode = MODE_TP20;
             else if (strcmp(modeStr, "KWP1281") == 0) currentMode = MODE_KWP1281;
+            else if (strcmp(modeStr, "UDS") == 0) currentMode = MODE_UDS;
             broadcastData();
         } else if (strcmp(cmd, "SET_MODULE") == 0) {
             activeModule = doc["module"] | 0x01;
@@ -123,6 +158,8 @@ void handleWebSocketMessage(void *arg, uint8_t *data, size_t len) {
                 carData.dtcs = (activeModule == 0x01) ? 
                     "TP20 [0x01 Engine]: P242F - DPF Ash / P0401 - EGR Flow" :
                     "TP20 [0x17 Instruments]: 00771 - Fuel Level Sensor (G) - Open/Short";
+            } else if (currentMode == MODE_UDS) {
+                carData.dtcs = "UDS [0x19 ReadDTCInformation]: P2002 - DPF Efficiency Below Threshold";
             } else {
                 carData.dtcs = "KWP1281: 00519 - Intake Manifold Pressure Sensor (G71)";
             }
@@ -132,6 +169,8 @@ void handleWebSocketMessage(void *arg, uint8_t *data, size_t len) {
             broadcastData();
         } else if (strcmp(cmd, "RESET_SERVICE") == 0) {
             resetServiceInterval();
+        } else if (strcmp(cmd, "READ_GROUP") == 0) {
+            sendGroup(doc["group"] | 1);
         }
     }
 }
@@ -168,6 +207,9 @@ void setup() {
   WiFi.softAP(ssid, password);
     Serial.print("AP IP address: ");
     Serial.println(WiFi.softAPIP());
+
+    // Aplicatia Android (origine http://localhost) acceseaza /update si /reset-service
+    DefaultHeaders::Instance().addHeader("Access-Control-Allow-Origin", "*");
 
     ws.onEvent(onEvent);
     server.addHandler(&ws);

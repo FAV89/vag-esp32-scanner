@@ -2,3 +2,15 @@
 .vscode/
 *.pyc
 __pycache__/
+
+# Craft Anything & Android Build
+craft.json
+feed.json
+capture/
+inbox/
+checks/
+investigation.cany/
+node_modules/
+android/.gradle/
+android/build/
+android/app/build/
