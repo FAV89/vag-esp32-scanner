@@ -6,6 +6,12 @@
 #include <LittleFS.h>
 #include <Update.h>
 
+// BLE Nordic UART
+#include <BLEDevice.h>
+#include <BLEServer.h>
+#include <BLEUtils.h>
+#include <BLE2902.h>
+
 // Definitii pini conform ARHITECTURA_SI_PINOUT.md
 #define CAN_TX_PIN 22
 #define CAN_RX_PIN 21
@@ -20,44 +26,298 @@ AsyncWebSocket ws("/ws");
 
 enum WorkingMode { MODE_TP20, MODE_KWP1281 };
 WorkingMode currentMode = MODE_TP20;
-int activeModule = 0x01; // 0x01 = Engine, 0x17 = Instruments (Ceasuri de bord)
+int activeModule = 0x01; // 0x01 = Engine, 0x17 = Instruments
 
+// ============================================================================
+// BLE Nordic UART (compatibil cu dashboard-ul HTML universal OBD2 BLE)
+// ============================================================================
+#define BLE_DEVICE_NAME "VAG-Scanner-ESP32"
+#define SERVICE_UUID        "6e400001-b5a3-f393-e0a9-e50e24dcca9e" // Nordic UART
+#define CHARACTERISTIC_UUID_RX "6e400002-b5a3-f393-e0a9-e50e24dcca9e" // write
+#define CHARACTERISTIC_UUID_TX "6e400003-b5a3-f393-e0a9-e50e24dcca9e" // notify
+
+BLEServer* bleServer = nullptr;
+BLECharacteristic* bleTxChar = nullptr;
+BLECharacteristic* bleRxChar = nullptr;
+bool bleClientConnected = false;
+bool elmEcho = true;
+bool elmSpaces = true;
+bool elmHeaders = false;
+
+// Buffer pentru comenzi ELM327 primite prin BLE
+String bleCmdBuffer = "";
+
+// ============================================================================
 // Structura date live - Monitorizare Motor & Ulei
+// ============================================================================
 struct CarData {
-    // Modul 0x01 (Engine)
-    float rpm = 850.0;             // Grupul 001
-    float injQty = 5.2;            // Grupul 001 (mg/str)
-    float mafRequired = 250.0;     // Grupul 003 (mg/h)
-    float mafActual = 250.0;       // Grupul 003 (mg/h)
-    float egrPct = 45.0;           // Grupul 003 (%)
-    float torsionVal = 0.0;        // Grupul 004 (°KW)
-    float coolantTemp = 88.0;      // Grupul 007 (°C)
-    float fuelTemp = 35.0;         // Grupul 007 (°C)
-    float intakeTemp = 28.0;       // Grupul 007 (°C)
-    float boostRequired = 1000.0;  // Grupul 011 (mbar)
-    float boostActual = 1000.0;    // Grupul 011 (mbar)
-    float n75Pct = 65.0;           // Grupul 011 (%)
-    float batteryVoltage = 14.2;   // Grupul 012 (V)
-    float inj1 = -0.15;            // Grupul 013 (mg/str)
-    float inj2 = 0.05;             // Grupul 013
-    float inj3 = 0.08;             // Grupul 013
-    float inj4 = -0.02;            // Grupul 013
-    float dpfDiffPressure = 15.0;  // Grupul 067 (mbar)
-    float dpfTemp = 350.2;         // Grupul 067 (°C)
-    float soot = 18.5;             // Grupul 068 (%)
-    float ash = 45.0;              // Grupul 068 (g)
-
-    // Modul 0x17 (Instruments / Ceasuri de bord)
-    float oilLevel = 52.0;         // Grupul 006 (mm)
-    float oilTemp = 92.0;          // Grupul 050 (°C)
-
+    float rpm = 850.0;
+    float injQty = 5.2;
+    float mafRequired = 250.0;
+    float mafActual = 250.0;
+    float egrPct = 45.0;
+    float torsionVal = 0.0;
+    float coolantTemp = 88.0;
+    float fuelTemp = 35.0;
+    float intakeTemp = 28.0;
+    float boostRequired = 1000.0;
+    float boostActual = 1000.0;
+    float n75Pct = 65.0;
+    float batteryVoltage = 14.2;
+    float inj1 = -0.15;
+    float inj2 = 0.05;
+    float inj3 = 0.08;
+    float inj4 = -0.02;
+    float dpfDiffPressure = 15.0;
+    float dpfTemp = 350.2;
+    float soot = 18.5;
+    float ash = 45.0;
+    float oilLevel = 52.0;
+    float oilTemp = 92.0;
     String dtcs = "Nici o eroare stocata (ECU/Instruments OK)";
 } carData;
 
-// Resetare Interval Service (Schimb Ulei) - Adaptare Canal 02 pe modul 0x17 Instruments (scriere valoare 0)
 void broadcastData();
+
+// ============================================================================
+// FUNCȚII AJUTĂTOARE PENTRU RĂSPUNSURI ELM327
+// ============================================================================
+String hexByte(uint8_t b) {
+    char buf[3];
+    sprintf(buf, "%02X", b);
+    return String(buf);
+}
+
+String hexWord(uint16_t w) {
+    char buf[5];
+    sprintf(buf, "%04X", w);
+    return String(buf);
+}
+
+// Trimite un răspuns BLE terminat cu '>' (cum așteaptă dashboard-ul)
+void bleSendResponse(const String& resp) {
+    if (!bleClientConnected || bleTxChar == nullptr) return;
+    String out = resp + "\r>";
+    bleTxChar->setValue(out.c_str());
+    bleTxChar->notify();
+    Serial.print("[BLE TX] ");
+    Serial.println(out);
+}
+
+// ============================================================================
+// PARSER COMENZI ELM327
+// ============================================================================
+void handleElmCommand(String cmd) {
+    cmd.trim();
+    cmd.toUpperCase();
+    if (cmd.length() == 0) return;
+
+    Serial.print("[BLE RX] ");
+    Serial.println(cmd);
+
+    // Comenzi AT (administrative)
+    if (cmd.startsWith("AT")) {
+        if (cmd == "ATZ") {
+            elmEcho = true;
+            elmSpaces = true;
+            elmHeaders = false;
+            bleSendResponse("ELM327 v1.5");
+        } else if (cmd == "ATE0") {
+            elmEcho = false;
+            bleSendResponse("OK");
+        } else if (cmd == "ATE1") {
+            elmEcho = true;
+            bleSendResponse("OK");
+        } else if (cmd == "ATL0") {
+            bleSendResponse("OK");
+        } else if (cmd == "ATS0") {
+            elmSpaces = false;
+            bleSendResponse("OK");
+        } else if (cmd == "ATS1") {
+            elmSpaces = true;
+            bleSendResponse("OK");
+        } else if (cmd == "ATH0") {
+            elmHeaders = false;
+            bleSendResponse("OK");
+        } else if (cmd == "ATH1") {
+            elmHeaders = true;
+            bleSendResponse("OK");
+        } else if (cmd == "ATSP0" || cmd == "ATSP1" || cmd == "ATSP2" || cmd == "ATSP3" ||
+                   cmd == "ATSP4" || cmd == "ATSP5" || cmd == "ATSP6" || cmd == "ATSP7" ||
+                   cmd == "ATSP8" || cmd == "ATSP9" || cmd == "ATSPA" || cmd == "ATSPB" || cmd == "ATSPC") {
+            bleSendResponse("OK");
+        } else if (cmd == "ATRV") {
+            // Tensiune baterie: ex. "14.2V"
+            char buf[16];
+            dtostrf(carData.batteryVoltage, 4, 1, buf);
+            bleSendResponse(String(buf) + "V");
+        } else if (cmd == "ATDP") {
+            bleSendResponse("AUTO, ISO 15765-4 (CAN 11/500)");
+        } else if (cmd == "ATDPN") {
+            bleSendResponse("A6");
+        } else if (cmd == "ATST32" || cmd.startsWith("ATST")) {
+            bleSendResponse("OK");
+        } else if (cmd == "ATI") {
+            bleSendResponse("ELM327 v1.5 (ESP32 Simulator)");
+        } else {
+            bleSendResponse("OK");
+        }
+        return;
+    }
+
+    // Comenzi OBD2 Mode 01
+    if (cmd.length() >= 4 && cmd.startsWith("01")) {
+        String pid = cmd.substring(2, 4);
+        String resp = "";
+
+        if (pid == "0C") {
+            // RPM: ((A*256)+B)/4
+            uint16_t raw = (uint16_t)(carData.rpm * 4);
+            uint8_t A = raw >> 8;
+            uint8_t B = raw & 0xFF;
+            resp = "410C" + hexByte(A) + hexByte(B);
+        } else if (pid == "05") {
+            // Coolant: A - 40
+            uint8_t A = (uint8_t)(carData.coolantTemp + 40);
+            resp = "4105" + hexByte(A);
+        } else if (pid == "0B") {
+            // MAP absolut (kPa) = boost relativ + 101.3
+            uint8_t A = (uint8_t)(carData.boostActual / 10.0 + 101.3);
+            resp = "410B" + hexByte(A);
+        } else if (pid == "0D") {
+            // Viteză: presupunem 0 (simulator staționar)
+            resp = "410D00";
+        } else if (pid == "10") {
+            // MAF: ((A*256)+B)/100 g/s
+            uint16_t raw = (uint16_t)(carData.mafActual * 100);
+            uint8_t A = raw >> 8;
+            uint8_t B = raw & 0xFF;
+            resp = "4110" + hexByte(A) + hexByte(B);
+        } else if (pid == "04") {
+            // Load: A*100/255
+            uint8_t A = (uint8_t)(carData.injQty * 255 / 100);
+            resp = "4104" + hexByte(A);
+        } else if (pid == "0F") {
+            // Intake temp: A - 40
+            uint8_t A = (uint8_t)(carData.intakeTemp + 40);
+            resp = "410F" + hexByte(A);
+        } else if (pid == "5C") {
+            // Oil temp: A - 40
+            uint8_t A = (uint8_t)(carData.oilTemp + 40);
+            resp = "415C" + hexByte(A);
+        } else if (pid == "00") {
+            // PIDs suportate 01-20
+            resp = "4100BE3FA813";
+        } else if (pid == "20") {
+            // PIDs suportate 21-40
+            resp = "4120801A8001";
+        } else if (pid == "40") {
+            // PIDs suportate 41-60
+            resp = "4140FE000000";
+        } else {
+            resp = "NO DATA";
+        }
+
+        // Formatare cu/fără spații conform ATS0/ATS1
+        if (!elmSpaces && resp != "NO DATA") {
+            bleSendResponse(resp);
+        } else if (elmSpaces && resp != "NO DATA") {
+            // Adaugă spații între octeți: "41 0C 0D 20"
+            String spaced = "";
+            for (size_t i = 0; i < resp.length(); i += 2) {
+                if (i > 0) spaced += " ";
+                spaced += resp.substring(i, i + 2);
+            }
+            bleSendResponse(spaced);
+        } else {
+            bleSendResponse(resp);
+        }
+        return;
+    }
+
+    // Comenzi OBD2 Mode 03 (DTC)
+    if (cmd == "03") {
+        bleSendResponse("4300");
+        return;
+    }
+    if (cmd == "04") {
+        bleSendResponse("44");
+        return;
+    }
+
+    // Comandă necunoscută
+    bleSendResponse("?");
+}
+
+// ============================================================================
+// CALLBACKS BLE
+// ============================================================================
+class BleServerCallbacks : public BLEServerCallbacks {
+    void onConnect(BLEServer* s) override {
+        bleClientConnected = true;
+        Serial.println("[BLE] Client conectat");
+    }
+    void onDisconnect(BLEServer* s) override {
+        bleClientConnected = false;
+        Serial.println("[BLE] Client deconectat");
+        // Reclame pentru următoarea conexiune
+        BLEDevice::startAdvertising();
+    }
+};
+
+class BleRxCallbacks : public BLECharacteristicCallbacks {
+    void onWrite(BLECharacteristic* c) override {
+        String value = c->getValue().c_str();
+        for (size_t i = 0; i < value.length(); i++) {
+            char ch = value[i];
+            if (ch == '\r' || ch == '\n') {
+                if (bleCmdBuffer.length() > 0) {
+                    handleElmCommand(bleCmdBuffer);
+                    bleCmdBuffer = "";
+                }
+            } else {
+                bleCmdBuffer += ch;
+            }
+        }
+    }
+};
+
+void initBLE() {
+    BLEDevice::init(BLE_DEVICE_NAME);
+    bleServer = BLEDevice::createServer();
+    bleServer->setCallbacks(new BleServerCallbacks());
+
+    BLEService* service = bleServer->createService(SERVICE_UUID);
+
+    bleTxChar = service->createCharacteristic(
+        CHARACTERISTIC_UUID_TX,
+        BLECharacteristic::PROPERTY_NOTIFY
+    );
+    bleTxChar->addDescriptor(new BLE2902());
+
+    bleRxChar = service->createCharacteristic(
+        CHARACTERISTIC_UUID_RX,
+        BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_WRITE_NR
+    );
+    bleRxChar->setCallbacks(new BleRxCallbacks());
+
+    service->start();
+
+    BLEAdvertising* adv = BLEDevice::getAdvertising();
+    adv->addServiceUUID(SERVICE_UUID);
+    adv->setScanResponse(true);
+    adv->setMinPreferred(0x06);
+    adv->setMinPreferred(0x12);
+    BLEDevice::startAdvertising();
+
+    Serial.println("[BLE] Advertising pornit ca " BLE_DEVICE_NAME);
+}
+
+// ============================================================================
+// RESETARE SERVICE / WEBSOCKET (neschimbat)
+// ============================================================================
 void resetServiceInterval() {
-    activeModule = 0x17; // Modul 0x17 Instruments (Ceasuri de bord)
+    activeModule = 0x17;
     carData.dtcs = "SUCCESS: Interval Service (Schimb Ulei) resetat pe modul 0x17 (Canal 02 setat la 0).";
     broadcastData();
 }
@@ -66,8 +326,7 @@ void broadcastData() {
     StaticJsonDocument<1024> doc;
     doc["mode"] = (currentMode == MODE_TP20) ? "TP20" : "KWP1281";
     doc["activeModule"] = activeModule;
-    
-    // Engine 0x01
+
     doc["rpm"] = carData.rpm;
     doc["injQty"] = carData.injQty;
     doc["mafReq"] = carData.mafRequired;
@@ -89,11 +348,8 @@ void broadcastData() {
     doc["dpfTemp"] = carData.dpfTemp;
     doc["soot"] = carData.soot;
     doc["ash"] = carData.ash;
-
-    // Instruments 0x17
     doc["oilLevel"] = carData.oilLevel;
     doc["oilTemp"] = carData.oilTemp;
-
     doc["dtcs"] = carData.dtcs;
 
     String jsonString;
@@ -120,7 +376,7 @@ void handleWebSocketMessage(void *arg, uint8_t *data, size_t len) {
             broadcastData();
         } else if (strcmp(cmd, "READ_DTCS") == 0) {
             if (currentMode == MODE_TP20) {
-                carData.dtcs = (activeModule == 0x01) ? 
+                carData.dtcs = (activeModule == 0x01) ?
                     "TP20 [0x01 Engine]: P242F - DPF Ash / P0401 - EGR Flow" :
                     "TP20 [0x17 Instruments]: 00771 - Fuel Level Sensor (G) - Open/Short";
             } else {
@@ -144,37 +400,37 @@ void onEvent(AsyncWebSocket *server, AsyncWebSocketClient *client, AwsEventType 
     }
 }
 
-
 String currentProtocol = "AUTO";
 
 void autoDetectProtocol() {
-  // 1. Incearca mai intai CAN VW TP 2.0 (0x200 -> 0x01 Engine, timeout 300ms)
-  // Daca primeste raspuns valid pe CAN High/Low:
-  // currentProtocol = "CAN_TP20";
-  // 2. Altfel incearca initiere 5-baud K-Line KWP1281 pe L9637D:
-  // currentProtocol = "KLINE_KWP1281";
+  // TODO: Implementare reală CAN/K-Line când ai hardware-ul
 }
 
 void setup() {
     setCpuFrequencyMhz(160);
-  Serial.begin(115200);
+    Serial.begin(115200);
     delay(1000);
 
-    if(!LittleFS.begin(true)){
-        Serial.println("Erore montare LittleFS!");
+    if (!LittleFS.begin(true)) {
+        Serial.println("Eroare montare LittleFS!");
     }
 
+    // WiFi AP pentru dashboard-ul web + OTA
     WiFi.setTxPower(WIFI_POWER_11dBm);
-  WiFi.softAP(ssid, password);
+    WiFi.softAP(ssid, password);
     Serial.print("AP IP address: ");
     Serial.println(WiFi.softAPIP());
 
+    // BLE OBD2 universal
+    initBLE();
+
+    // WebSocket
     ws.onEvent(onEvent);
     server.addHandler(&ws);
 
     auto handleResetService = [](AsyncWebServerRequest *request){
         resetServiceInterval();
-        request->send(200, "application/json", "{\"status\":\"success\",\"message\":\"Interval Service (Schimb Ulei) resetat pe modul 0x17 (Canal 02 setat la 0).\"}");
+        request->send(200, "application/json", "{\"status\":\"success\",\"message\":\"Interval Service resetat.\"}");
     };
     server.on("/reset-service", HTTP_GET, handleResetService);
     server.on("/reset-service", HTTP_POST, handleResetService);
@@ -186,7 +442,9 @@ void setup() {
 
     server.on("/update", HTTP_POST, [](AsyncWebServerRequest *request){
         bool success = !Update.hasError();
-        AsyncWebServerResponse *response = request->beginResponse(200, "application/json", success ? "{\"status\":\"success\",\"message\":\"Update success! Rebooting...\"}" : "{\"status\":\"error\",\"message\":\"Update failed!\"}");
+        AsyncWebServerResponse *response = request->beginResponse(200, "application/json",
+            success ? "{\"status\":\"success\",\"message\":\"Update success! Rebooting...\"}"
+                    : "{\"status\":\"error\",\"message\":\"Update failed!\"}");
         response->addHeader("Connection", "close");
         request->send(response);
         if (success) {
@@ -198,37 +456,26 @@ void setup() {
             Serial.printf("Update Start: %s\n", filename.c_str());
             int type = U_FLASH;
             if (request->hasParam("type", true)) {
-                if (request->getParam("type", true)->value() == "spiffs" || request->getParam("type", true)->value() == "filesystem" || request->getParam("type", true)->value() == "fs") {
-                    type = U_SPIFFS;
-                }
-            } else if (request->hasParam("type")) {
-                if (request->getParam("type")->value() == "spiffs" || request->getParam("type")->value() == "filesystem" || request->getParam("type")->value() == "fs") {
-                    type = U_SPIFFS;
-                }
-            } else if (filename.indexOf("spiffs") >= 0 || filename.indexOf("littlefs") >= 0 || filename.indexOf("fs") >= 0) {
+                String t = request->getParam("type", true)->value();
+                if (t == "spiffs" || t == "filesystem" || t == "fs") type = U_SPIFFS;
+            } else if (filename.indexOf("spiffs") >= 0 || filename.indexOf("littlefs") >= 0) {
                 type = U_SPIFFS;
             }
-
             if (!Update.begin(UPDATE_SIZE_UNKNOWN, type)) {
                 Update.printError(Serial);
             }
         }
         if (!Update.hasError()) {
-            if (Update.write(data, len) != len) {
-                Update.printError(Serial);
-            }
+            if (Update.write(data, len) != len) Update.printError(Serial);
         }
         if (final) {
-            if (Update.end(true)) {
-                Serial.printf("Update Success: %uB\n", index + len);
-            } else {
-                Update.printError(Serial);
-            }
+            if (Update.end(true)) Serial.printf("Update Success: %uB\n", index + len);
+            else Update.printError(Serial);
         }
     });
 
     autoDetectProtocol();
-  server.begin();
+    server.begin();
     Serial.println("WebServer pornit.");
 }
 
@@ -236,7 +483,8 @@ void loop() {
     static unsigned long lastUpdate = 0;
     if (millis() - lastUpdate > 2000) {
         lastUpdate = millis();
-        // Simulatie date live avansate pentru Engine (0x01) si Instruments (0x17)
+
+        // Simulare date live avansate
         if (currentMode == MODE_TP20) {
             carData.rpm = 850.0 + random(-20, 25);
             carData.injQty = 4.8 + (random(0, 10) / 10.0);
