@@ -36,6 +36,9 @@ jobs:
       run: |
         mkdir -p build_output
         touch build_output/.nojekyll
+        cp dashboard.html build_output/
+        cp sw.js build_output/ 2>/dev/null || true
+        cp manifest.json build_output/ 2>/dev/null || true
         cp firmware_unificat/.pio/build/esp32dev/bootloader.bin build_output/
         cp firmware_unificat/.pio/build/esp32dev/partitions.bin build_output/
         cp firmware_unificat/.pio/build/esp32dev/firmware.bin build_output/
