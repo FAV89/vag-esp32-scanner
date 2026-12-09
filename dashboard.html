@@ -186,7 +186,6 @@
             </div>
 
             <!-- Card 3: Engine Parameters Preview (ESP32 si Vgate) -->
-
             <div class="glass-card" draggable="true" data-card-id="card-engine">
                 <div class="card-title"><span>Parametri Cheie 2.0 TDI</span> <span>Ulei / Temp</span></div>
                 <div class="metrics-row">
@@ -403,7 +402,6 @@
             applyProfile(saved);
         }
 
-        // Voice TTS Toggle & Wrapper
         function toggleVoice() {
             voiceEnabled = !voiceEnabled;
             let btn = document.getElementById('btn-voice');
@@ -510,8 +508,14 @@
                 await initELM327();
 
             } catch (err) {
-                obdLog('Eroare: ' + err.message);
-                console.error(err);
+                if (err.name === 'NotFoundError') {
+                    obdLog('Căutare anulată de utilizator.');
+                } else {
+                    obdLog('Eroare: ' + err.message);
+                    console.error(err);
+                }
+                setSourceButtons('esp32');
+                document.getElementById('ws-status').innerText = 'Online Crystal';
             }
         }
 
@@ -520,6 +524,12 @@
             clearInterval(obdPollingTimer);
             obdLog('Adaptor OBD2 deconectat.');
             setSourceButtons('esp32');
+            document.getElementById('ws-status').innerText = 'Online Crystal';
+        }
+
+        // FIX: Funcție definită pentru a evita eroarea "vgateOnDisconnect is not defined"
+        function vgateOnDisconnect() {
+            onBleDisconnected();
         }
 
         // 2. Trimitere comandă către adaptor cu terminator \r obligatoriu
@@ -654,35 +664,9 @@
                 case 'oil': d.oilTemp = value; break;
             }
 
-            // updateUI actualizează toate elementele HTML (c-rpm, c-coolant, gval-turbo, c-speed, c-maf, c-load, c-battery etc.)
+            // updateUI actualizează toate elementele HTML
             updateUI(d);
         }
-
-        // ============================================================================
-        // VGATE (implementare veche, păstrată ca fallback / istoric)
-        // Nu mai este apelată din butonul OBD2 BLE, dar poate fi folosită manual.
-        // ============================================================================
-        const VGATE = { device: null, rx: null, tx: null, connected: false, connecting: false, busy: false, session: 0, buffer: '', pending: null, chain: Promise.resolve() };
-        const VGATE_OPTIONAL_SERVICES = [
-            '000018f0-0000-1000-8000-00805f9b34fb',
-            '0000fff0-0000-1000-8000-00805f9b34fb',
-            '0000ffe0-0000-1000-8000-00805f9b34fb',
-            'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
-            '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
-        ];
-        const VGATE_INIT = ['ATZ', 'ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATSP0', 'ATST32'];
-        const VGATE_MODULES = [
-            { name: 'Motor', tx: '7E0', rx: '7E8' },
-            { name: 'Airbag', tx: '715', rx: '77F' },
-            { name: 'ABS', tx: '713', rx: '77D' },
-            { name: 'Cluster', tx: '714', rx: '77E' }
-        ];
-
-        function vgateSetStatus(text) {
-            document.getElementById('btn-src-vgate').innerText = 'OBD2 BLE' + (text === 'OFF' ? '' : ' · ' + text);
-        }
-        // ... (funcțiile VGATE rămân neschimbate, dar nu mai sunt apelate din buton)
-        // Poți păstra aici tot codul VGATE existent dacă vrei să-l folosești manual.
 
         // ============================================================================
         // Selectare sursă: ESP32 (WebSocket) sau OBD2 BLE (motor universal)
@@ -695,22 +679,21 @@
         async function selectSource(src) {
             if (src === 'esp32') {
                 setSourceButtons('esp32');
+                document.getElementById('ws-status').innerText = 'Online Crystal';
                 // Deconectează BLE dacă era activ
                 if (isBleConnected && bleDevice && bleDevice.gatt.connected) {
                     bleDevice.gatt.disconnect();
                 }
-                if (VGATE.connected) {
-                    if (VGATE.device && VGATE.device.gatt.connected) VGATE.device.gatt.disconnect();
-                    else vgateOnDisconnect && vgateOnDisconnect();
-                }
-                document.getElementById('ws-status').innerText = 'Online Crystal';
                 return;
             }
-            // src === 'vgate' -> motor universal
+            
+            // src === 'vgate' -> motor universal BLE
             if (isBleConnected) return;
             setSourceButtons('vgate');
             document.getElementById('ws-status').innerText = 'OBD2 BLE...';
+            
             await connectUniversalOBD2();
+            
             if (isBleConnected) {
                 document.getElementById('ws-status').innerText = 'OBD2 BLE Online';
                 speakText('OBD2 Bluetooth conectat.');
@@ -887,14 +870,17 @@
 
         function initWS() {
             ws = new WebSocket('ws://' + location.hostname + '/ws');
-            ws.onopen = () => document.getElementById('ws-status').innerText = 'Online Crystal';
+            ws.onopen = () => {
+                if (!isBleConnected) document.getElementById('ws-status').innerText = 'Online Crystal';
+            };
             ws.onclose = () => {
-                document.getElementById('ws-status').innerText = 'Reconectare...';
-                setTimeout(initWS, 2000);
+                if (!isBleConnected) {
+                    document.getElementById('ws-status').innerText = 'Reconectare...';
+                    setTimeout(initWS, 2000);
+                }
             };
             ws.onmessage = (event) => {
                 let d = JSON.parse(event.data);
-                // ESP32 are prioritate doar când sursa activă este ESP32 și BLE e deconectat
                 if (!isBleConnected) updateUI(d);
             };
         }
@@ -1066,6 +1052,5 @@
             }
         }
     </script>
-
 </body>
 </html>
