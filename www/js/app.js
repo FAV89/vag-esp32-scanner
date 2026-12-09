@@ -318,32 +318,35 @@
             }
         }
 
+               function obdDebug(msg) {
+            let bar = document.getElementById('obdDebugBar');
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'obdDebugBar';
+                bar.style.cssText = 'position:fixed;bottom:6px;left:8px;right:8px;background:rgba(10,15,28,0.92);color:#38bdf8;font-family:monospace;font-size:11px;padding:5px 10px;border-radius:8px;border:1px solid #1e293b;z-index:9999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;';
+                document.body.appendChild(bar);
+            }
+            bar.textContent = 'OBD2 > ' + msg;
+        }
+
         async function vgateFinishInit(resolve) {
             VGATE.session++;
             const session = VGATE.session;
-            for (const cmd of VGATE_INIT) await vgateSend(cmd);
+            const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+            obdDebug('Resetare ELM327 (ATZ)...');
+            for (const cmd of VGATE_INIT) {
+                const resp = await vgateSend(cmd, cmd === 'ATZ' ? 2000 : 1200);
+                obdDebug(cmd + ' -> ' + (resp || 'OK'));
+                await sleep(cmd === 'ATZ' ? 850 : 120);
+            }
             VGATE.connected = true;
             vgateSetStatus('ON');
+            obdDebug('ELM327 activ! Citire senzori...');
             vgateReadVehicleInfo(session);
             vgatePollLoop(session);
             resolve();
         }
 
-        function vgateOnDisconnect() {
-            VGATE.connected = false;
-            VGATE.busy = false;
-            VGATE.session++;
-            VGATE.nativeType = null;
-            vgateSetStatus('OFF');
-            setVehicleInfo(null, null, null);
-            setSourceButtons('esp32');
-            if (isAndroid) {
-                BleUart.removeAllListeners('data');
-                BleUart.removeAllListeners('disconnected');
-                BluetoothClassic.removeAllListeners('data');
-                BluetoothClassic.removeAllListeners('disconnected');
-            }
-        }
 
         async function vgatePollOnce(session) {
             const d = { mode: 'VGATE BLE' };
