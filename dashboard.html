@@ -429,27 +429,17 @@
         // MOTOR UNIVERSAL OBD2 BLE (Vgate, Veepeak, Konnwei, Viecar, ELM327, ESP32)
         // ============================================================================
         const OBD_SERVICES = [
-  // 1. Vgate iCar Pro (IOS-Vlink) / Konnwei / Viecar
-  '0000fff0-0000-1000-8000-00805f9b34fb', // Serviciul principal
-  '0000fff1-0000-1000-8000-00805f9b34fb', // Caracteristica Notify (RX)
-  '0000fff2-0000-1000-8000-00805f9b34fb', // Caracteristica Write (TX)
-  
-  // 2. ELM327 BLE generic (HM-10 / CC2541)
-  '0000ffe0-0000-1000-8000-00805f9b34fb', // Serviciul principal
-  '0000ffe1-0000-1000-8000-00805f9b34fb', // Caracteristica RX/TX (comună)
-  
-  // 3. Veepeak OBDCheck BLE / BLE+
-  '000018f0-0000-1000-8000-00805f9b34fb', 
-  '000018f1-0000-1000-8000-00805f9b34fb',
-  
-  // 4. LELink / Carista
-  'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
-  
-  // 5. ESP32 Nordic UART (Pentru viitorul tău adaptor ESP32)
-  '6e400001-b5a3-f393-e0a9-e50e24dcca9e', // Serviciul principal
-  '6e400002-b5a3-f393-e0a9-e50e24dcca9e', // Caracteristica Write (RX)
-  '6e400003-b5a3-f393-e0a9-e50e24dcca9e'  // Caracteristica Notify (TX)
-];
+          '0000fff0-0000-1000-8000-00805f9b34fb', // Vgate iCar Pro (Android-Vlink), Konnwei, Viecar
+          '0000fff1-0000-1000-8000-00805f9b34fb', // Caracteristica Notify (RX)
+          '0000fff2-0000-1000-8000-00805f9b34fb', // Caracteristica Write (TX)
+          '0000ffe0-0000-1000-8000-00805f9b34fb', // ELM327 BLE generic (HM-10 / CC2541)
+          '0000ffe1-0000-1000-8000-00805f9b34fb', // Caracteristica RX/TX
+          '000018f0-0000-1000-8000-00805f9b34fb', // Veepeak OBDCheck BLE / BLE+
+          'e7810a71-73ae-499d-8c15-faa9aef0c3f2', // LELink / Carista
+          '6e400001-b5a3-f393-e0a9-e50e24dcca9e', // ESP32 Nordic UART (Serviciu)
+          '6e400002-b5a3-f393-e0a9-e50e24dcca9e', // ESP32 Nordic UART (Write)
+          '6e400003-b5a3-f393-e0a9-e50e24dcca9e'  // ESP32 Nordic UART (Notify)
+        ];
 
         let bleDevice = null;
         let bleWriteChar = null;
@@ -458,7 +448,6 @@
         let obdPollingTimer = null;
         let isBleConnected = false;
 
-        // Funcție mică de log pe ecran (creează automat o bară jos dacă nu există)
         function obdLog(msg) {
             console.log('[OBD2]', msg);
             let bar = document.getElementById('obdDebugBar');
@@ -471,7 +460,6 @@
             bar.textContent = 'OBD2 > ' + msg;
         }
 
-        // 1. Conectare Universală la orice adaptor OBD2 BLE
         async function connectUniversalOBD2() {
             try {
                 if (!navigator.bluetooth) {
@@ -494,7 +482,6 @@
                 bleWriteChar = null;
                 bleNotifyChar = null;
 
-                // Caută automat caracteristicile Write și Notify în orice serviciu disponibil
                 for (const service of services) {
                     const chars = await service.getCharacteristics();
                     for (const c of chars) {
@@ -512,14 +499,12 @@
                     throw new Error('Nu am găsit canalele RX/TX pe acest adaptor.');
                 }
 
-                // Pornește ascultarea răspunsurilor de la adaptor
                 await bleNotifyChar.startNotifications();
                 bleNotifyChar.addEventListener('characteristicvaluechanged', handleBleData);
 
                 isBleConnected = true;
                 obdLog('Conectat la ' + (bleDevice.name || 'OBD2') + '! Inițializare ELM327...');
 
-                // Inițializează cipul ELM327 exact ca Car Scanner
                 await initELM327();
 
             } catch (err) {
@@ -542,12 +527,6 @@
             document.getElementById('ws-status').innerText = 'Online Crystal';
         }
 
-        // FIX: Funcție definită pentru a evita eroarea "vgateOnDisconnect is not defined"
-        function vgateOnDisconnect() {
-            onBleDisconnected();
-        }
-
-        // 2. Trimitere comandă către adaptor cu terminator \r obligatoriu
         async function sendOBDCommand(cmd) {
             if (!bleWriteChar || !isBleConnected) return;
             const encoder = new TextEncoder();
@@ -558,44 +537,43 @@
                 } else {
                     await bleWriteChar.writeValue(data);
                 }
+                // Mică pauză pentru ca Vgate-ul să proceseze comanda
+                await new Promise(r => setTimeout(r, 50)); 
             } catch (e) {
                 obdLog('Eroare scriere: ' + e.message);
             }
         }
 
-        // 3. Secvența de inițializare ELM327 (Compatibilă cu 99.9% din adaptoare)
         async function initELM327() {
             const sleep = (ms) => new Promise(r => setTimeout(r, ms));
             await sendOBDCommand('ATZ');   // Reset cip
-            await sleep(800);
+            await sleep(1000);             // Așteptăm mai mult după reset
             await sendOBDCommand('ATE0');  // Oprește ecoul
-            await sleep(150);
-            await sendOBDCommand('ATL0');  // Fără linefeeds inutile
-            await sleep(150);
-            await sendOBDCommand('ATS0');  // Elimină spațiile dintre octeți (ex: 410C0D20)
-            await sleep(150);
-            await sendOBDCommand('ATH0');  // Ascunde headerele CAN
-            await sleep(150);
-            await sendOBDCommand('ATSP0'); // Auto-detectare protocol mașină (CAN / KWP / ISO)
-            await sleep(300);
+            await sleep(200);
+            await sendOBDCommand('ATL0');  // Fără linefeeds
+            await sleep(200);
+            await sendOBDCommand('ATS0');  // Elimină spațiile
+            await sleep(200);
+            await sendOBDCommand('ATH0');  // Ascunde headerele
+            await sleep(200);
+            await sendOBDCommand('ATSP0'); // Auto-detectare protocol
+            await sleep(500);              // Așteptăm detectarea protocolului
 
             obdLog('ELM327 pregătit! Citire date motor...');
             startOBD2Polling();
         }
 
-        // 4. Primire și decodare răspunsuri OBD2 (RPM, Apă, Turbo/MAP, Viteză, Baterie)
         function handleBleData(event) {
             const decoder = new TextDecoder('utf-8');
             rxBuffer += decoder.decode(event.target.value);
 
-            // ELM327 termină fiecare răspuns cu caracterul '>'
             if (rxBuffer.includes('>')) {
                 const parts = rxBuffer.split('>');
-                rxBuffer = parts.pop(); // păstrează restul incomplet
+                rxBuffer = parts.pop(); 
 
                 for (const raw of parts) {
                     const clean = raw.replace(/[\r\n\s]/g, '').toUpperCase();
-                    if (!clean || clean === 'OK' || clean.includes('SEARCHING')) continue;
+                    if (!clean || clean === 'OK' || clean.includes('SEARCHING') || clean.includes('ELM327')) continue;
 
                     obdLog('RX: ' + clean);
                     parseOBD2Response(clean);
@@ -603,84 +581,110 @@
             }
         }
 
-        // 5. Decodare valori standard OBD2 Mode 01 + Tensiune Baterie
         function parseOBD2Response(hex) {
-            // Tensiune baterie (răspuns la ATRV, ex: "14.1V")
-            if (hex.endsWith('V') && !hex.startsWith('41')) {
-                const volts = parseFloat(hex.replace('V', ''));
-                if (!isNaN(volts)) updateDashboardValue('volt', volts.toFixed(1));
+            // 1. Tensiune baterie (Vgate răspunde "ATRV13.6V" sau "13.6V")
+            if (hex.includes('V') && !hex.includes('41')) {
+                let match = hex.match(/(\d+\.\d+)V/);
+                if (match) {
+                    updateDashboardValue('volt', match[1]);
+                }
                 return;
             }
 
-            // Răspunsuri Mode 01 (încep cu 41)
+            // 2. Răspunsuri OBD2 (trebuie să conțină "41")
             const idx = hex.indexOf('41');
             if (idx === -1) return;
-            const data = hex.substring(idx);
 
-            const pid = data.substring(2, 4);
-            const A = parseInt(data.substring(4, 6), 16);
-            const B = parseInt(data.substring(6, 8), 16);
+            const data = hex.substring(idx + 2); 
+            if (data.length < 2) return;
+            const pid = data.substring(0, 2);
+            const A = parseInt(data.substring(2, 4), 16);
+            const B = parseInt(data.substring(4, 6), 16);
 
             if (isNaN(A)) return;
 
             switch (pid) {
-                case '0C': // Turație motor (RPM) = ((A * 256) + B) / 4
+                case '0C': // RPM
                     if (!isNaN(B)) {
                         const rpm = Math.round(((A * 256) + B) / 4);
                         updateDashboardValue('rpm', rpm);
                     }
                     break;
-                case '05': // Temperatură antigel (°C) = A - 40
+                case '05': // Temperatură Apă
                     updateDashboardValue('coolant', A - 40);
                     break;
-                case '0B': // Presiune galerie admisie / Turbo MAP (kPa -> mbar relativ)
-                    updateDashboardValue('boost', Math.max(0, Math.round((A - 101.3) * 10)));
+                case '0B': // Turbo (MAP)
+                    updateDashboardValue('boost', Math.max(0, Math.round((A - 101) * 10))); 
                     break;
-                case '0D': // Viteză vehicul (km/h) = A
+                case '0D': // Viteză
                     updateDashboardValue('speed', A);
                     break;
-                case '10': // Debitmetru aer MAF (g/s) = ((A * 256) + B) / 100
+                case '10': // MAF
                     if (!isNaN(B)) {
                         updateDashboardValue('maf', (((A * 256) + B) / 100).toFixed(2));
                     }
                     break;
-                case '04': // Sarcină calculată motor (%) = A * 100 / 255
+                case '04': // Sarcină Motor
                     updateDashboardValue('load', (A * 100 / 255).toFixed(1));
+                    break;
+                case '5C': // Temp Ulei
+                    updateDashboardValue('oil', A - 40);
                     break;
             }
         }
 
-        // 6. Ciclu continuu de interogare a senzorilor mașinii
         function startOBD2Polling() {
             clearInterval(obdPollingTimer);
-            const pids = ['010C', '0105', '010B', '010D', '0110', '0104', 'ATRV'];
+            const pids = ['010C', '0105', '010B', '010D', '0104', '0110', 'ATRV'];
             let step = 0;
 
             obdPollingTimer = setInterval(() => {
                 if (!isBleConnected) return;
                 sendOBDCommand(pids[step]);
                 step = (step + 1) % pids.length;
-            }, 220); // ~4.5 citiri pe secundă (sigur pentru orice ELM327)
+            }, 400); // 400ms pentru stabilitate
         }
 
-        // 7. Trimite valorile către elementele HTML reale (inclusiv updateUI pentru tab-uri)
         function updateDashboardValue(type, value) {
-            // Construim un obiect de date compatibil cu updateUI()
-            const d = { mode: 'OBD2 BLE' };
+            const mapIds = {
+                rpm: ['c-rpm'],
+                coolant: ['c-coolant'],
+                boost: ['gval-turbo'],
+                speed: ['c-speed'],
+                maf: ['c-maf'],
+                load: ['c-load'],
+                volt: ['c-battery'],
+                oil: ['c-oilTemp']
+            };
 
-            switch (type) {
-                case 'rpm': d.rpm = value; break;
-                case 'coolant': d.coolantTemp = value; break;
-                case 'boost': d.boostAct = value; break;
-                case 'speed': d.speed = value; break;
-                case 'maf': d.maf = value; break;
-                case 'load': d.load = value; break;
-                case 'volt': d.battery = value; break;
-                case 'oil': d.oilTemp = value; break;
+            const candidates = mapIds[type] || [];
+            for (const id of candidates) {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (type === 'rpm') el.textContent = value; 
+                    else if (type === 'coolant') el.textContent = value + '°C';
+                    else if (type === 'volt') el.textContent = value + ' V';
+                    else if (type === 'speed') el.textContent = value;
+                    else if (type === 'load') el.textContent = value;
+                    else if (type === 'maf') el.textContent = value;
+                    else el.textContent = value;
+                }
             }
 
-            // updateUI actualizează toate elementele HTML
-            updateUI(d);
+            if (type === 'rpm') {
+                const circle = document.getElementById('gauge-rpm-arc');
+                if (circle) {
+                    const pct = Math.min(value / 6000, 1);
+                    circle.style.strokeDashoffset = 283 - (283 * pct);
+                }
+            }
+            if (type === 'coolant') {
+                const circle = document.getElementById('gauge-coolant-arc');
+                if (circle) {
+                    const pct = Math.min(Math.max((value - 40) / 80, 0), 1);
+                    circle.style.strokeDashoffset = 283 - (283 * pct);
+                }
+            }
         }
 
         // ============================================================================
@@ -695,14 +699,12 @@
             if (src === 'esp32') {
                 setSourceButtons('esp32');
                 document.getElementById('ws-status').innerText = 'Online Crystal';
-                // Deconectează BLE dacă era activ
                 if (isBleConnected && bleDevice && bleDevice.gatt.connected) {
                     bleDevice.gatt.disconnect();
                 }
                 return;
             }
             
-            // src === 'vgate' -> motor universal BLE
             if (isBleConnected) return;
             setSourceButtons('vgate');
             document.getElementById('ws-status').innerText = 'OBD2 BLE...';
@@ -718,7 +720,7 @@
             }
         }
 
-        // Drag & Drop Layout Management (Mouse + Touch DUDU7)
+        // Drag & Drop Layout Management (Mouse + Touch)
         function initDragAndDrop() {
             const grid = document.getElementById('dashboard-grid-container');
             if (!grid) return;
@@ -831,7 +833,6 @@
             localStorage.setItem('dudu_dashboard_layout', JSON.stringify(orderIds));
         }
 
-        // Card Explanation Modals
         function initCardExplanations() {
             document.querySelectorAll('.glass-card').forEach(card => {
                 card.addEventListener('click', (e) => {
