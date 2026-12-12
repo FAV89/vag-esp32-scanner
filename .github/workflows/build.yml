@@ -43,6 +43,9 @@ jobs:
         cp firmware_unificat/.pio/build/esp32dev/partitions.bin build_output/
         cp firmware_unificat/.pio/build/esp32dev/firmware.bin build_output/
         cp firmware_unificat/.pio/build/esp32dev/littlefs.bin build_output/
+        BOOT_APP0=$(find "$HOME/.platformio/packages" -path '*/tools/partitions/boot_app0.bin' | head -n1)
+        test -n "$BOOT_APP0" || { echo "boot_app0.bin not found"; exit 1; }
+        cp "$BOOT_APP0" build_output/
 
         cat << 'JSON' > build_output/manifest.json
         {
@@ -54,8 +57,9 @@ jobs:
               "parts": [
                 { "path": "bootloader.bin", "offset": 4096 },
                 { "path": "partitions.bin", "offset": 32768 },
+                { "path": "boot_app0.bin", "offset": 57344 },
                 { "path": "firmware.bin", "offset": 65536 },
-                { "path": "littlefs.bin", "offset": 3211264 }
+                { "path": "littlefs.bin", "offset": 3997696 }
               ]
             }
           ]
