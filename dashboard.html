@@ -120,6 +120,7 @@
         const OBD_SERVICES = [
           '0000fff0-0000-1000-8000-00805f9b34fb', '0000fff1-0000-1000-8000-00805f9b34fb', '0000fff2-0000-1000-8000-00805f9b34fb',
           '0000ffe0-0000-1000-8000-00805f9b34fb', '0000ffe1-0000-1000-8000-00805f9b34fb',
+          '00002af0-0000-1000-8000-00805f9b34fb',
           '000018f0-0000-1000-8000-00805f9b34fb',
           '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
         ];
@@ -207,8 +208,8 @@
                 }
 
 
-                const notifyPref = ['fff1', 'ffe1', '6e400003', '18f1'];
-                const writePref  = ['fff2', 'ffe1', '6e400002', '18f1'];
+                const notifyPref = ['fff1', 'ffe1', '2af0', '6e400003', '18f1'];
+                const writePref  = ['fff2', 'ffe1', '2af1', '6e400002', '18f1'];
                 const score = (uuid, pref) => {
                     const u = (uuid || '').toLowerCase();
                     for (let i = 0; i < pref.length; i++) if (u.includes(pref[i])) return pref.length - i;
@@ -288,8 +289,12 @@
             const started = Date.now();
             while (Date.now() - started < timeoutMs) {
                 if (responseBuffer.includes('>')) break;
-                // Adaptoarele care nu trimit promptul '>' : considerăm răspunsul complet după o pauză
-                if (responseBuffer.length > 0 && lastRxTime && Date.now() - lastRxTime > 300) break;
+                const up = responseBuffer.toUpperCase();
+                const searching = /SEARCHING|BUS\s*INIT|BUSINIT/.test(up);
+                const terminal = /NO\s*DATA|NODATA|UNABLE|STOPPED|ERROR|CAN\s*ERROR|\?/.test(up);
+                const hasData = /(^|[\r\n])\s*(41|7F)/.test(up);
+                // Cât timp caută protocolul NU întrerupem; așteptăm '>' sau un răspuns final.
+                if (!searching && (terminal || hasData) && lastRxTime && Date.now() - lastRxTime > 300) break;
                 await sleep(25);
             }
 
@@ -303,16 +308,17 @@
 
         async function initELM327() {
             await sendCommandAndWait('ATZ', 3000);
-            await sleep(1200);
+            await sleep(1500);
             await sendCommandAndWait('ATI', 2000);
             await sendCommandAndWait('ATE0', 2000);
             await sendCommandAndWait('ATL0', 2000);
             await sendCommandAndWait('ATS0', 2000);
             await sendCommandAndWait('ATH0', 2000);
             await sendCommandAndWait('ATSP0', 2000);
+            await sleep(500);
 
-            // Prima cerere declanșează auto-detectarea protocolului (poate dura câteva secunde)
-            const probe = await sendCommandAndWait('0100', 8000);
+            // Prima cerere declanșează auto-detectarea protocolului (poate dura până la ~20s)
+            const probe = await sendCommandAndWait('0100', 20000);
             const probeClean = probe.replace(/[\r\n\s]/g, '').toUpperCase();
             if (!probeClean.includes('41')) {
                 logToConsole('ATENȚIE: niciun răspuns la 0100. Verifică contactul/igniția și cablul OBD2.');
@@ -410,7 +416,7 @@
             const def = PID_DEFS[pollIndex];
             pollIndex = (pollIndex + 1) % PID_DEFS.length;
 
-            const raw = await sendCommandAndWait(def.cmd, def.battery ? 1500 : 4000);
+            const raw = await sendCommandAndWait(def.cmd, def.battery ? 1500 : 6000);
             handleResponse(def, raw);
 
             if (isBleConnected) obdPollingTimer = setTimeout(pollLoop, 120);
