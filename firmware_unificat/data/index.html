@@ -43,6 +43,7 @@
         .btn:hover { background: rgba(255, 255, 255, 0.15); border-color: var(--accent-primary); }
         .btn.active { background: var(--accent-primary); color: #000; border-color: var(--accent-primary); box-shadow: 0 0 12px var(--glow-color); }
         .btn.alert { background: rgba(255, 42, 95, 0.2); border-color: var(--rose-alert); color: var(--rose-alert); }
+        .btn-lock { font-size: 1.05rem; line-height: 1; padding: 6px 11px; }
 
         /* Tabs Navigation Bar */
         .nav-tabs { display: flex; background: rgba(10, 15, 25, 0.8); padding: 8px 12px; gap: 8px; overflow-x: auto; border-bottom: 1px solid var(--glass-border); white-space: nowrap; -webkit-overflow-scrolling: touch; }
@@ -277,12 +278,11 @@
                 <option value="audi">Audi Sport</option>
                 <option value="dudu">Dudu Crystal VAG</option>
             </select>
-            <button class="btn" id="btn-edit-layout" onclick="toggleLayoutEdit()">Aranjeaza: Blocat</button>
+            <button class="btn btn-lock" id="btn-edit-layout" onclick="toggleLayoutEdit()" title="Deblochează aranjarea cardurilor" aria-label="Deblochează aranjarea cardurilor">🔒</button>
             <div class="source-switch" role="group" aria-label="Sursa date">
                 <button class="btn active" id="btn-src-esp32" onclick="selectSource('esp32')">ESP32</button>
                 <button class="btn" id="btn-src-vgate" onclick="selectSource('vgate')">OBD2 BLE</button>
             </div>
-            <button class="btn" onclick="toggleVoice()" id="btn-voice">Voce: OFF</button>
             <button class="btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
         </div>
     </header>
@@ -533,7 +533,6 @@
         let chartDataTurbo = new Array(30).fill(1000);
         let chartDataDpf = new Array(30).fill(18);
         let isLayoutEditable = false;
-        let voiceEnabled = false;
 
         // VAG Car Profiles & Themes Configuration
         const vagProfiles = {
@@ -606,30 +605,6 @@
             applyProfile(saved);
         }
 
-        // Voice TTS Toggle & Wrapper
-        function toggleVoice() {
-            voiceEnabled = !voiceEnabled;
-            let btn = document.getElementById('btn-voice');
-            if (voiceEnabled) {
-                btn.innerText = "Voce: ON";
-                btn.classList.add('active');
-                speakText("Sistemul vocal activat.");
-            } else {
-                btn.innerText = "Voce: OFF";
-                btn.classList.remove('active');
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-            }
-        }
-
-        function speakText(text) {
-            if (!voiceEnabled || !('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            let utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'ro-RO';
-            utterance.rate = 1.0;
-            window.speechSynthesis.speak(utterance);
-        }
-
         // OBD2 BLE (Web Bluetooth): dongle generic (Vgate, ELM327, Konnwei, Viecar, OBDLink, HM-10, ESP32), fara ESP32
         const VGATE = { device: null, rx: null, tx: null, connected: false, connecting: false, busy: false, session: 0, buffer: '', lastRx: 0, chain: Promise.resolve() };
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -696,7 +671,6 @@
             try {
                 await vgateConnect();
                 setSourceButtons('vgate');
-                speakText('OBD2 Bluetooth conectat.');
             } catch (e) {
                 if (VGATE.device && VGATE.device.gatt.connected) VGATE.device.gatt.disconnect();
                 vgateSetStatus('OFF');
@@ -1054,22 +1028,14 @@
             isLayoutEditable = !isLayoutEditable;
             let btn = document.getElementById('btn-edit-layout');
             let cards = document.querySelectorAll('.dashboard-grid .glass-card');
-            if (isLayoutEditable) {
-                btn.innerText = "Aranjeaza: Deblocat";
-                btn.classList.add('active');
-                cards.forEach(c => {
-                    c.classList.add('editable');
-                    c.setAttribute('draggable', 'true');
-                });
-                speakText("Aranjare carduri deblocată. Trageți cardurile pentru repoziționare.");
-            } else {
-                btn.innerText = "Aranjeaza: Blocat";
-                btn.classList.remove('active');
-                cards.forEach(c => {
-                    c.classList.remove('editable');
-                });
-                speakText("Aranjare carduri blocată și salvată.");
-            }
+            btn.innerText = isLayoutEditable ? '🔓' : '🔒';
+            btn.title = isLayoutEditable ? 'Blochează aranjarea cardurilor' : 'Deblochează aranjarea cardurilor';
+            btn.setAttribute('aria-label', btn.title);
+            btn.classList.toggle('active', isLayoutEditable);
+            cards.forEach(c => {
+                c.classList.toggle('editable', isLayoutEditable);
+                c.setAttribute('draggable', 'true');
+            });
         }
 
         function saveLayoutOrder() {
@@ -1089,7 +1055,6 @@
                     document.getElementById('modal-title').innerText = info.title;
                     document.getElementById('modal-text').innerText = info.desc;
                     document.getElementById('explanation-modal').style.display = 'flex';
-                    speakText(info.title + ". " + info.desc);
                 });
             });
         }
@@ -1129,7 +1094,6 @@
                 // Fallback HTTP request
                 fetch('/reset-service').catch(e => {});
                 document.getElementById('service-log').innerText = "Trimitere comandă resetare service către modul 0x17 Instruments (Canal 02 = 0)...";
-                speakText("S-a trimis comanda de resetare a intervalului de service.");
             }
         }
 
