@@ -323,7 +323,7 @@ void resetServiceInterval() {
 }
 
 void broadcastData() {
-    StaticJsonDocument<1024> doc;
+    JsonDocument doc;
     doc["mode"] = (currentMode == MODE_TP20) ? "TP20" : "KWP1281";
     doc["activeModule"] = activeModule;
 
@@ -360,14 +360,20 @@ void broadcastData() {
 void handleWebSocketMessage(void *arg, uint8_t *data, size_t len) {
     AwsFrameInfo *info = (AwsFrameInfo*)arg;
     if (info->final && info->index == 0 && info->len == len && info->opcode == WS_TEXT) {
-        data[len] = 0;
-        StaticJsonDocument<256> doc;
-        DeserializationError error = deserializeJson(doc, (char*)data);
+        if (len >= 512) return;
+        char buf[512];
+        memcpy(buf, data, len);
+        buf[len] = '\0';
+
+        JsonDocument doc;
+        DeserializationError error = deserializeJson(doc, buf);
         if (error) return;
 
-        const char* cmd = doc["command"];
+        const char* cmd = doc["command"] | "";
+        if (cmd[0] == '\0') return;
+
         if (strcmp(cmd, "SET_MODE") == 0) {
-            const char* modeStr = doc["mode"];
+            const char* modeStr = doc["mode"] | "";
             if (strcmp(modeStr, "TP20") == 0) currentMode = MODE_TP20;
             else if (strcmp(modeStr, "KWP1281") == 0) currentMode = MODE_KWP1281;
             broadcastData();
@@ -442,7 +448,7 @@ void setup() {
 
     server.on("/update", HTTP_POST, [](AsyncWebServerRequest *request){
         bool success = !Update.hasError();
-        AsyncWebServerResponse *response = request->beginResponse(200, "application/json",
+        AsyncWebServerResponse *response = request->beginResponse(success ? 200 : 500, "application/json",
             success ? "{\"status\":\"success\",\"message\":\"Update success! Rebooting...\"}"
                     : "{\"status\":\"error\",\"message\":\"Update failed!\"}");
         response->addHeader("Connection", "close");
