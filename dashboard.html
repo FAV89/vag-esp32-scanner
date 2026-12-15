@@ -1125,7 +1125,12 @@
             try {
                 const r = await fetch("/update", { method: "POST", body: fd });
                 const t = await r.text();
-                st.innerText = (t === "OK" || r.ok) ? "Actualizare reușită! ESP32 repornește..." : "Eroare la actualizare!";
+                let ok = r.ok;
+                try {
+                    const j = JSON.parse(t);
+                    if (j && j.status) ok = (j.status === "success");
+                } catch (e) {}
+                st.innerText = (ok || t === "OK") ? "Actualizare reușită! ESP32 repornește..." : "Eroare la actualizare!";
             } catch (e) {
                 st.innerText = "ESP32 repornește... Reîncarcă pagina în 5 secunde.";
             }
