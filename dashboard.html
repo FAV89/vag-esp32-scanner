@@ -224,11 +224,19 @@
             #tab-crystal.active { overflow: visible; display: block; }
             .dashboard-grid { grid-template-columns: 1fr; grid-template-rows: none; height: auto; }
             .dashboard-grid > .glass-card[data-card-id="card-gauges"] { grid-column: auto; }
-            .cluster { grid-template-columns: 1fr; grid-template-areas: "tach" "cool" "center"; gap: 14px; }
-            .dial, .dial.cool { width: min(70vw, 300px); }
-            .cluster-center { flex-direction: column; gap: 8px; }
-            .pill-row { margin-top: 4px; }
+            .cluster { gap: 8px; }
+            .dial, .dial.cool { width: min(39vw, 260px); }
+            .cluster-center { flex-wrap: wrap; gap: 8px; }
             .chart-wrap { min-height: 120px; }
+        }
+
+        @media (max-height: 560px) and (min-width: 981px) {
+            .dial, .dial.cool { width: min(42vw, clamp(96px, 22vh, 200px)); }
+            .dial-value, .tach .dial-value { font-size: 0.95rem; }
+            .dial-unit { font-size: 0.5rem; }
+            .speed-value { font-size: clamp(1.5rem, 5vh, 2.4rem); }
+            .protocol-row { margin-top: 6px; }
+            .protocol-row .btn { padding: 6px 8px; font-size: 0.72rem; }
         }
     </style>
 </head>
