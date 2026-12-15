@@ -97,9 +97,154 @@
         #explanation-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(6px); }
         .modal-box { background: #101828; border: 1px solid var(--accent-primary); padding: 25px; border-radius: 16px; max-width: 480px; width: 100%; box-shadow: 0 15px 35px rgba(0,0,0,0.8); animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         @keyframes modalPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* ===== Crystal Cockpit v2: landscape cluster & realistic gauges ===== */
+        html, body { height: 100%; }
+        body {
+            background:
+                radial-gradient(900px 460px at 16% -10%, var(--glow-color), transparent 62%),
+                radial-gradient(760px 420px at 100% 0%, rgba(255, 42, 95, 0.08), transparent 58%),
+                linear-gradient(180deg, #05080f 0%, #0a111c 55%, #060a12 100%);
+            background-attachment: fixed;
+            height: 100vh;
+            overflow: hidden;
+        }
+        header { padding: 7px 14px; background: rgba(10, 16, 28, 0.72); backdrop-filter: blur(14px); gap: 10px; flex-shrink: 0; }
+        .logo-area { min-width: 0; }
+        h1 { font-size: 0.98rem; line-height: 1.15; white-space: nowrap; }
+        .profile-subtitle { font-size: 0.62rem; letter-spacing: 0.5px; white-space: nowrap; }
+        .vehicle-info { font-size: 0.62rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+        .header-controls { justify-content: flex-end; }
+        .btn { padding: 7px 12px; }
+        .nav-tabs { background: rgba(6, 10, 18, 0.72); padding: 5px 10px; gap: 6px; flex-shrink: 0; scrollbar-width: none; }
+        .tab-btn { padding: 6px 12px; font-size: 0.78rem; border: 1px solid transparent; border-radius: 999px; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: minmax(0, 1.75fr) minmax(0, 1fr);
+            gap: 12px;
+            padding: 0;
+            flex: 1;
+            min-height: 0;
+            height: 100%;
+        }
+        .dashboard-grid > .glass-card { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+        .dashboard-grid > .glass-card[data-card-id="card-gauges"] { grid-column: 1 / -1; }
+
+        .glass-card {
+            background: linear-gradient(158deg, rgba(22, 33, 55, 0.72) 0%, rgba(9, 15, 27, 0.82) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 12px 16px 14px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+        .glass-card:hover { border-color: var(--accent-primary); box-shadow: 0 0 22px var(--glow-color), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+        .card-title { font-size: 0.72rem; letter-spacing: 0.9px; margin-bottom: 8px; gap: 8px; flex-shrink: 0; }
+        .card-title span:first-child { color: var(--text-muted); }
+        #ws-status { font-size: 0.68rem; letter-spacing: 0.4px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.07); }
+
+        .metrics-row { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
+        .metric-box { padding: 8px 10px; min-width: 0; justify-content: center; }
+        .metric-label { font-size: 0.62rem; letter-spacing: 0.5px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .metric-value { font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .metric-unit { font-size: 0.62rem; }
+
+        /* Cluster */
+        .cluster {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(120px, 0.9fr) minmax(0, 1fr);
+            align-items: center;
+            justify-items: center;
+            gap: clamp(6px, 1.6vw, 26px);
+            flex: 1;
+            min-height: 0;
+            padding: 2px 2px 0;
+        }
+        .dial { position: relative; width: min(72vw, clamp(160px, 37vh, 330px)); aspect-ratio: 1 / 1; max-width: 100%; }
+        .dial.cool { width: min(64vw, clamp(140px, 30vh, 260px)); }
+        .dial-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)); }
+        .gauge-track { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 6; stroke-linecap: round; }
+        .gauge-progress { fill: none; stroke: var(--accent-primary); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.28s cubic-bezier(0.22, 0.85, 0.25, 1), stroke 0.3s ease; filter: drop-shadow(0 0 6px var(--glow-color)); }
+        .gauge-coldzone { fill: none; stroke: #38bdf8; stroke-width: 4; opacity: 0.75; }
+        .gauge-redzone { fill: none; stroke: #ff2a5f; stroke-width: 4; opacity: 0.8; }
+        .tick { stroke: rgba(214, 235, 255, 0.28); stroke-width: 1; }
+        .tick-major { stroke: rgba(240, 249, 255, 0.92); stroke-width: 2.2; }
+        .tick-red { stroke: #ff5a6f; }
+        .tick-label { fill: #d7e8f7; font-size: 13px; font-weight: 700; }
+        .tick-label-red { fill: #ff6b7d; }
+        .tick-label-cold { fill: #5cc8ff; }
+        .needle { transform-box: view-box; transform-origin: 120px 120px; transition: transform 0.3s cubic-bezier(0.22, 0.85, 0.25, 1); will-change: transform; }
+        .needle-blade { stroke: #ff3b4e; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(255, 59, 78, 0.55)); }
+        .needle-tip { stroke: #fff; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.6)); }
+        .needle-cap-outer { fill: #1b2a40; stroke: rgba(255, 255, 255, 0.18); stroke-width: 1.5; }
+        .needle-cap-inner { fill: var(--accent-primary); filter: drop-shadow(0 0 6px var(--glow-color)); transition: fill 0.3s; }
+        .dial-readout { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); text-align: center; pointer-events: none; line-height: 1; }
+        .dial-value { font-size: clamp(1.05rem, 2.5vh, 1.55rem); font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 10px var(--glow-color); transition: color 0.3s; }
+        .tach .dial-value { font-size: clamp(1.25rem, 3vh, 1.8rem); }
+        .dial-unit { font-size: 0.56rem; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
+        .tach.redline .gauge-progress, .cool.hot .gauge-progress { stroke: var(--rose-alert); filter: drop-shadow(0 0 9px rgba(255, 42, 95, 0.9)); }
+        .tach.redline .dial-value, .cool.hot .dial-value { color: var(--rose-alert); text-shadow: 0 0 12px rgba(255, 42, 95, 0.75); }
+        .cool.cold .gauge-progress { stroke: #38bdf8; filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.8)); }
+        .cool.cold .dial-value { color: #7dd3fc; text-shadow: 0 0 12px rgba(56, 189, 248, 0.6); }
+        .tach.redline .needle-cap-inner { fill: var(--rose-alert); }
+
+        .cluster-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 1vh, 10px); min-width: 0; }
+        .speed-label { font-size: 0.58rem; letter-spacing: 2.2px; color: var(--text-muted); text-transform: uppercase; }
+        .speed-value { font-size: clamp(2.2rem, 7vh, 4.4rem); font-weight: 800; line-height: 0.92; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -1.5px; text-shadow: 0 0 22px var(--glow-color); }
+        .speed-unit { font-size: 0.68rem; letter-spacing: 2px; color: var(--accent-secondary); text-transform: uppercase; margin-top: -2px; }
+        .pill-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+        .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 0.64rem; font-weight: 700; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.09); color: var(--text-main); letter-spacing: 0.4px; }
+        .pill b { font-weight: 800; font-variant-numeric: tabular-nums; }
+        .pill .u { color: var(--accent-secondary); font-weight: 600; }
+        .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-primary); box-shadow: 0 0 8px var(--accent-primary); }
+        .pill.warn { border-color: var(--rose-alert); color: var(--rose-alert); }
+        .pill.warn .pill-dot { background: var(--rose-alert); box-shadow: 0 0 8px var(--rose-alert); }
+        .protocol-row { display: flex; gap: 8px; margin-top: 8px; flex-shrink: 0; }
+        .protocol-row .btn { flex: 1; padding: 9px 10px; }
+
+        .chart-wrap { flex: 1; min-height: 70px; width: 100%; position: relative; margin-bottom: 8px; }
+        .chart-wrap canvas { width: 100%; height: 100%; display: block; }
+
+        .tab-section { padding: 12px 16px; max-width: 1150px; overflow-y: auto; }
+        #tab-crystal { max-width: none; padding: 10px 14px 12px; }
+        #tab-crystal.active { display: flex; flex-direction: column; overflow: hidden; }
+        #tab-crystal > .dashboard-grid { flex: 1; min-height: 0; }
+        @media (min-width: 900px) {
+            #tab-engine .metrics-row, #tab-injectors .metrics-row { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        @media (max-width: 980px), (orientation: portrait) {
+            body { height: auto; min-height: 100vh; overflow: auto; }
+            .tab-section { overflow: visible; }
+            #tab-crystal.active { overflow: visible; display: block; }
+            .dashboard-grid { grid-template-columns: 1fr; grid-template-rows: none; height: auto; }
+            .dashboard-grid > .glass-card[data-card-id="card-gauges"] { grid-column: auto; }
+            .cluster { grid-template-columns: 1fr; gap: 14px; }
+            .dial, .dial.cool { width: min(70vw, 300px); }
+            .chart-wrap { min-height: 120px; }
+        }
     </style>
 </head>
 <body>
+
+    <!-- Shared SVG gradients for realistic dials -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <radialGradient id="dialFace" cx="50%" cy="38%" r="72%">
+                <stop offset="0%" stop-color="#17233a"/>
+                <stop offset="55%" stop-color="#0a111d"/>
+                <stop offset="100%" stop-color="#04070c"/>
+            </radialGradient>
+            <linearGradient id="dialRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#5b7396"/>
+                <stop offset="25%" stop-color="#0f1929"/>
+                <stop offset="55%" stop-color="#8aa4c8"/>
+                <stop offset="80%" stop-color="#101a2a"/>
+                <stop offset="100%" stop-color="#3f5473"/>
+            </linearGradient>
+        </defs>
+    </svg>
 
     <!-- Top Header -->
     <header>
@@ -144,33 +289,78 @@
     <!-- TAB 1: CRYSTAL COCKPIT -->
     <div id="tab-crystal" class="tab-section active">
         <div id="dashboard-grid-container" class="dashboard-grid">
-            
+
             <!-- Card 1: Cockpit Gauges & Protocol -->
             <div class="glass-card" draggable="true" data-card-id="card-gauges">
                 <div class="card-title"><span>Cockpit & Protocol VAG</span> <span id="ws-status">Connecting...</span></div>
-                <div class="gauge-container">
-                    <div class="gauge-box">
-                        <svg class="gauge-svg"><circle class="gauge-circle-bg" cx="55" cy="55" r="45"></circle><circle class="gauge-circle-val" id="gauge-rpm-arc" cx="55" cy="55" r="45" style="stroke-dashoffset: 120;"></circle></svg>
-                        <div class="gauge-value" id="c-rpm">--</div>
-                        <div class="gauge-label">RPM Motor</div>
+                <div class="cluster">
+                    <div class="dial tach" id="tach-dial">
+                        <svg class="dial-svg" viewBox="0 0 240 240" role="img" aria-label="Turometru">
+                            <circle cx="120" cy="120" r="118" fill="url(#dialRing)"/>
+                            <circle cx="120" cy="120" r="112" fill="#050910"/>
+                            <circle cx="120" cy="120" r="104" fill="url(#dialFace)"/>
+                            <circle cx="120" cy="120" r="104" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                            <path class="gauge-track" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
+                            <path class="gauge-redzone" d="M 206.84 84.03 A 94 94 0 0 1 186.47 186.47"/>
+                            <path id="rpm-arc" class="gauge-progress" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
+                            <g id="tach-ticks"></g>
+                            <g id="rpm-needle" class="needle" style="transform: rotate(225deg);">
+                                <line x1="120" y1="132" x2="120" y2="44" class="needle-blade"/>
+                                <line x1="120" y1="50" x2="120" y2="42" class="needle-tip"/>
+                            </g>
+                            <circle cx="120" cy="120" r="13" class="needle-cap-outer"/>
+                            <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
+                        </svg>
+                        <div class="dial-readout">
+                            <div class="dial-value"><span id="c-rpm">--</span></div>
+                            <div class="dial-unit">rpm</div>
+                        </div>
                     </div>
-                    <div class="gauge-box">
-                        <svg class="gauge-svg"><circle class="gauge-circle-bg" cx="55" cy="55" r="45"></circle><circle class="gauge-circle-val" id="gauge-coolant-arc" cx="55" cy="55" r="45" style="stroke-dashoffset: 100;"></circle></svg>
-                        <div class="gauge-value" id="c-coolant">--</div>
-                        <div class="gauge-label">Apă (G62)</div>
+
+                    <div class="cluster-center">
+                        <div class="speed-label">Viteză</div>
+                        <div class="speed-value" id="c-speed">--</div>
+                        <div class="speed-unit">km/h</div>
+                        <div class="pill-row">
+                            <span class="pill" id="pill-battery"><span class="pill-dot"></span>BAT <b id="c-battery">--</b><span class="u">V</span></span>
+                        </div>
+                    </div>
+
+                    <div class="dial cool" id="cool-dial">
+                        <svg class="dial-svg" viewBox="0 0 240 240" role="img" aria-label="Temperatură lichid răcire">
+                            <circle cx="120" cy="120" r="118" fill="url(#dialRing)"/>
+                            <circle cx="120" cy="120" r="112" fill="#050910"/>
+                            <circle cx="120" cy="120" r="104" fill="url(#dialFace)"/>
+                            <circle cx="120" cy="120" r="104" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                            <path class="gauge-track" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
+                            <path class="gauge-coldzone" d="M 53.53 186.47 A 94 94 0 0 1 27.81 138.34"/>
+                            <path class="gauge-redzone" d="M 192.66 60.37 A 94 94 0 0 1 186.47 186.47"/>
+                            <path id="cool-arc" class="gauge-progress" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
+                            <g id="cool-ticks"></g>
+                            <g id="cool-needle" class="needle" style="transform: rotate(225deg);">
+                                <line x1="120" y1="132" x2="120" y2="44" class="needle-blade"/>
+                                <line x1="120" y1="50" x2="120" y2="42" class="needle-tip"/>
+                            </g>
+                            <circle cx="120" cy="120" r="13" class="needle-cap-outer"/>
+                            <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
+                        </svg>
+                        <div class="dial-readout">
+                            <div class="dial-value"><span id="c-coolant">--</span></div>
+                            <div class="dial-unit">°C · Apă G62</div>
+                        </div>
                     </div>
                 </div>
-                <div style="display: flex; gap: 8px; margin-top: 15px;">
-                    <button class="btn active" id="btn-tp20" onclick="setMode('TP20')" style="flex: 1;">Protocol TP2.0</button>
-                    <button class="btn" id="btn-kwp" onclick="setMode('KWP1281')" style="flex: 1;">Protocol KWP</button>
+                <div class="protocol-row">
+                    <button class="btn active" id="btn-tp20" onclick="setMode('TP20')">Protocol TP2.0</button>
+                    <button class="btn" id="btn-kwp" onclick="setMode('KWP1281')">Protocol KWP</button>
                 </div>
             </div>
 
             <!-- Card 2: Live Canvas Chart & Quick Metrics -->
             <div class="glass-card" draggable="true" data-card-id="card-chart">
                 <div class="card-title"><span>Grafic Turbo & DPF Live</span> <span id="lbl-mode">TP20</span></div>
-                <div style="height: 110px; width: 100%; position: relative; margin-bottom: 10px;">
-                    <canvas id="liveChart" style="width: 100%; height: 100%;"></canvas>
+                <div class="chart-wrap">
+                    <canvas id="liveChart"></canvas>
                 </div>
                 <div class="metrics-row" style="margin-bottom: 0;">
                     <div class="metric-box">
@@ -178,14 +368,13 @@
                         <div><span class="metric-value" id="gval-turbo">--</span></div>
                     </div>
                     <div class="metric-box">
-                        <span class="metric-label">Saturatie DPF</span>
+                        <span class="metric-label">Saturație DPF</span>
                         <div><span class="metric-value" id="gval-dpf">--</span></div>
                     </div>
                 </div>
             </div>
 
             <!-- Card 3: Engine Parameters Preview (ESP32 si Vgate) -->
-
             <div class="glass-card" draggable="true" data-card-id="card-engine">
                 <div class="card-title"><span>Parametri Cheie 2.0 TDI</span> <span>Ulei / Temp</span></div>
                 <div class="metrics-row">
@@ -193,12 +382,10 @@
                     <div class="metric-box"><span class="metric-label">Nivel Ulei</span><div><span class="metric-value" id="c-oilLevel">--</span></div></div>
                 </div>
                 <div class="metrics-row">
-                    <div class="metric-box"><span class="metric-label">Viteză</span><div><span class="metric-value" id="c-speed">--</span><span class="metric-unit">km/h</span></div></div>
                     <div class="metric-box"><span class="metric-label">Sarcină motor</span><div><span class="metric-value" id="c-load">--</span><span class="metric-unit">%</span></div></div>
                     <div class="metric-box"><span class="metric-label">MAF</span><div><span class="metric-value" id="c-maf">--</span><span class="metric-unit">g/s</span></div></div>
-                    <div class="metric-box"><span class="metric-label">Baterie</span><div><span class="metric-value" id="c-battery">--</span><span class="metric-unit">V</span></div></div>
                 </div>
-                <div style="display: flex; gap: 8px;">
+                <div style="display: flex; gap: 8px; margin-top: auto;">
                     <button class="btn" id="btn-mod-01" onclick="switchModule(0x01)" style="flex: 1;">Motor (0x01)</button>
                     <button class="btn" id="btn-mod-17" onclick="switchModule(0x17)" style="flex: 1;">Instruments (0x17)</button>
                 </div>
@@ -969,6 +1156,91 @@
             if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({command: cmd}));
         }
 
+        // ===== Realistic SVG gauges (tachometer + coolant) =====
+        const GAUGE_MIN_ANGLE = 225;
+        const GAUGE_SWEEP = 270;
+        function gaugePoint(r, ang) {
+            const rad = ang * Math.PI / 180;
+            return [120 + r * Math.sin(rad), 120 - r * Math.cos(rad)];
+        }
+        function buildGauges() {
+            const tach = document.getElementById('tach-ticks');
+            if (tach) {
+                let out = '';
+                for (let v = 0; v <= 6000; v += 250) {
+                    const ang = GAUGE_MIN_ANGLE + (v / 6000) * GAUGE_SWEEP;
+                    const major = v % 1000 === 0;
+                    const mid = v % 500 === 0;
+                    const r1 = major ? 70 : (mid ? 77 : 81);
+                    const [x1, y1] = gaugePoint(r1, ang);
+                    const [x2, y2] = gaugePoint(85, ang);
+                    const cls = major ? (v >= 4500 ? 'tick tick-major tick-red' : 'tick tick-major') : 'tick';
+                    out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${cls}"/>`;
+                    if (major) {
+                        const [tx, ty] = gaugePoint(58, ang);
+                        const lcls = v >= 4500 ? 'tick-label tick-label-red' : 'tick-label';
+                        out += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" class="${lcls}" text-anchor="middle" dominant-baseline="central">${v / 1000}</text>`;
+                    }
+                }
+                tach.innerHTML = out;
+            }
+            const cool = document.getElementById('cool-ticks');
+            if (cool) {
+                let out = '';
+                for (let v = 50; v <= 130; v += 10) {
+                    const ang = GAUGE_MIN_ANGLE + ((v - 50) / 80) * GAUGE_SWEEP;
+                    const major = (v - 50) % 20 === 0;
+                    const r1 = major ? 71 : 79;
+                    const [x1, y1] = gaugePoint(r1, ang);
+                    const [x2, y2] = gaugePoint(85, ang);
+                    const cls = major ? ((v >= 110 || v <= 50) ? 'tick tick-major tick-red' : 'tick tick-major') : 'tick';
+                    out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${cls}"/>`;
+                    if (major) {
+                        const [tx, ty] = gaugePoint(59, ang);
+                        const lcls = v >= 110 ? 'tick-label tick-label-red' : (v <= 50 ? 'tick-label tick-label-cold' : 'tick-label');
+                        out += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" class="${lcls}" text-anchor="middle" dominant-baseline="central">${v}</text>`;
+                    }
+                }
+                cool.innerHTML = out;
+            }
+        }
+        function setRpmGauge(v) {
+            if (!isFinite(v)) return;
+            const pct = Math.max(0, Math.min(1, v / 6000));
+            const needle = document.getElementById('rpm-needle');
+            const arc = document.getElementById('rpm-arc');
+            if (needle) needle.style.transform = 'rotate(' + (GAUGE_MIN_ANGLE + pct * GAUGE_SWEEP) + 'deg)';
+            if (arc) arc.style.strokeDashoffset = String(100 * (1 - pct));
+            const dial = document.getElementById('tach-dial');
+            if (dial) dial.classList.toggle('redline', v >= 4500);
+        }
+        function setCoolantGauge(v) {
+            if (!isFinite(v)) return;
+            const pct = Math.max(0, Math.min(1, (v - 50) / 80));
+            const needle = document.getElementById('cool-needle');
+            const arc = document.getElementById('cool-arc');
+            if (needle) needle.style.transform = 'rotate(' + (GAUGE_MIN_ANGLE + pct * GAUGE_SWEEP) + 'deg)';
+            if (arc) arc.style.strokeDashoffset = String(100 * (1 - pct));
+            const dial = document.getElementById('cool-dial');
+            if (dial) {
+                dial.classList.toggle('hot', v >= 105);
+                dial.classList.toggle('cold', v <= 60);
+            }
+        }
+        let gaugeDataSeen = false;
+        function playStartupSweep() {
+            requestAnimationFrame(() => {
+                setRpmGauge(6000);
+                setCoolantGauge(130);
+            });
+            setTimeout(() => {
+                if (!gaugeDataSeen) {
+                    setRpmGauge(0);
+                    setCoolantGauge(50);
+                }
+            }, 650);
+        }
+
         function updateUI(d) {
             if (d.mode) {
                 document.getElementById('lbl-mode').innerText = d.mode;
@@ -981,25 +1253,28 @@
             }
 
             // Update Cockpit & Gauges
+            if (d.rpm !== undefined || d.coolantTemp !== undefined) gaugeDataSeen = true;
             if (d.rpm !== undefined) {
-                document.getElementById('c-rpm').innerText = d.rpm + ' rpm';
+                const rpm = Number(d.rpm);
+                document.getElementById('c-rpm').innerText = isFinite(rpm) ? Math.round(rpm) : '--';
+                setRpmGauge(rpm);
             }
             if (d.coolantTemp !== undefined) {
-                document.getElementById('c-coolant').innerText = d.coolantTemp + '°C';
+                const temp = Number(d.coolantTemp);
+                document.getElementById('c-coolant').innerText = isFinite(temp) ? Math.round(temp) : '--';
+                setCoolantGauge(temp);
             }
             if (d.boostAct !== undefined) {
                 document.getElementById('gval-turbo').innerText = d.boostAct;
-                let offset = 283 - (Math.min(d.boostAct, 2500) / 2500) * 283;
-                let arc = document.getElementById('gauge-rpm-arc');
-                if (arc) arc.style.strokeDashoffset = offset;
-                chartDataTurbo.shift(); chartDataTurbo.push(d.boostAct);
+                const turbo = Number(d.boostAct);
+                chartDataTurbo.shift();
+                chartDataTurbo.push(isFinite(turbo) ? turbo : 0);
             }
             if (d.soot !== undefined) {
-                document.getElementById('gval-dpf').innerText = Math.round(d.soot) + '%';
-                let offsetDpf = 283 - (d.soot / 100) * 283;
-                let dpfArc = document.getElementById('gauge-coolant-arc');
-                if (dpfArc) dpfArc.style.strokeDashoffset = offsetDpf;
-                chartDataDpf.shift(); chartDataDpf.push(d.soot);
+                const soot = Number(d.soot);
+                document.getElementById('gval-dpf').innerText = isFinite(soot) ? Math.round(soot) + '%' : '--';
+                chartDataDpf.shift();
+                chartDataDpf.push(isFinite(soot) ? soot : 0);
             }
 
             if (d.oilTemp !== undefined) document.getElementById('c-oilTemp').innerText = d.oilTemp + '°C';
@@ -1007,7 +1282,12 @@
             if (d.speed !== undefined) document.getElementById('c-speed').innerText = d.speed;
             if (d.load !== undefined) document.getElementById('c-load').innerText = d.load;
             if (d.maf !== undefined) document.getElementById('c-maf').innerText = d.maf;
-            if (d.battery !== undefined) document.getElementById('c-battery').innerText = d.battery;
+            if (d.battery !== undefined) {
+                const bat = Number(d.battery);
+                document.getElementById('c-battery').innerText = isFinite(bat) ? bat.toFixed(1) : '--';
+                const pill = document.getElementById('pill-battery');
+                if (pill) pill.classList.toggle('warn', isFinite(bat) && bat < 12.2);
+            }
             if (d.vin !== undefined || d.ecu !== undefined) setVehicleInfo(d.vin, d.ecu);
 
             // Engine tab fills
@@ -1080,6 +1360,8 @@
         }
 
         window.onload = () => {
+            buildGauges();
+            playStartupSweep();
             initProfile();
             initDragAndDrop();
             initCardExplanations();
