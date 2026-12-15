@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>VAG ESP32 Scanner - Crystal DUDUOS Dashboard</title>
+    <title>VAG ESP32 Scanner - Dashboard</title>
     <meta name="theme-color" content="#0b111a">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -152,20 +152,18 @@
 
         /* Cluster */
         .cluster {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            grid-template-areas: "tach cool" "center center";
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            align-content: center;
-            justify-items: center;
-            gap: 2px 12px;
+            justify-content: center;
+            gap: 2px;
             flex: 1;
             min-height: 0;
             padding: 2px 2px 0;
         }
+        .dials-row { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 28px); width: 100%; min-height: 0; }
         .dial { position: relative; width: min(42vw, clamp(120px, 25vh, 320px)); aspect-ratio: 1 / 1; max-width: 100%; }
-        .dial.tach { grid-area: tach; }
-        .dial.cool { grid-area: cool; width: min(42vw, clamp(120px, 25vh, 320px)); }
+        .dial.cool { width: min(42vw, clamp(120px, 25vh, 320px)); }
         .dial-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)); }
         .gauge-track { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 6; stroke-linecap: round; }
         .gauge-progress { fill: none; stroke: var(--accent-primary); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.28s cubic-bezier(0.22, 0.85, 0.25, 1), stroke 0.3s ease; filter: drop-shadow(0 0 6px var(--glow-color)); }
@@ -184,6 +182,7 @@
         .needle-cap-inner { fill: var(--accent-primary); filter: drop-shadow(0 0 6px var(--glow-color)); transition: fill 0.3s; }
         .dial-readout { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); text-align: center; pointer-events: none; line-height: 1; }
         .dial-value { font-size: clamp(1.05rem, 2.5vh, 1.55rem); font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 10px var(--glow-color); transition: color 0.3s; }
+        .dial-deg { font-size: 0.62em; font-weight: 700; margin-left: 1px; color: var(--text-muted); }
         .tach .dial-value { font-size: clamp(1.25rem, 3vh, 1.8rem); }
         .dial-unit { font-size: 0.56rem; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
         .tach.redline .gauge-progress, .cool.hot .gauge-progress { stroke: var(--rose-alert); filter: drop-shadow(0 0 9px rgba(255, 42, 95, 0.9)); }
@@ -192,7 +191,7 @@
         .cool.cold .dial-value { color: #7dd3fc; text-shadow: 0 0 12px rgba(56, 189, 248, 0.6); }
         .tach.redline .needle-cap-inner { fill: var(--rose-alert); }
 
-        .cluster-center { grid-area: center; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: clamp(12px, 2.5vw, 34px); min-width: 0; }
+        .cluster-center { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: clamp(12px, 2.5vw, 34px); min-width: 0; }
         .speed-block { display: flex; flex-direction: column; align-items: center; }
         .speed-label { font-size: 0.55rem; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; }
         .speed-value { font-size: clamp(1.9rem, 5.4vh, 3.6rem); font-weight: 800; line-height: 0.92; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -1.5px; text-shadow: 0 0 22px var(--glow-color); }
@@ -291,7 +290,7 @@
 
     <!-- Tab Navigation -->
     <div class="nav-tabs">
-        <button class="tab-btn active" onclick="switchTab('tab-crystal')">💎 Crystal Cockpit</button>
+        <button class="tab-btn active" onclick="switchTab('tab-crystal')">Cockpit</button>
         <button class="tab-btn" onclick="switchTab('tab-engine')">🚗 Motor & Ulei</button>
         <button class="tab-btn" onclick="switchTab('tab-injectors')">💉 Injectoare & DPF</button>
         <button class="tab-btn" onclick="switchTab('tab-dtc')">⚠️ Erori DTC</button>
@@ -308,6 +307,7 @@
             <div class="glass-card" draggable="true" data-card-id="card-gauges">
                 <div class="card-title"><span>Cockpit & Protocol VAG</span> <span id="ws-status">Connecting...</span></div>
                 <div class="cluster">
+                    <div class="dials-row">
                     <div class="dial tach" id="tach-dial">
                         <svg class="dial-svg" viewBox="0 0 240 240" role="img" aria-label="Turometru">
                             <circle cx="120" cy="120" r="118" fill="url(#dialRing)"/>
@@ -350,9 +350,10 @@
                             <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
                         </svg>
                         <div class="dial-readout">
-                            <div class="dial-value"><span id="c-coolant">--</span></div>
-                            <div class="dial-unit">°C · Apă G62</div>
+                            <div class="dial-value"><span id="c-coolant">--</span><span class="dial-deg">°C</span></div>
+                            <div class="dial-unit">G62</div>
                         </div>
+                    </div>
                     </div>
 
                     <div class="cluster-center">
@@ -580,7 +581,7 @@
 
         // Card Explanations Mapping
         const cardExplanations = {
-            "card-gauges": { title: "Crystal Cockpit & Protocol VAG", desc: "Afișează turația motorului (RPM), temperatura lichidului de răcire (G62) și protocolul activ (TP2.0 / KWP1281). Util pentru monitorizarea instantanee a stării de funcționare a motorului în timp real." },
+            "card-gauges": { title: "Cockpit & Protocol VAG", desc: "Afișează turația motorului (RPM), temperatura lichidului de răcire (G62) și protocolul activ (TP2.0 / KWP1281). Util pentru monitorizarea instantanee a stării de funcționare a motorului în timp real." },
             "card-chart": { title: "Grafic Turbo & DPF Live", desc: "Monitorizează grafic presiunea turbo (mbar) și gradul de încărcare a filtrului de particule DPF (%). Variațiile bruște indică comportamentul geometriei variabile (N75)." },
             "card-engine": { title: "Parametri Avansați Motor 2.0 TDI", desc: "Grupuri de măsură extinse: cantitate injecție (mg/str), debit aer MAF cerut/actual, grad EGR (%), avans torsion, temperaturi combustibil și ulei." },
             "card-injectors": { title: "Corecție Injectoare & DPF", desc: "Afișează corecțiile cilindrilor 1-4 (valori ideale între -0.5 și +0.5 mg), presiunea diferențială DPF (mbar), temperatura DPF și cenușa acumulată (g)." },
