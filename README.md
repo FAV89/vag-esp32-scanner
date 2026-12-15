@@ -1,4 +1,4 @@
-# 🚗 VAG ESP32 Scanner — Crystal DUDUOS Edition
+# 🚗 VAG ESP32 Scanner — DUDU7 Edition
 
 Scanner auto wireless DIY bazat pe **ESP32 DevKit V1**, construit special pentru diagnosticarea completă a vehiculelor din grupul **VAG (Skoda, VW, Audi, Seat)** — atât generația **CAN VW TP 2.0 (2004–2009)**, cât și generația clasică **K-Line / KWP1281 (1995–2004)**.
 
@@ -17,12 +17,16 @@ Interfața web este inspirată din design-ul **DUDUOS Crystal (Glassmorphism)**,
   * **Motor & Turbină (Grup 001, 003, 004, 007, 011, 012, 062):** Presiune turbină cerută vs. reală (`mbar`), N75 (`%`), debitmetru MAF, EGR (`%`), unghi distribuție *Torsion Value* (`°KW`), temperatură antigel/motorină/admisie și tensiune baterie (`V`).
   * **Ceasuri de Bord `0x17` (Grup 006 & 050):** Nivel real ulei (`mm`), temperatură ulei (`°C`) și **Resetare Interval Service (SRI)**.
   * **Scanare & Ștergere Erori (DTC):** Module `0x01` (Engine), `0x03` (ABS/ESP), `0x08` (Clima), `0x15` (Airbag), `0x17` (Instruments) + dicționar local cu cauze probabile.
-* **Interfață Crystal DUDUOS & Funcții Smart:**
-  * **Teme OEM VAG:** *Skoda Superb 2 (SS2 vRS)*, *Skoda Octavia*, *VW Golf*, *VW Beetle/Passat*, *Audi Sport*, *DUDU Crystal*.
-  * **Drag & Drop Touch/Mouse:** Rearanjarea cardurilor pe ecranul tactil DUDU7 cu salvare automată în `localStorage`.
-  * **Ceasuri radiale SVG (Gauges) & Grafic Live Canvas** optimizate pentru Fullscreen și Split-Screen lângă Waze.
-  * **Asistent Vocal Auto (TTS)** în limba română pentru alerte critice (regenerare DPF activă, antigel > 105°C).
-  * **Datalogger CSV** cu descărcare directă în browser + **Vgate iCar Pro BLE** (OBD2 live + DTC prin Web Bluetooth, fără ESP32) pentru testare în casă.
+* **Interfață Cockpit & Funcții Smart:**
+  * **Teme OEM VAG:** *Skoda Superb 2 (SS2 vRS)*, *Skoda Octavia*, *VW Golf*, *VW Beetle/Passat*, *Audi Sport*, *DUDU VAG*.
+  * **Drag & Drop Touch/Mouse:** Rearanjarea cardurilor pe ecranul tactil DUDU7 cu salvare automată în `localStorage`; buton lacăt 🔒/🔓 pentru blocare/deblocare.
+  * **Turometru + temperatură apă (SVG)** cu ace realiste, zonă roșie și sweep la pornire, plus grafic live Canvas HiDPI cu grid și scală.
+  * **Datalogger CSV** cu descărcare directă în browser (istoric live ~1h) + **Vgate iCar Pro BLE** (OBD2 live + DTC prin Web Bluetooth, fără ESP32).
+* **Fiabilitate & Securitate:**
+  * WebSocket cu reconectare automată (backoff exponențial) și indicator **„Date vechi”** când nu mai vin date.
+  * AP WPA2 cu parolă configurabilă și **token obligatoriu pentru OTA** (`X-OTA-Token`).
+
+> **Notă:** firmware-ul inclus rulează momentan în **mod simulator** (date demo); interfața, OTA, BLE și securitatea sunt funcționale, iar implementarea CAN/K-Line reală se face când hardware-ul este conectat.
 
 ---
 
@@ -126,12 +130,13 @@ Instalația electrică a unui motor diesel (în special la pornirea la rece / de
 1. Introdu mufa scannerului în portul OBD2 al mașinii și pune contactul.
 2. Pe DUDU7, păstrează **Datele Mobile 4G** active (pentru Waze/Spotify), deschide **Wi-Fi** și conectează-te la:
    * **Rețea (SSID):** `VAG-Scanner`
-   * **Parolă:** `12345678`
+   * **Parolă:** `vag12345`
 3. La notificarea Android *„Rețeaua nu are acces la internet”*, bifează **Păstrează conexiunea**.
 4. Deschide Chrome pe DUDU7 la adresa **`http://192.168.4.1`** -> Meniu (3 puncte) -> **Instalează aplicația / Adaugă pe ecranul de pornire** pentru a o rula ca aplicație PWA Full-Screen sau Split-Screen.
 
 ### 3. Actualizări viitoare prin Wi-Fi (Web OTA)
 * Descarcă fișierele `firmware.bin` sau `littlefs.bin` din GitHub Actions/Pages și încarcă-le din secțiunea **Sistem & Update OTA** a aplicației (`http://192.168.4.1`).
+* OTA cere tokenul implicit **`vag-ota-2026`** (se schimbă din `OTA_TOKEN` în `firmware_unificat/src/main.cpp`); fără token serverul răspunde `401`.
 
 ---
 

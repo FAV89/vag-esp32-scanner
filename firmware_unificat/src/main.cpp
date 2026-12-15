@@ -18,8 +18,9 @@
 #define KLINE_TX_PIN 17
 #define KLINE_RX_PIN 16
 
-const char* ssid = "VAG-Scanner";
-const char* password = "12345678";
+const char* AP_SSID = "VAG-Scanner";
+const char* AP_PASSWORD = "vag12345";
+const char* OTA_TOKEN = "vag-ota-2026";
 
 AsyncWebServer server(80);
 AsyncWebSocket ws("/ws");
@@ -27,6 +28,15 @@ AsyncWebSocket ws("/ws");
 enum WorkingMode { MODE_TP20, MODE_KWP1281 };
 WorkingMode currentMode = MODE_TP20;
 int activeModule = 0x01; // 0x01 = Engine, 0x17 = Instruments
+static bool otaRequestAuthorized = false;
+
+bool isOtaAuthorized(AsyncWebServerRequest *request) {
+    if (OTA_TOKEN[0] == '\0') return true;
+    if (request->hasHeader("X-OTA-Token") && request->header("X-OTA-Token") == OTA_TOKEN) return true;
+    if (request->hasParam("token", true) && request->getParam("token", true)->value() == OTA_TOKEN) return true;
+    if (request->hasParam("token") && request->getParam("token")->value() == OTA_TOKEN) return true;
+    return false;
+}
 
 // ============================================================================
 // BLE Nordic UART (compatibil cu dashboard-ul HTML universal OBD2 BLE)
@@ -75,6 +85,8 @@ struct CarData {
     float oilLevel = 52.0;
     float oilTemp = 92.0;
     String dtcs = "Nici o eroare stocata (ECU/Instruments OK)";
+    String readiness = "EGR gata | DPF gata | O2 gata | Catalyst negat";
+    String freezeFrame = "RPM 1850 | Apa 88C | Viteza 62 km/h | Sarcina 45%";
 } carData;
 
 void broadcastData();
@@ -351,6 +363,8 @@ void broadcastData() {
     doc["oilLevel"] = carData.oilLevel;
     doc["oilTemp"] = carData.oilTemp;
     doc["dtcs"] = carData.dtcs;
+    doc["readiness"] = carData.readiness;
+    doc["freezeFrame"] = carData.freezeFrame;
 
     String jsonString;
     serializeJson(doc, jsonString);
@@ -388,6 +402,11 @@ void handleWebSocketMessage(void *arg, uint8_t *data, size_t len) {
             } else {
                 carData.dtcs = "KWP1281: 00519 - Intake Manifold Pressure Sensor (G71)";
             }
+            char ff[192];
+            snprintf(ff, sizeof(ff), "RPM %d | Apa %.0fC | Viteza 62 km/h | Sarcina 45%%",
+                     (int)carData.rpm, carData.coolantTemp);
+            carData.freezeFrame = ff;
+            carData.readiness = "EGR gata | DPF gata | O2 gata | Catalyst negat";
             broadcastData();
         } else if (strcmp(cmd, "CLEAR_DTCS") == 0) {
             carData.dtcs = "Erorile au fost sterse cu succes.";
@@ -423,7 +442,7 @@ void setup() {
 
     // WiFi AP pentru dashboard-ul web + OTA
     WiFi.setTxPower(WIFI_POWER_11dBm);
-    WiFi.softAP(ssid, password);
+    WiFi.softAP(AP_SSID, AP_PASSWORD);
     Serial.print("AP IP address: ");
     Serial.println(WiFi.softAPIP());
 
@@ -447,6 +466,13 @@ void setup() {
     server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
 
     server.on("/update", HTTP_POST, [](AsyncWebServerRequest *request){
+        if (!otaRequestAuthorized || !isOtaAuthorized(request)) {
+            AsyncWebServerResponse *response = request->beginResponse(401, "application/json",
+                "{\"status\":\"error\",\"message\":\"Token OTA invalid.\"}");
+            response->addHeader("Connection", "close");
+            request->send(response);
+            return;
+        }
         bool success = !Update.hasError();
         AsyncWebServerResponse *response = request->beginResponse(success ? 200 : 500, "application/json",
             success ? "{\"status\":\"success\",\"message\":\"Update success! Rebooting...\"}"
@@ -459,6 +485,11 @@ void setup() {
         }
     }, [](AsyncWebServerRequest *request, const String& filename, size_t index, uint8_t *data, size_t len, bool final){
         if (index == 0) {
+            otaRequestAuthorized = isOtaAuthorized(request);
+            if (!otaRequestAuthorized) {
+                Serial.println("OTA refuzat: token invalid.");
+                return;
+            }
             Serial.printf("Update Start: %s\n", filename.c_str());
             int type = U_FLASH;
             if (request->hasParam("type", true)) {
@@ -471,6 +502,7 @@ void setup() {
                 Update.printError(Serial);
             }
         }
+        if (!otaRequestAuthorized) return;
         if (!Update.hasError()) {
             if (Update.write(data, len) != len) Update.printError(Serial);
         }
