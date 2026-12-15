@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VAG ESP32 Scanner - Crystal DUDUOS Dashboard</title>
+    <meta name="theme-color" content="#0b111a">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #070b14 0%, #101828 100%);
+            --glass-bg: rgba(20, 30, 48, 0.55);
+            --glass-border: rgba(0, 240, 255, 0.18);
+            --accent-primary: #00f0ff;
+            --text-main: #f0f4f8;
+            --text-muted: #8a99ad;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background: var(--bg-gradient); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+
+
+        header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--glass-bg); border-bottom: 1px solid var(--glass-border); }
+        .logo-area h1 { font-size: 1.1rem; font-weight: 700; }
+        .profile-subtitle { font-size: 0.72rem; color: var(--accent-primary); font-weight: 600; text-transform: uppercase; }
+
+
+        .header-controls { display: flex; gap: 6px; }
+        .btn { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-border); color: var(--text-main); padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .btn.active { background: var(--accent-primary); color: #000; }
+
+
+        .nav-tabs { display: flex; padding: 8px 12px; gap: 8px; border-bottom: 1px solid var(--glass-border); }
+        .tab-btn { background: transparent; border: none; color: var(--text-muted); padding: 8px 14px; font-weight: 600; cursor: pointer; border-radius: 6px; }
+        .tab-btn.active { color: var(--accent-primary); background: rgba(0, 240, 255, 0.1); }
+
+
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; padding: 16px; flex: 1; }
+        .glass-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 18px; }
+        
+        .card-title { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 12px; display: flex; justify-content: space-between; }
+        .card-title span { color: var(--accent-primary); }
+
+
+        .metrics-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
+        .metric-box { background: rgba(0, 0, 0, 0.25); padding: 12px; border-radius: 10px; }
+        .metric-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+        .metric-value { font-size: 1.25rem; font-weight: 700; }
+
+
+        .gauge-container { display: flex; justify-content: space-around; margin: 10px 0; }
+        .gauge-box { text-align: center; position: relative; width: 110px; height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .gauge-svg { position: absolute; top: 0; left: 0; width: 110px; height: 110px; transform: rotate(-90deg); }
+        .gauge-circle-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10; }
+        .gauge-circle-val { fill: none; stroke: var(--accent-primary); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 0.3s ease; }
+        .gauge-value { font-size: 1.2rem; font-weight: 700; }
+        .gauge-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; }
+
+
+        /* Zona de Debug */
+        #debug-console { background: rgba(0,0,0,0.6); border-top: 1px solid var(--glass-border); padding: 10px; height: 120px; overflow-y: auto; font-family: monospace; font-size: 11px; color: #00ff00; }
+    </style>
+</head>
+<body>
+
+
+    <header>
+        <div class="logo-area">
+            <h1>VAG ESP32 Scanner</h1>
+            <span class="profile-subtitle">SKODA SUPERB 2 • 2.0 TDI</span>
+        </div>
+        <div class="header-controls">
+            <button class="btn" id="btn-src-esp32" onclick="selectSource('esp32')">ESP32</button>
+            <button class="btn" id="btn-src-vgate" onclick="selectSource('vgate')">OBD2 BLE</button>
+        </div>
+    </header>
+
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-crystal', event)">💎 Crystal Cockpit</button>
+    </div>
+
+
+    <div id="tab-crystal" class="tab-section active">
+        <div class="dashboard-grid">
+            <div class="glass-card">
+                <div class="card-title"><span>Cockpit & Protocol VAG</span> <span id="ws-status">Așteptare...</span></div>
+                <div class="gauge-container">
+                    <div class="gauge-box">
+                        <svg class="gauge-svg"><circle class="gauge-circle-bg" cx="55" cy="55" r="45"></circle><circle class="gauge-circle-val" id="gauge-rpm-arc" cx="55" cy="55" r="45"></circle></svg>
+                        <div class="gauge-value" id="c-rpm">--</div>
+                        <div class="gauge-label">RPM Motor</div>
+                    </div>
+                    <div class="gauge-box">
+                        <svg class="gauge-svg"><circle class="gauge-circle-bg" cx="55" cy="55" r="45"></circle><circle class="gauge-circle-val" id="gauge-coolant-arc" cx="55" cy="55" r="45"></circle></svg>
+                        <div class="gauge-value" id="c-coolant">--</div>
+                        <div class="gauge-label">Apă (G62)</div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="glass-card">
+                <div class="card-title"><span>Parametri Live</span></div>
+                <div class="metrics-row">
+                    <div class="metric-box"><span class="metric-label">Viteză</span><div class="metric-value" id="c-speed">-- km/h</div></div>
+                    <div class="metric-box"><span class="metric-label">Sarcină motor</span><div class="metric-value" id="c-load">-- %</div></div>
+                    <div class="metric-box"><span class="metric-label">MAF</span><div class="metric-value" id="c-maf">-- g/s</div></div>
+                    <div class="metric-box"><span class="metric-label">Baterie</span><div class="metric-value" id="c-battery">-- V</div></div>
+                    <div class="metric-box"><span class="metric-label">Turbo</span><div class="metric-value" id="gval-turbo">-- mbar</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Consola de Debug (Aici vom vedea exact ce trimite Vgate-ul) -->
+    <div id="debug-console"></div>
+
+
+    <script>
+        const OBD_SERVICES = [
+          '0000fff0-0000-1000-8000-00805f9b34fb', '0000fff1-0000-1000-8000-00805f9b34fb', '0000fff2-0000-1000-8000-00805f9b34fb',
+          '0000ffe0-0000-1000-8000-00805f9b34fb', '0000ffe1-0000-1000-8000-00805f9b34fb',
+          '00002af0-0000-1000-8000-00805f9b34fb',
+          '000018f0-0000-1000-8000-00805f9b34fb',
+          '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
+        ];
+
+
+        let bleDevice = null;
+        let bleWriteChar = null;
+        let bleNotifyChar = null;
+        let isBleConnected = false;
+        let obdPollingTimer = null;
+        let responseBuffer = "";
+        let lastRxTime = 0;
+        let pollIndex = 0;
+
+        const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+
+        function logToConsole(msg) {
+            const consoleDiv = document.getElementById('debug-console');
+            consoleDiv.innerHTML += msg + '<br>';
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+
+
+        function selectSource(src) {
+            document.getElementById('btn-src-esp32').classList.toggle('active', src === 'esp32');
+            document.getElementById('btn-src-vgate').classList.toggle('active', src === 'vgate');
+            
+            if (src === 'esp32') {
+                document.getElementById('ws-status').innerText = 'ESP32 Online';
+                if (isBleConnected && bleDevice) bleDevice.gatt.disconnect();
+            } else {
+                document.getElementById('ws-status').innerText = 'Conectare BLE...';
+                connectOBD2();
+            }
+        }
+
+
+        function switchTab(tabId, ev) {
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            const btn = (ev && ev.currentTarget) || document.querySelector('.tab-btn');
+            if (btn) btn.classList.add('active');
+        }
+
+
+        async function connectOBD2() {
+            try {
+                if (!navigator.bluetooth) {
+                    alert('Folosește Google Chrome!');
+                    return;
+                }
+
+
+                logToConsole('Căutare adaptoare...');
+                bleDevice = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: OBD_SERVICES
+                });
+
+
+                bleDevice.addEventListener('gattserverdisconnected', () => {
+                    isBleConnected = false;
+                    clearTimeout(obdPollingTimer);
+                    document.getElementById('ws-status').innerText = 'Deconectat.';
+                    logToConsole('Deconectat.');
+                });
+
+
+                logToConsole('Conectare la ' + (bleDevice.name || 'OBD2') + '...');
+                const server = await bleDevice.gatt.connect();
+                const services = await server.getPrimaryServices();
+
+
+                bleWriteChar = null;
+                bleNotifyChar = null;
+
+
+                const allChars = [];
+                for (const service of services) {
+                    try {
+                        allChars.push(...await service.getCharacteristics());
+                    } catch (e) { /* serviciu inaccesibil */ }
+                }
+
+
+                const notifyPref = ['fff1', 'ffe1', '2af0', '6e400003', '18f1'];
+                const writePref  = ['fff2', 'ffe1', '2af1', '6e400002', '18f1'];
+                const score = (uuid, pref) => {
+                    const u = (uuid || '').toLowerCase();
+                    for (let i = 0; i < pref.length; i++) if (u.includes(pref[i])) return pref.length - i;
+                    return 0;
+                };
+
+
+                let bestN = -1, bestW = -1;
+                for (const c of allChars) {
+                    if (c.properties.notify || c.properties.indicate) {
+                        const s = score(c.uuid, notifyPref);
+                        if (s > bestN) { bestN = s; bleNotifyChar = c; }
+                    }
+                    if (c.properties.write || c.properties.writeWithoutResponse) {
+                        const s = score(c.uuid, writePref);
+                        if (s > bestW) { bestW = s; bleWriteChar = c; }
+                    }
+                }
+
+
+                if (!bleWriteChar || !bleNotifyChar) throw new Error('Nu am găsit RX/TX.');
+                logToConsole('Canale: TX=' + bleWriteChar.uuid + ' RX=' + bleNotifyChar.uuid);
+
+
+                bleNotifyChar.addEventListener('characteristicvaluechanged', onBleDataReceived);
+                await bleNotifyChar.startNotifications();
+
+
+                isBleConnected = true;
+                document.getElementById('ws-status').innerText = 'OBD2 BLE Online';
+                logToConsole('Conectat! Inițializare...');
+                await sleep(300);
+                await initELM327();
+
+
+            } catch (err) {
+                isBleConnected = false;
+                document.getElementById('ws-status').innerText = 'Eroare BLE';
+                logToConsole('Eroare: ' + err.message);
+            }
+        }
+
+
+        function onBleDataReceived(event) {
+            const decoder = new TextDecoder('utf-8');
+            responseBuffer += decoder.decode(event.target.value);
+            lastRxTime = Date.now();
+        }
+
+
+        async function sendCommandAndWait(cmd, timeoutMs = 4000) {
+            if (!bleWriteChar || !isBleConnected) return "";
+
+            responseBuffer = "";
+            lastRxTime = 0;
+
+            const encoder = new TextEncoder();
+            const data = encoder.encode(cmd + '\r');
+
+            try {
+                const p = bleWriteChar.properties;
+                let sent = false;
+                if (p.writeWithoutResponse) {
+                    try { await bleWriteChar.writeValueWithoutResponse(data); sent = true; } catch (e) { /* reîncercăm cu write cu răspuns */ }
+                }
+                if (!sent && p.write) {
+                    await bleWriteChar.writeValue(data);
+                    sent = true;
+                }
+                if (!sent) await bleWriteChar.writeValueWithoutResponse(data);
+                logToConsole('TX: ' + cmd);
+            } catch (e) {
+                logToConsole('Eroare TX ' + cmd + ': ' + e.message);
+                return "";
+            }
+
+            const started = Date.now();
+            while (Date.now() - started < timeoutMs) {
+                if (responseBuffer.includes('>')) break;
+                const up = responseBuffer.toUpperCase();
+                const searching = /SEARCHING|BUS\s*INIT|BUSINIT/.test(up);
+                const terminal = /NO\s*DATA|NODATA|UNABLE|STOPPED|ERROR|CAN\s*ERROR|\?/.test(up);
+                const hasData = /(^|[\r\n])\s*(41|7F)/.test(up);
+                // Cât timp caută protocolul NU întrerupem; așteptăm '>' sau un răspuns final.
+                if (!searching && (terminal || hasData) && lastRxTime && Date.now() - lastRxTime > 300) break;
+                await sleep(25);
+            }
+
+            const raw = responseBuffer;
+            const shown = raw.replace(/[\r\n]+/g, ' | ').trim();
+            if (shown) logToConsole('RX: ' + shown);
+            else logToConsole('RX: (timeout ' + timeoutMs + 'ms)');
+            return raw;
+        }
+
+
+        async function initELM327() {
+            await sendCommandAndWait('ATZ', 3000);
+            await sleep(1500);
+            await sendCommandAndWait('ATI', 2000);
+            await sendCommandAndWait('ATE0', 2000);
+            await sendCommandAndWait('ATL0', 2000);
+            await sendCommandAndWait('ATS0', 2000);
+            await sendCommandAndWait('ATH0', 2000);
+            await sendCommandAndWait('ATSP0', 2000);
+            await sleep(500);
+
+            // Prima cerere declanșează auto-detectarea protocolului (poate dura până la ~20s)
+            const probe = await sendCommandAndWait('0100', 20000);
+            const probeClean = probe.replace(/[\r\n\s]/g, '').toUpperCase();
+            if (!probeClean.includes('41')) {
+                logToConsole('ATENȚIE: niciun răspuns la 0100. Verifică contactul/igniția și cablul OBD2.');
+            }
+
+            const dp = await sendCommandAndWait('ATDP', 2000);
+            const proto = dp.replace(/[\r\n]+/g, ' ').trim();
+            if (proto) logToConsole('Protocol: ' + proto);
+
+            logToConsole('ELM327 OK! Începem citirea...');
+            startPolling();
+        }
+
+
+        const PID_DEFS = [
+            { cmd: '010C', pid: '0C', bytes: 2, apply: (a, b) => {
+                const rpm = Math.round(((a * 256) + b) / 4);
+                setText('c-rpm', rpm);
+                setGauge('gauge-rpm-arc', Math.min(rpm / 6000, 1));
+            } },
+            { cmd: '0105', pid: '05', bytes: 1, apply: (a) => {
+                const t = a - 40;
+                setText('c-coolant', t + '°C');
+                setGauge('gauge-coolant-arc', Math.min(Math.max((t - 40) / 80, 0), 1));
+            } },
+            { cmd: '010B', pid: '0B', bytes: 1, apply: (a) => {
+                setText('gval-turbo', Math.max(0, Math.round((a - 101) * 10)) + ' mbar');
+            } },
+            { cmd: '010D', pid: '0D', bytes: 1, apply: (a) => {
+                setText('c-speed', a + ' km/h');
+            } },
+            { cmd: '0104', pid: '04', bytes: 1, apply: (a) => {
+                setText('c-load', (a * 100 / 255).toFixed(0) + ' %');
+            } },
+            { cmd: '0110', pid: '10', bytes: 2, apply: (a, b) => {
+                setText('c-maf', (((a * 256) + b) / 100).toFixed(1) + ' g/s');
+            } },
+            { cmd: 'ATRV', battery: true }
+        ];
+
+        function setText(id, value) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = value;
+        }
+
+        function setGauge(id, pct) {
+            const el = document.getElementById(id);
+            if (el) el.style.strokeDashoffset = 283 - (283 * Math.min(Math.max(pct, 0), 1));
+        }
+
+        function isStatusLine(line) {
+            return /SEARCHING|NODATA|NORESPONSE|STOPPED|UNABLE|BUSINIT|ELM327|^OK$|^AT/.test(line);
+        }
+
+        function handleResponse(def, raw) {
+            if (!raw) return;
+            const upper = raw.toUpperCase();
+
+            if (def.battery) {
+                const m = upper.match(/(\d{1,2}(?:\.\d)?)\s*V/);
+                if (m) setText('c-battery', m[1] + ' V');
+                return;
+            }
+
+            const wanted = '41' + def.pid;
+            const lines = raw.split(/[\r\n]+/)
+                .map(l => l.replace(/\s+/g, '').toUpperCase())
+                .filter(Boolean);
+
+            for (const line of lines) {
+                if (isStatusLine(line)) continue;
+                if (line.startsWith('7F')) {
+                    logToConsole('Răspuns negativ pentru ' + def.cmd + ' (' + line + ')');
+                    continue;
+                }
+                const idx = line.indexOf(wanted);
+                if (idx === -1) continue;
+                const data = line.substring(idx + wanted.length);
+                if (data.length < def.bytes * 2) continue;
+                const a = parseInt(data.substring(0, 2), 16);
+                const b = parseInt(data.substring(2, 4), 16);
+                if (isNaN(a)) continue;
+                def.apply(a, b);
+                return;
+            }
+
+            if (upper.includes('NODATA') || upper.includes('NORESPONSE')) {
+                logToConsole('Fără răspuns pentru ' + def.cmd);
+            }
+        }
+
+        async function pollLoop() {
+            if (!isBleConnected) return;
+
+            const def = PID_DEFS[pollIndex];
+            pollIndex = (pollIndex + 1) % PID_DEFS.length;
+
+            const raw = await sendCommandAndWait(def.cmd, def.battery ? 1500 : 6000);
+            handleResponse(def, raw);
+
+            if (isBleConnected) obdPollingTimer = setTimeout(pollLoop, 120);
+        }
+
+        function startPolling() {
+            clearTimeout(obdPollingTimer);
+            pollIndex = 0;
+            obdPollingTimer = setTimeout(pollLoop, 0);
+        }
+    </script>
+</body>
+</html>
