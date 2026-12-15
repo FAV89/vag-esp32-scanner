@@ -141,10 +141,10 @@ Dashboard-ul se poate conecta direct la dongle-ul **Vgate iCar Pro** (BLE, nume 
 
 ### Utilizare
 1. Introdu Vgate în portul OBD2 și pune contactul.
-2. Deschide dashboard-ul în **Chrome sau Edge pe Android/Desktop** (Web Bluetooth nu merge pe iOS).
-3. Dashboard-ul trebuie servit în **context sigur**: `https://...` sau `http://localhost`. La `http://192.168.4.1` (AP-ul ESP32) browserul **blochează** Web Bluetooth.
+2. Deschide dashboard-ul în **Chrome sau Edge pe Android/Desktop** (Web Bluetooth nu merge pe iOS): **`https://fav89.github.io/vag-esp32-scanner/dashboard.html`**.
+3. Dashboard-ul trebuie servit în **context sigur**: `https://...` sau `http://localhost`. La `http://192.168.4.1` (AP-ul ESP32) browserul **blochează** Web Bluetooth (acolo se folosește sursa ESP32, iar butonul BLE este ascuns).
 4. Apasă **„Vgate BLE: OFF”** -> alege `IOS-Vlink` din lista Bluetooth.
-5. Inițializare automată: `ATZ`, `ATE0`, `ATL0`, `ATS0`, `ATH0`, `ATSP0`, `ATST32` (așteaptă `>` sau timeout 1500 ms).
+5. Inițializare automată: `ATZ` (4s), `ATE0`, `ATL0`, `ATS0`, `ATH0`, `ATSP0`, apoi probe `0100` (până la 20s pentru auto-detectarea protocolului) și `ATST32`. Comenzile așteaptă `>` sau un răspuns final, fără a întrerupe `SEARCHING...`.
 6. Date live (1 Hz): `ATRV` (tensiune), `010C` (RPM), `0105` (apă), `015C` (ulei), `010B` (MAP), `0110` (MAF), `0104` (sarcină), `010D` (viteză), `010F` (IAT). `NO DATA` afișează `--`.
 7. **Citește Erori** / **Șterge Erori** scanează Motor (`7E0`/`7E8`), Airbag (`715`/`77F`), ABS (`713`/`77D`), Cluster (`714`/`77E`), apoi revine la `ATSH 7DF` + `ATAR`. Ștergerea cere confirmare.
 

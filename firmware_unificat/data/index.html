@@ -1090,6 +1090,12 @@
             const isDevice = location.protocol === 'http:';
             if (isDevice) {
                 initWS();
+                // PWA doar pe dispozitiv (manifest.json + sw.js exista in LittleFS)
+                const man = document.createElement('link');
+                man.rel = 'manifest';
+                man.href = 'manifest.json';
+                document.head.appendChild(man);
+                if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
             } else {
                 const espBtn = document.getElementById('btn-src-esp32');
                 if (espBtn) espBtn.style.display = 'none';
@@ -1102,7 +1108,7 @@
             }
 
             // Web Bluetooth e blocat pe http:// (ex. 192.168.4.1): acolo functioneaza doar sursa ESP32.
-            if (!window.isSecureContext || !navigator.bluetooth) {
+            if (!window.isSecureContext) {
                 const bleBtn = document.getElementById('btn-src-vgate');
                 if (bleBtn) bleBtn.style.display = 'none';
             }
