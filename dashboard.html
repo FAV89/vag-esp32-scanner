@@ -153,16 +153,19 @@
         /* Cluster */
         .cluster {
             display: grid;
-            grid-template-columns: minmax(0, 1.25fr) minmax(120px, 0.9fr) minmax(0, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-areas: "tach cool" "center center";
             align-items: center;
+            align-content: center;
             justify-items: center;
-            gap: clamp(6px, 1.6vw, 26px);
+            gap: 2px 12px;
             flex: 1;
             min-height: 0;
             padding: 2px 2px 0;
         }
-        .dial { position: relative; width: min(72vw, clamp(160px, 37vh, 330px)); aspect-ratio: 1 / 1; max-width: 100%; }
-        .dial.cool { width: min(64vw, clamp(140px, 30vh, 260px)); }
+        .dial { position: relative; width: min(42vw, clamp(120px, 25vh, 320px)); aspect-ratio: 1 / 1; max-width: 100%; }
+        .dial.tach { grid-area: tach; }
+        .dial.cool { grid-area: cool; width: min(42vw, clamp(120px, 25vh, 320px)); }
         .dial-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)); }
         .gauge-track { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 6; stroke-linecap: round; }
         .gauge-progress { fill: none; stroke: var(--accent-primary); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.28s cubic-bezier(0.22, 0.85, 0.25, 1), stroke 0.3s ease; filter: drop-shadow(0 0 6px var(--glow-color)); }
@@ -189,11 +192,12 @@
         .cool.cold .dial-value { color: #7dd3fc; text-shadow: 0 0 12px rgba(56, 189, 248, 0.6); }
         .tach.redline .needle-cap-inner { fill: var(--rose-alert); }
 
-        .cluster-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 1vh, 10px); min-width: 0; }
-        .speed-label { font-size: 0.58rem; letter-spacing: 2.2px; color: var(--text-muted); text-transform: uppercase; }
-        .speed-value { font-size: clamp(2.2rem, 7vh, 4.4rem); font-weight: 800; line-height: 0.92; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -1.5px; text-shadow: 0 0 22px var(--glow-color); }
-        .speed-unit { font-size: 0.68rem; letter-spacing: 2px; color: var(--accent-secondary); text-transform: uppercase; margin-top: -2px; }
-        .pill-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+        .cluster-center { grid-area: center; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: clamp(12px, 2.5vw, 34px); min-width: 0; }
+        .speed-block { display: flex; flex-direction: column; align-items: center; }
+        .speed-label { font-size: 0.55rem; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; }
+        .speed-value { font-size: clamp(1.9rem, 5.4vh, 3.6rem); font-weight: 800; line-height: 0.92; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -1.5px; text-shadow: 0 0 22px var(--glow-color); }
+        .speed-unit { font-size: 0.62rem; letter-spacing: 2px; color: var(--accent-secondary); text-transform: uppercase; margin-top: -2px; }
+        .pill-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 0; }
         .pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 0.64rem; font-weight: 700; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.09); color: var(--text-main); letter-spacing: 0.4px; }
         .pill b { font-weight: 800; font-variant-numeric: tabular-nums; }
         .pill .u { color: var(--accent-secondary); font-weight: 600; }
@@ -220,8 +224,10 @@
             #tab-crystal.active { overflow: visible; display: block; }
             .dashboard-grid { grid-template-columns: 1fr; grid-template-rows: none; height: auto; }
             .dashboard-grid > .glass-card[data-card-id="card-gauges"] { grid-column: auto; }
-            .cluster { grid-template-columns: 1fr; gap: 14px; }
+            .cluster { grid-template-columns: 1fr; grid-template-areas: "tach" "cool" "center"; gap: 14px; }
             .dial, .dial.cool { width: min(70vw, 300px); }
+            .cluster-center { flex-direction: column; gap: 8px; }
+            .pill-row { margin-top: 4px; }
             .chart-wrap { min-height: 120px; }
         }
     </style>
@@ -317,15 +323,6 @@
                         </div>
                     </div>
 
-                    <div class="cluster-center">
-                        <div class="speed-label">Viteză</div>
-                        <div class="speed-value" id="c-speed">--</div>
-                        <div class="speed-unit">km/h</div>
-                        <div class="pill-row">
-                            <span class="pill" id="pill-battery"><span class="pill-dot"></span>BAT <b id="c-battery">--</b><span class="u">V</span></span>
-                        </div>
-                    </div>
-
                     <div class="dial cool" id="cool-dial">
                         <svg class="dial-svg" viewBox="0 0 240 240" role="img" aria-label="Temperatură lichid răcire">
                             <circle cx="120" cy="120" r="118" fill="url(#dialRing)"/>
@@ -347,6 +344,17 @@
                         <div class="dial-readout">
                             <div class="dial-value"><span id="c-coolant">--</span></div>
                             <div class="dial-unit">°C · Apă G62</div>
+                        </div>
+                    </div>
+
+                    <div class="cluster-center">
+                        <div class="speed-block">
+                            <div class="speed-label">Viteză</div>
+                            <div class="speed-value" id="c-speed">--</div>
+                            <div class="speed-unit">km/h</div>
+                        </div>
+                        <div class="pill-row">
+                            <span class="pill" id="pill-battery"><span class="pill-dot"></span>BAT <b id="c-battery">--</b><span class="u">V</span></span>
                         </div>
                     </div>
                 </div>
