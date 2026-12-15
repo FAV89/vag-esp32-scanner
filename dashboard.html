@@ -78,15 +78,6 @@
         .metric-value { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
         .metric-unit { font-size: 0.7rem; color: var(--accent-secondary); margin-left: 2px; }
 
-        /* Circular Gauges (Crystal DUDUOS) */
-        .gauge-container { display: flex; justify-content: space-around; align-items: center; margin: 10px 0; }
-        .gauge-box { text-align: center; position: relative; width: 110px; height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-        .gauge-svg { position: absolute; top: 0; left: 0; width: 110px; height: 110px; transform: rotate(-90deg); }
-        .gauge-circle-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 10; }
-        .gauge-circle-val { fill: none; stroke: var(--accent-primary); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 80; transition: stroke-dashoffset 0.4s ease, stroke 0.3s; }
-        .gauge-value { font-size: 1.2rem; font-weight: 700; color: var(--text-main); }
-        .gauge-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
-
         /* Tab Contents */
         .tab-section { display: none; padding: 16px; flex: 1; max-width: 900px; margin: 0 auto; width: 100%; }
         .tab-section.active { display: block; }
@@ -99,7 +90,7 @@
         .modal-box { background: #101828; border: 1px solid var(--accent-primary); padding: 25px; border-radius: 16px; max-width: 480px; width: 100%; box-shadow: 0 15px 35px rgba(0,0,0,0.8); animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         @keyframes modalPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-        /* ===== Crystal Cockpit v2: landscape cluster & realistic gauges ===== */
+        /* ===== Cockpit: landscape cluster & realistic gauges ===== */
         html, body { height: 100%; }
         body {
             background:
@@ -144,6 +135,8 @@
         .card-title { font-size: 0.72rem; letter-spacing: 0.9px; margin-bottom: 8px; gap: 8px; flex-shrink: 0; }
         .card-title span:first-child { color: var(--text-muted); }
         #ws-status { font-size: 0.68rem; letter-spacing: 0.4px; padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.07); }
+        #ws-status.warn { color: var(--rose-alert); border-color: rgba(255, 42, 95, 0.5); background: rgba(255, 42, 95, 0.12); }
+        .btn-mini { padding: 3px 8px; font-size: 0.66rem; border-radius: 999px; }
 
         .metrics-row { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
         .metric-box { padding: 8px 10px; min-width: 0; justify-content: center; }
@@ -276,7 +269,7 @@
                 <option value="vw">VW Golf GTI</option>
                 <option value="passat">VW Passat B6</option>
                 <option value="audi">Audi Sport</option>
-                <option value="dudu">Dudu Crystal VAG</option>
+                <option value="dudu">Dudu VAG</option>
             </select>
             <button class="btn btn-lock" id="btn-edit-layout" onclick="toggleLayoutEdit()" title="Deblochează aranjarea cardurilor" aria-label="Deblochează aranjarea cardurilor">🔒</button>
             <div class="source-switch" role="group" aria-label="Sursa date">
@@ -375,7 +368,7 @@
 
             <!-- Card 2: Live Canvas Chart & Quick Metrics -->
             <div class="glass-card" draggable="true" data-card-id="card-chart">
-                <div class="card-title"><span>Grafic Turbo & DPF Live</span> <span id="lbl-mode">TP20</span></div>
+                <div class="card-title"><span>Grafic Turbo & DPF Live</span> <span style="display:flex;align-items:center;gap:6px;"><span id="lbl-mode">TP20</span><button class="btn btn-mini" onclick="downloadCsv()" title="Descarcă istoricul live CSV">⬇ CSV</button></span></div>
                 <div class="chart-wrap">
                     <canvas id="liveChart"></canvas>
                 </div>
@@ -461,6 +454,10 @@
                 <button class="btn alert" onclick="sendCmd('CLEAR_DTCS')">Șterge Erori</button>
             </div>
             <pre id="dtc-log">Nicio eroare citită în sesiune.</pre>
+            <div class="metrics-row" style="margin:12px 0 0;">
+                <div class="metric-box"><span class="metric-label">Readiness monitori</span><div><span class="metric-value" id="dtc-readiness" style="font-size:0.82rem; white-space:normal; line-height:1.3;">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Freeze Frame</span><div><span class="metric-value" id="dtc-freeze" style="font-size:0.82rem; white-space:normal; line-height:1.3;">--</span></div></div>
+            </div>
         </div>
 
         <!-- Mini-Dicționar 30 Erori VAG -->
@@ -509,6 +506,8 @@
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; line-height: 1.4;">
                 Selectează <b>firmware.bin</b> (cod C++) sau <b>littlefs.bin</b> (interfață web) descărcat din GitHub.
             </p>
+            <input type="password" id="otaToken" placeholder="Token OTA" autocomplete="off" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--glass-border); background:rgba(0,0,0,0.25); color:#fff; font-size:0.85rem; margin-bottom:8px;" />
+            <p style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 12px;">Token implicit: <b>vag-ota-2026</b> (se schimbă din firmware).</p>
             <input type="file" id="otaFile" accept=".bin" style="display:none;" onchange="document.getElementById('otaFileName').innerText = this.files[0] ? '📄 Fișier pregătit: ' + this.files[0].name : 'Niciun fișier ales';">
     <div style="display:flex; flex-direction:column; gap:12px; margin:18px 0;">
       <button type="button" onclick="document.getElementById('otaFile').click()" style="background:rgba(255,255,255,0.07); color:var(--accent-primary); border:1px solid var(--accent-primary); padding:12px 20px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:0.95rem;">📂 1. Alege fișierul (.bin)</button>
@@ -530,8 +529,11 @@
 
     <script>
         let ws;
-        let chartDataTurbo = new Array(30).fill(1000);
-        let chartDataDpf = new Array(30).fill(18);
+        let wsRetry = 0, wsReconnectTimer = null, lastDataAt = 0;
+        let chartDataTurbo = new Array(90).fill(1000);
+        let chartDataDpf = new Array(90).fill(18);
+        let liveHistory = [];
+        let lastLiveSample = {};
         let isLayoutEditable = false;
 
         // VAG Car Profiles & Themes Configuration
@@ -1097,16 +1099,38 @@
             }
         }
 
+        function setWsStatus(text, warn) {
+            const el = document.getElementById('ws-status');
+            if (!el) return;
+            el.innerText = text;
+            el.classList.toggle('warn', !!warn);
+        }
+        function startStaleWatch() {
+            setInterval(() => {
+                if (!ws || ws.readyState !== WebSocket.OPEN || !lastDataAt) return;
+                if (Date.now() - lastDataAt > 6000) setWsStatus('Date vechi', true);
+                else setWsStatus('Online', false);
+            }, 1000);
+        }
         function initWS() {
-            ws = new WebSocket('ws://' + location.hostname + '/ws');
-            ws.onopen = () => document.getElementById('ws-status').innerText = 'Online Crystal';
+            if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+            const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+            ws = new WebSocket(proto + location.hostname + '/ws');
+            ws.onopen = () => { wsRetry = 0; lastDataAt = Date.now(); setWsStatus('Online', false); };
             ws.onclose = () => {
-                document.getElementById('ws-status').innerText = 'Reconectare...';
-                setTimeout(initWS, 2000);
+                setWsStatus('Reconectare...', true);
+                clearTimeout(wsReconnectTimer);
+                const delay = Math.min(15000, 1000 * Math.pow(2, wsRetry++));
+                wsReconnectTimer = setTimeout(initWS, delay);
             };
+            ws.onerror = () => { try { ws.close(); } catch (e) {} };
             ws.onmessage = (event) => {
-                let d = JSON.parse(event.data);
+                lastDataAt = Date.now();
+                let d;
+                try { d = JSON.parse(event.data); } catch (e) { return; }
                 if (!VGATE.connected) updateUI(d);
+                wsRetry = 0;
+                setWsStatus('Online', false);
             };
         }
 
@@ -1222,8 +1246,45 @@
             }, 650);
         }
 
+        function liveNum(v) {
+            const n = Number(v);
+            return Number.isFinite(n) ? Math.round(n * 10) / 10 : "";
+        }
+        function recordSample(d) {
+            Object.assign(lastLiveSample, d);
+            const row = {
+                time: new Date().toISOString(),
+                rpm: liveNum(lastLiveSample.rpm),
+                coolant: liveNum(lastLiveSample.coolantTemp),
+                speed: liveNum(lastLiveSample.speed),
+                battery: liveNum(lastLiveSample.battery),
+                boost: liveNum(lastLiveSample.boostAct),
+                soot: liveNum(lastLiveSample.soot),
+                oilTemp: liveNum(lastLiveSample.oilTemp),
+                load: liveNum(lastLiveSample.load),
+                maf: liveNum(lastLiveSample.maf)
+            };
+            if (row.rpm === "" && row.boost === "") return;
+            liveHistory.push(row);
+            if (liveHistory.length > 1800) liveHistory.shift();
+        }
+        function downloadCsv() {
+            if (!liveHistory.length) { alert('Nu există date live încă.'); return; }
+            const cols = ['time', 'rpm', 'coolant', 'speed', 'battery', 'boost', 'soot', 'oilTemp', 'load', 'maf'];
+            const lines = [cols.join(',')];
+            for (const r of liveHistory) lines.push(cols.map(c => r[c] === undefined ? '' : r[c]).join(','));
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'vag-live-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
         function updateUI(d) {
-            if (d.mode) {
+            lastDataAt = Date.now();            if (d.mode) {
                 document.getElementById('lbl-mode').innerText = d.mode;
                 document.getElementById('btn-tp20').classList.toggle('active', d.mode === 'TP20');
                 document.getElementById('btn-kwp').classList.toggle('active', d.mode === 'KWP1281');
@@ -1299,44 +1360,77 @@
                     document.getElementById('service-log').innerText = d.dtcs;
                 }
             }
+            if (d.readiness !== undefined) document.getElementById('dtc-readiness').innerText = d.readiness || '--';
+            if (d.freezeFrame !== undefined) document.getElementById('dtc-freeze').innerText = d.freezeFrame || '--';
 
             drawChart();
+            recordSample(d);
         }
 
         // HTML5 Canvas Live Chart
         function drawChart() {
-            let canvas = document.getElementById('liveChart');
+            const canvas = document.getElementById('liveChart');
             if (!canvas) return;
-            let ctx = canvas.getContext('2d');
-            canvas.width = canvas.parentElement.clientWidth;
-            canvas.height = canvas.parentElement.clientHeight;
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            let computedPrimary = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim();
-
-            // Draw Turbo line
-            ctx.beginPath();
-            ctx.strokeStyle = computedPrimary || '#00f0ff';
-            ctx.lineWidth = 2;
-            let stepX = canvas.width / (chartDataTurbo.length - 1);
-            for (let i = 0; i < chartDataTurbo.length; i++) {
-                let val = chartDataTurbo[i];
-                let y = canvas.height - ((val - 800) / 1700) * canvas.height;
-                if (i === 0) ctx.moveTo(i * stepX, y);
-                else ctx.lineTo(i * stepX, y);
+            const parent = canvas.parentElement;
+            const cssW = parent.clientWidth, cssH = parent.clientHeight;
+            if (!cssW || !cssH) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const pxW = Math.round(cssW * dpr), pxH = Math.round(cssH * dpr);
+            if (canvas.width !== pxW || canvas.height !== pxH) {
+                canvas.width = pxW;
+                canvas.height = pxH;
             }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, cssW, cssH);
+
+            const padTop = 6, padBottom = 12, padLeft = 28, padRight = 26;
+            const plotW = Math.max(1, cssW - padLeft - padRight);
+            const plotH = Math.max(1, cssH - padTop - padBottom);
+            const primary = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim() || '#00f0ff';
+            const turboY = (v) => padTop + plotH * (1 - (Math.max(800, Math.min(2500, v)) - 800) / 1700);
+            const dpfY = (v) => padTop + plotH * (1 - Math.max(0, Math.min(100, v)) / 100);
+
+            ctx.font = '9px sans-serif';
+            ctx.textBaseline = 'middle';
+            for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+                const y = padTop + plotH * t;
+                ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(padLeft + plotW, y);
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(0,240,255,0.7)';
+                ctx.textAlign = 'right';
+                ctx.fillText(String(Math.round(2500 - t * 1700)), padLeft - 4, y);
+                ctx.fillStyle = 'rgba(255,159,28,0.8)';
+                ctx.textAlign = 'left';
+                ctx.fillText(String(Math.round(100 - t * 100)), padLeft + plotW + 4, y);
+            }
+
+            const n = chartDataTurbo.length;
+            const stepX = plotW / Math.max(1, n - 1);
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.strokeStyle = primary;
+            ctx.lineWidth = 2;
+            chartDataTurbo.forEach((v, i) => {
+                const x = padLeft + i * stepX;
+                const y = turboY(Number(v));
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
             ctx.stroke();
 
-            // Draw DPF Soot line
             ctx.beginPath();
             ctx.strokeStyle = '#ff9f1c';
             ctx.lineWidth = 2;
-            for (let i = 0; i < chartDataDpf.length; i++) {
-                let val = chartDataDpf[i];
-                let y = canvas.height - (val / 100) * canvas.height;
-                if (i === 0) ctx.moveTo(i * stepX, y);
-                else ctx.lineTo(i * stepX, y);
-            }
+            chartDataDpf.forEach((v, i) => {
+                const x = padLeft + i * stepX;
+                const y = dpfY(Number(v));
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            });
             ctx.stroke();
         }
 
@@ -1344,6 +1438,8 @@
             buildGauges();
             playStartupSweep();
             initProfile();
+            const savedOtaToken = localStorage.getItem('vag_ota_token');
+            if (savedOtaToken) { const ot = document.getElementById('otaToken'); if (ot) ot.value = savedOtaToken; }
             initDragAndDrop();
             initCardExplanations();
             renderDtcDictionary();
@@ -1353,6 +1449,7 @@
             const isDevice = location.protocol === 'http:';
             if (isDevice) {
                 initWS();
+                startStaleWatch();
                 // PWA doar pe dispozitiv (manifest.json + sw.js exista in LittleFS)
                 const man = document.createElement('link');
                 man.rel = 'manifest';
@@ -1381,19 +1478,26 @@
         async function uploadOTA() {
             const f = document.getElementById("otaFile").files[0];
             const st = document.getElementById("otaStatus");
+            const tokenInput = document.getElementById("otaToken");
+            const token = tokenInput ? tokenInput.value.trim() : "";
             if (!f) { st.innerText = "Selectează un fișier .bin mai întâi!"; return; }
+            if (!token) { st.innerText = "Introdu tokenul OTA (implicit vag-ota-2026)."; return; }
+            localStorage.setItem('vag_ota_token', token);
             st.innerText = "Se încarcă " + f.name + "... Nu închide pagina!";
             const fd = new FormData();
             fd.append("update", f, f.name);
             try {
-                const r = await fetch("/update", { method: "POST", body: fd });
+                const r = await fetch("/update", { method: "POST", headers: { "X-OTA-Token": token }, body: fd });
                 const t = await r.text();
                 let ok = r.ok;
+                let msg = "";
                 try {
                     const j = JSON.parse(t);
                     if (j && j.status) ok = (j.status === "success");
+                    if (j && j.message) msg = j.message;
                 } catch (e) {}
-                st.innerText = (ok || t === "OK") ? "Actualizare reușită! ESP32 repornește..." : "Eroare la actualizare!";
+                if (r.status === 401) st.innerText = "Token OTA invalid!";
+                else st.innerText = (ok || t === "OK") ? "Actualizare reușită! ESP32 repornește..." : ("Eroare la actualizare! " + msg);
             } catch (e) {
                 st.innerText = "ESP32 repornește... Reîncarcă pagina în 5 secunde.";
             }
