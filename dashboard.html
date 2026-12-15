@@ -161,7 +161,8 @@
             min-height: 0;
             padding: 2px 2px 0;
         }
-        .dials-row { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vw, 28px); width: 100%; min-height: 0; }
+        .dials-row { display: flex; align-items: flex-start; justify-content: center; gap: clamp(8px, 2vw, 28px); width: 100%; min-height: 0; }
+        .gauge-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(2px, 0.8vh, 8px); min-width: 0; }
         .dial { position: relative; width: min(42vw, clamp(120px, 25vh, 320px)); aspect-ratio: 1 / 1; max-width: 100%; }
         .dial.cool { width: min(42vw, clamp(120px, 25vh, 320px)); }
         .dial-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)); }
@@ -191,7 +192,6 @@
         .cool.cold .dial-value { color: #7dd3fc; text-shadow: 0 0 12px rgba(56, 189, 248, 0.6); }
         .tach.redline .needle-cap-inner { fill: var(--rose-alert); }
 
-        .cluster-center { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: clamp(12px, 2.5vw, 34px); min-width: 0; }
         .speed-block { display: flex; flex-direction: column; align-items: center; }
         .speed-label { font-size: 0.55rem; letter-spacing: 2px; color: var(--text-muted); text-transform: uppercase; }
         .speed-value { font-size: clamp(1.9rem, 5.4vh, 3.6rem); font-weight: 800; line-height: 0.92; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -1.5px; text-shadow: 0 0 22px var(--glow-color); }
@@ -225,7 +225,6 @@
             .dashboard-grid > .glass-card[data-card-id="card-gauges"] { grid-column: auto; }
             .cluster { gap: 8px; }
             .dial, .dial.cool { width: min(39vw, 260px); }
-            .cluster-center { flex-wrap: wrap; gap: 8px; }
             .chart-wrap { min-height: 120px; }
         }
 
@@ -308,6 +307,7 @@
                 <div class="card-title"><span>Cockpit & Protocol VAG</span> <span id="ws-status">Connecting...</span></div>
                 <div class="cluster">
                     <div class="dials-row">
+                    <div class="gauge-col">
                     <div class="dial tach" id="tach-dial">
                         <svg class="dial-svg" viewBox="0 0 240 240" role="img" aria-label="Turometru">
                             <circle cx="120" cy="120" r="118" fill="url(#dialRing)"/>
@@ -330,7 +330,14 @@
                             <div class="dial-unit">rpm</div>
                         </div>
                     </div>
+                    <div class="speed-block">
+                        <div class="speed-label">Viteză</div>
+                        <div class="speed-value" id="c-speed">--</div>
+                        <div class="speed-unit">km/h</div>
+                    </div>
+                    </div>
 
+                    <div class="gauge-col">
                     <div class="dial cool" id="cool-dial">
                         <svg class="dial-svg" viewBox="0 0 240 240" role="img" aria-label="Temperatură lichid răcire">
                             <circle cx="120" cy="120" r="118" fill="url(#dialRing)"/>
@@ -354,17 +361,10 @@
                             <div class="dial-unit">G62</div>
                         </div>
                     </div>
+                    <div class="pill-row">
+                        <span class="pill" id="pill-battery"><span class="pill-dot"></span>BAT <b id="c-battery">--</b><span class="u">V</span></span>
                     </div>
-
-                    <div class="cluster-center">
-                        <div class="speed-block">
-                            <div class="speed-label">Viteză</div>
-                            <div class="speed-value" id="c-speed">--</div>
-                            <div class="speed-unit">km/h</div>
-                        </div>
-                        <div class="pill-row">
-                            <span class="pill" id="pill-battery"><span class="pill-dot"></span>BAT <b id="c-battery">--</b><span class="u">V</span></span>
-                        </div>
+                    </div>
                     </div>
                 </div>
                 <div class="protocol-row">
