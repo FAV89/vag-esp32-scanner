@@ -239,14 +239,33 @@
             .cockpit-actions .btn { padding: 5px 4px; font-size: 0.56rem; }
         }
         @media (max-width: 480px) {
+            header { flex-wrap: wrap; padding: 6px 10px; gap: 6px; }
+            .logo-area { flex: 1 1 100%; max-width: 100%; }
+            .title-container { min-width: 0; max-width: 100%; }
+            h1 { font-size: 0.9rem; white-space: normal; overflow-wrap: anywhere; }
+            .profile-subtitle, .vehicle-info { white-space: normal; max-width: 100%; }
+            .header-controls { width: 100%; justify-content: flex-start; }
+            #profile-select { flex: 1 1 100%; width: 100%; min-width: 0; }
             .cockpit-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
-        @media (max-height: 560px) and (min-width: 981px) {
-            .dial, .dial.cool { width: clamp(72px, min(21vw, 24vh), 180px); }
-            .dial-value, .tach .dial-value { font-size: 0.95rem; }
-            .dial-unit { font-size: 0.5rem; }
-            .speed-value { font-size: clamp(1.5rem, 5vh, 2.4rem); }
-            .protocol-row { margin-top: 6px; }
+        @media (max-height: 600px) and (orientation: landscape) {
+            body { height: auto; min-height: 100vh; overflow: auto; }
+            #tab-crystal.active { overflow: visible; height: auto; min-height: 0; }
+            #tab-crystal > .dashboard-grid { flex: none; height: auto; min-height: 0; grid-template-rows: auto auto; overflow: visible; }
+            #tab-crystal .glass-card { overflow: visible; }
+            .cluster { gap: 4px; justify-content: flex-start; }
+            .dial, .dial.cool { width: clamp(84px, min(18vw, 22vh), 170px); }
+            .dials-row { gap: clamp(8px, 2vw, 28px); }
+            .center-col { gap: 2px; }
+            .center-metrics { gap: 2px; }
+            .center-metrics .pill { padding: 2px 6px; }
+            .speed-value { font-size: clamp(1.35rem, 4.5vh, 2.2rem); }
+            .cockpit-params { margin-top: 2px; gap: 4px; }
+            .cockpit-params .metric-box { padding: 4px 7px; }
+            .cockpit-actions { margin-top: 4px; padding-top: 2px; gap: 4px; }
+            .cockpit-actions .btn { padding: 5px 6px; font-size: 0.64rem; }
+            .chart-wrap { min-height: 100px; }
+            .protocol-row { margin-top: 4px; }
             .protocol-row .btn { padding: 6px 8px; font-size: 0.72rem; }
         }
     </style>
