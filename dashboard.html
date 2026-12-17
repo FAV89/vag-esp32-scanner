@@ -113,16 +113,15 @@
 
         .dashboard-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            grid-template-rows: minmax(0, 1.75fr) minmax(0, 1fr);
-            gap: 12px;
+            grid-template-columns: 1fr;
+            grid-template-rows: minmax(0, 1.85fr) minmax(0, 1fr);
+            gap: 10px;
             padding: 0;
             flex: 1;
             min-height: 0;
             height: 100%;
         }
-        .dashboard-grid > .glass-card { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-        .dashboard-grid > .glass-card[data-card-id="card-gauges"] { grid-column: 1 / -1; }
+        .dashboard-grid > .glass-card { min-height: 0; overflow: hidden; display: flex; flex-direction: column; grid-column: 1 / -1; }
 
         .glass-card {
             background: linear-gradient(158deg, rgba(22, 33, 55, 0.72) 0%, rgba(9, 15, 27, 0.82) 100%);
@@ -150,15 +149,18 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 2px;
+            gap: clamp(4px, 1.2vh, 10px);
             flex: 1;
             min-height: 0;
             padding: 2px 2px 0;
         }
-        .dials-row { display: flex; align-items: flex-start; justify-content: center; gap: clamp(8px, 2vw, 28px); width: 100%; min-height: 0; }
+        .dials-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-items: center; gap: clamp(10px, 3vw, 48px); width: 100%; min-height: 0; }
         .gauge-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(2px, 0.8vh, 8px); min-width: 0; }
-        .dial { position: relative; width: min(42vw, clamp(120px, 25vh, 320px)); aspect-ratio: 1 / 1; max-width: 100%; }
-        .dial.cool { width: min(42vw, clamp(120px, 25vh, 320px)); }
+        .center-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 1.2vh, 10px); min-width: 110px; }
+        .center-metrics { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .center-metrics .pill { padding: 3px 8px; font-size: clamp(0.55rem, 1.8vw, 0.64rem); white-space: nowrap; }
+        .dial { position: relative; width: clamp(96px, min(23vw, 27vh), 280px); aspect-ratio: 1 / 1; max-width: 100%; }
+        .dial.cool { width: clamp(96px, min(23vw, 27vh), 280px); }
         .dial-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)); }
         .gauge-track { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 6; stroke-linecap: round; }
         .gauge-progress { fill: none; stroke: var(--accent-primary); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.28s cubic-bezier(0.22, 0.85, 0.25, 1), stroke 0.3s ease; filter: drop-shadow(0 0 6px var(--glow-color)); }
@@ -199,6 +201,13 @@
         .pill.warn .pill-dot { background: var(--rose-alert); box-shadow: 0 0 8px var(--rose-alert); }
         .protocol-row { display: flex; gap: 8px; margin-top: 8px; flex-shrink: 0; }
         .protocol-row .btn { flex: 1; padding: 9px 10px; }
+        .cockpit-params { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: clamp(4px, 1vh, 8px); }
+        .cockpit-params .metric-box { padding: 5px 8px; min-width: 0; }
+        .cockpit-params .metric-label { font-size: 0.56rem; letter-spacing: 0.4px; margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cockpit-params .metric-value { font-size: clamp(0.82rem, 2vh, 1.1rem); line-height: 1.1; }
+        .cockpit-params .metric-unit { font-size: 0.56rem; }
+        .cockpit-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: auto; padding-top: 6px; }
+        .cockpit-actions .btn { padding: 6px 8px; font-size: clamp(0.58rem, 1.5vw, 0.72rem); justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .chart-wrap { flex: 1; min-height: 70px; width: 100%; position: relative; margin-bottom: 8px; }
         .chart-wrap canvas { width: 100%; height: 100%; display: block; }
@@ -214,16 +223,26 @@
         @media (max-width: 980px), (orientation: portrait) {
             body { height: auto; min-height: 100vh; overflow: auto; }
             .tab-section { overflow: visible; }
-            #tab-crystal.active { overflow: visible; display: block; }
-            .dashboard-grid { grid-template-columns: 1fr; grid-template-rows: none; height: auto; }
-            .dashboard-grid > .glass-card[data-card-id="card-gauges"] { grid-column: auto; }
-            .cluster { gap: 8px; }
-            .dial, .dial.cool { width: min(39vw, 260px); }
-            .chart-wrap { min-height: 120px; }
+            body:has(#tab-crystal.active) { height: 100vh; height: 100dvh; overflow: hidden; }
+            #tab-crystal.active { overflow: hidden; display: flex; flex-direction: column; padding: 6px 8px; min-height: 0; }
+            #tab-crystal > .dashboard-grid { flex: 1; min-height: 0; height: auto; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.9fr) minmax(0, 1fr); gap: 8px; padding: 0; overflow: hidden; }
+            #tab-crystal .glass-card { padding: 8px 10px; }
+            #tab-crystal .card-title { margin-bottom: 4px; font-size: 0.64rem; }
+            .cluster { gap: 6px; }
+            .dial, .dial.cool { width: clamp(78px, 25vw, 170px); }
+            .dials-row { gap: clamp(6px, 2vw, 18px); }
+            .center-col { min-width: 86px; gap: 3px; }
+            .speed-value { font-size: clamp(1.25rem, 6vw, 2.2rem); }
+            .chart-wrap { min-height: 0; }
+            .cockpit-params { gap: 4px; }
+            .cockpit-actions { gap: 4px; }
+            .cockpit-actions .btn { padding: 5px 4px; font-size: 0.56rem; }
         }
-
+        @media (max-width: 480px) {
+            .cockpit-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
         @media (max-height: 560px) and (min-width: 981px) {
-            .dial, .dial.cool { width: min(42vw, clamp(96px, 22vh, 200px)); }
+            .dial, .dial.cool { width: clamp(72px, min(21vw, 24vh), 180px); }
             .dial-value, .tach .dial-value { font-size: 0.95rem; }
             .dial-unit { font-size: 0.5rem; }
             .speed-value { font-size: clamp(1.5rem, 5vh, 2.4rem); }
@@ -297,7 +316,7 @@
 
             <!-- Card 1: Cockpit Gauges & Protocol -->
             <div class="glass-card" draggable="true" data-card-id="card-gauges">
-                <div class="card-title"><span>Cockpit & Protocol VAG</span> <span id="ws-status">Connecting...</span></div>
+                <div class="card-title"><span>Cockpit & Senzori</span> <span id="ws-status">Connecting...</span></div>
                 <div class="cluster">
                     <div class="dials-row">
                     <div class="gauge-col">
@@ -323,11 +342,19 @@
                             <div class="dial-unit">rpm</div>
                         </div>
                     </div>
-                    <div class="speed-block">
-                        <div class="speed-label">Viteză</div>
-                        <div class="speed-value" id="c-speed">--</div>
-                        <div class="speed-unit">km/h</div>
                     </div>
+
+                    <div class="center-col">
+                        <div class="speed-block">
+                            <div class="speed-label">Viteză</div>
+                            <div class="speed-value" id="c-speed">--</div>
+                            <div class="speed-unit">km/h</div>
+                        </div>
+                        <div class="center-metrics">
+                            <span class="pill">TEMP. ULEI <b id="c-oilTemp">--</b></span>
+                            <span class="pill">NIVEL ULEI <b id="c-oilLevel">--</b></span>
+                            <span class="pill" id="pill-battery"><span class="pill-dot"></span>BAT <b id="c-battery">--</b><span class="u">V</span></span>
+                        </div>
                     </div>
 
                     <div class="gauge-col">
@@ -354,15 +381,19 @@
                             <div class="dial-unit">G62</div>
                         </div>
                     </div>
-                    <div class="pill-row">
-                        <span class="pill" id="pill-battery"><span class="pill-dot"></span>BAT <b id="c-battery">--</b><span class="u">V</span></span>
-                    </div>
                     </div>
                     </div>
                 </div>
-                <div class="protocol-row">
+                <div class="cockpit-params">
+                    <div class="metric-box"><span class="metric-label">Temp. Adm.</span><div><span class="metric-value" id="c-intakeTemp">--</span><span class="metric-unit">°C</span></div></div>
+                    <div class="metric-box"><span class="metric-label">Sarcină motor</span><div><span class="metric-value" id="c-load">--</span><span class="metric-unit">%</span></div></div>
+                    <div class="metric-box"><span class="metric-label">MAF</span><div><span class="metric-value" id="c-maf">--</span><span class="metric-unit">g/s</span></div></div>
+                </div>
+                <div class="protocol-row cockpit-actions">
                     <button class="btn active" id="btn-tp20" onclick="setMode('TP20')">Protocol TP2.0</button>
                     <button class="btn" id="btn-kwp" onclick="setMode('KWP1281')">Protocol KWP</button>
+                    <button class="btn" id="btn-mod-01" onclick="switchModule(0x01)">Motor (0x01)</button>
+                    <button class="btn" id="btn-mod-17" onclick="switchModule(0x17)">Instruments (0x17)</button>
                 </div>
             </div>
 
@@ -381,23 +412,6 @@
                         <span class="metric-label">Saturație DPF</span>
                         <div><span class="metric-value" id="gval-dpf">--</span></div>
                     </div>
-                </div>
-            </div>
-
-            <!-- Card 3: Engine Parameters Preview (ESP32 si Vgate) -->
-            <div class="glass-card" draggable="true" data-card-id="card-engine">
-                <div class="card-title"><span>Parametri Cheie 2.0 TDI</span> <span>Ulei / Temp</span></div>
-                <div class="metrics-row">
-                    <div class="metric-box"><span class="metric-label">Temp Ulei</span><div><span class="metric-value" id="c-oilTemp">--</span></div></div>
-                    <div class="metric-box"><span class="metric-label">Nivel Ulei</span><div><span class="metric-value" id="c-oilLevel">--</span></div></div>
-                </div>
-                <div class="metrics-row">
-                    <div class="metric-box"><span class="metric-label">Sarcină motor</span><div><span class="metric-value" id="c-load">--</span><span class="metric-unit">%</span></div></div>
-                    <div class="metric-box"><span class="metric-label">MAF</span><div><span class="metric-value" id="c-maf">--</span><span class="metric-unit">g/s</span></div></div>
-                </div>
-                <div style="display: flex; gap: 8px; margin-top: auto;">
-                    <button class="btn" id="btn-mod-01" onclick="switchModule(0x01)" style="flex: 1;">Motor (0x01)</button>
-                    <button class="btn" id="btn-mod-17" onclick="switchModule(0x17)" style="flex: 1;">Instruments (0x17)</button>
                 </div>
             </div>
 
@@ -608,7 +622,7 @@
         }
 
         // OBD2 BLE (Web Bluetooth): dongle generic (Vgate, ELM327, Konnwei, Viecar, OBDLink, HM-10, ESP32), fara ESP32
-        const VGATE = { device: null, rx: null, tx: null, connected: false, connecting: false, busy: false, session: 0, buffer: '', lastRx: 0, chain: Promise.resolve() };
+        const VGATE = { device: null, rx: null, tx: null, connected: false, connecting: false, busy: false, session: 0, buffer: '', lastRx: 0, chain: Promise.resolve(), adapterId: '' };
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         // Servicii permise la requestDevice (Web Bluetooth acceseaza doar serviciile listate aici)
         const VGATE_OPTIONAL_SERVICES = [
@@ -617,6 +631,7 @@
             '0000ffe0-0000-1000-8000-00805f9b34fb', // HM-10 / clone-uri ELM327
             '00002af0-0000-1000-8000-00805f9b34fb', // Vgate iCar Pro BLE 4.0
             'e7810a71-73ae-499d-8c15-faa9aef0c3f2', // OBDLink / ELM327 BLE
+            '49535343-fe7d-4ae5-8fa9-9fafd205e455', // Microchip/ISSC Transparent UART (module BLE seriale)
             '6e400001-b5a3-f393-e0a9-e50e24dcca9e'  // Nordic UART (ESP32 BLE)
         ];
         const VGATE_MODULES = [
@@ -732,6 +747,12 @@
             return VGATE.chain;
         }
 
+        // Comandă AT tolerantă: unele clone răspund cu "?" / "ERROR" fără să fie fatal.
+        async function vgateAt(cmd, timeoutMs = 2000) {
+            const r = await vgateSend(cmd, timeoutMs);
+            return /(^|[\r\n])\s*(\?|ERROR|UNABLE)/i.test(r) ? '' : r;
+        }
+
         // Cauta perechea TX/RX in acelasi serviciu, preferand UUID-urile cunoscute de dongle-uri OBD.
         async function vgateFindLink(server) {
             const notifyPref = ['fff1', 'ffe1', '2af0', '6e400003', '18f1'];
@@ -775,21 +796,25 @@
             VGATE.session++;
             const session = VGATE.session;
 
-            await vgateSend('ATZ', 4000);
-            await sleep(1500);
-            await vgateSend('ATI', 2000);
-            await vgateSend('ATE0', 2000);
-            await vgateSend('ATL0', 2000);
-            await vgateSend('ATS0', 2000);
-            await vgateSend('ATH0', 2000);
-            await vgateSend('ATSP0', 2000);
-            await sleep(500);
+            await vgateAt('ATZ', 4000);
+            await sleep(1200);
+            let adapterId = await vgateAt('ATI', 2000);
+            if (!adapterId) adapterId = await vgateAt('AT@1', 2000);
+            VGATE.adapterId = (adapterId || '').replace(/[\r\n>]+/g, ' ').replace(/^AT(?:I|@1)\s+/i, '').trim();
+            await vgateAt('ATE0', 1500);
+            await vgateAt('ATL0', 1500);
+            await vgateAt('ATS0', 1500);
+            await vgateAt('ATH0', 1500);
+            await vgateAt('ATSP0', 2000);
+            await sleep(300);
             // Prima cerere declanseaza auto-detectarea protocolului (poate dura pana la ~20s)
             await vgateSend('0100', 20000);
             await vgateSend('ATST32', 2000);
             if (VGATE.session !== session || !device.gatt.connected) throw new Error('Dongle deconectat în timpul inițializării.');
             VGATE.connected = true;
             vgateSetStatus('ON');
+            const bleBtn = document.getElementById('btn-src-vgate');
+            if (bleBtn && VGATE.adapterId) bleBtn.title = 'Adaptor: ' + VGATE.adapterId;
             vgateReadVehicleInfo(session);
             vgatePollLoop(session);
         }
@@ -798,6 +823,7 @@
             VGATE.connected = false;
             VGATE.busy = false;
             VGATE.session++;
+            VGATE.adapterId = '';
             vgateSetStatus('OFF');
             setVehicleInfo(null, null, null);
             setSourceButtons('esp32');
@@ -864,6 +890,7 @@
         function setVehicleInfo(vin, ecu, proto) {
             const el = document.getElementById('vehicle-info');
             const parts = [];
+            if (VGATE.adapterId) parts.push('ADAPTER ' + VGATE.adapterId);
             if (vin) parts.push('VIN ' + vin);
             if (ecu) parts.push('ECU ' + ecu);
             if (proto) parts.push('PROTO ' + proto);
@@ -1324,6 +1351,7 @@
             if (d.speed !== undefined) document.getElementById('c-speed').innerText = d.speed;
             if (d.load !== undefined) document.getElementById('c-load').innerText = d.load;
             if (d.maf !== undefined) document.getElementById('c-maf').innerText = d.maf;
+            if (d.intakeTemp !== undefined) document.getElementById('c-intakeTemp').innerText = d.intakeTemp + '°C';
             if (d.battery !== undefined) {
                 const bat = Number(d.battery);
                 document.getElementById('c-battery').innerText = isFinite(bat) ? bat.toFixed(1) : '--';
