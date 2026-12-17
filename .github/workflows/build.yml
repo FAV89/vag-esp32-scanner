@@ -17,38 +17,6 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    - name: Sync root dashboard.html from unified UI
-      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      run: |
-        if cmp -s dashboard.html firmware_unificat/data/index.html; then
-          echo "dashboard.html is already in sync."
-          exit 0
-        fi
-        cp firmware_unificat/data/index.html dashboard.html
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git add dashboard.html
-        git commit -m "chore: sync root dashboard.html from unified UI [skip ci]"
-        git push origin HEAD:main
-        echo "Synced root dashboard.html; triggering GitHub Pages build..."
-        sleep 5
-        for attempt in 1 2 3 4 5; do
-          code=$(curl -s -o /tmp/pages-build.json -w "%{http_code}" -X POST \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds")
-          echo "Pages build trigger attempt ${attempt}: HTTP ${code}"
-          if [ "${code}" = "201" ] || [ "${code}" = "204" ]; then
-            exit 0
-          fi
-          cat /tmp/pages-build.json 2>/dev/null || true
-          sleep 15
-        done
-        echo "Warning: could not trigger a fresh GitHub Pages build; it will update on the next main push."
-
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
@@ -69,7 +37,7 @@ jobs:
       run: |
         mkdir -p build_output
         touch build_output/.nojekyll
-        cp firmware_unificat/data/index.html build_output/dashboard.html
+        cp dashboard.html build_output/dashboard.html
         cp firmware_unificat/.pio/build/esp32dev/bootloader.bin build_output/
         cp firmware_unificat/.pio/build/esp32dev/partitions.bin build_output/
         cp firmware_unificat/.pio/build/esp32dev/firmware.bin build_output/
