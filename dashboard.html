@@ -85,11 +85,6 @@
         /* DTC Log & Console */
         pre { background: rgba(0,0,0,0.4); border: 1px solid var(--glass-border); padding: 12px; border-radius: 10px; font-family: monospace; font-size: 0.8rem; color: var(--accent-secondary); overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
 
-        /* Modal Explicații Carduri */
-        #explanation-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(6px); }
-        .modal-box { background: #101828; border: 1px solid var(--accent-primary); padding: 25px; border-radius: 16px; max-width: 480px; width: 100%; box-shadow: 0 15px 35px rgba(0,0,0,0.8); animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        @keyframes modalPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
         /* ===== Cockpit: landscape cluster & realistic gauges ===== */
         html, body { height: 100%; }
         body {
@@ -526,7 +521,7 @@
                 <button class="btn btn-mini" onclick="sendUdsCustomProbe()">Trimite</button>
             </div>
             <pre id="uds-raw-log" style="max-height:240px; overflow:auto; font-size:0.7rem; line-height:1.35;">Raw log activ. Conectează OBD2 BLE și deschide tabul Erori DTC.</pre>
-            <div style="font-size:0.68rem;color:var(--text-muted);margin-top:6px;">Console: <code>vagUdsRawText()</code> sau <code>VAG_UDS.raw</code>. Logul se completează automat la fiecare ciclu UDS; „Probează acum” trimite toate DIDs + 21 01..21 0B (KWP) pe engine și cluster.</div>
+            <div style="font-size:0.68rem;color:var(--text-muted);margin-top:6px;">Console: <code>vagUdsRawText()</code> sau <code>VAG_UDS.raw</code>. Logul se completează automat cu cluster UDS și, în modul TP2.0, cu grupurile EDC16 001/003/007/011/043/044/075.</div>
         </div>
 
         <!-- Mini-Dicționar 30 Erori VAG -->
@@ -587,15 +582,6 @@
         </div>
     </div>
 
-    <!-- Modal Explicativ Carduri -->
-    <div id="explanation-modal">
-        <div class="modal-box">
-            <h3 id="modal-title" style="color: var(--accent-primary); margin-bottom: 10px; font-size: 1.1rem;">Explicație Parametru VAG</h3>
-            <p id="modal-text" style="font-size: 0.9rem; color: #ccc; line-height: 1.5; margin-bottom: 20px;"></p>
-            <button class="btn active" onclick="closeExplanationModal()" style="width: 100%; justify-content: center; padding: 10px;">Am înțeles</button>
-        </div>
-    </div>
-
     <script>
         let ws;
         let wsRetry = 0, wsReconnectTimer = null, lastDataAt = 0;
@@ -649,16 +635,6 @@
             { code: "00625", name: "Vehicle Speed Signal", desc: "Semnal viteză vehicul lipsă de la cutia de viteze / ABS.", fix: "Verifică senzorul VSS de pe cutie sau senzorii ABS roată." }
         ];
 
-        // Card Explanations Mapping
-        const cardExplanations = {
-            "card-gauges": { title: "Cockpit & Protocol VAG", desc: "Afișează turația motorului (RPM), temperatura lichidului de răcire (G62) și protocolul activ (TP2.0 / KWP1281). Util pentru monitorizarea instantanee a stării de funcționare a motorului în timp real." },
-            "card-chart": { title: "Grafic Turbo & DPF Live", desc: "Monitorizează grafic presiunea turbo (mbar) și gradul de încărcare a filtrului de particule DPF (%). Variațiile bruște indică comportamentul geometriei variabile (N75)." },
-            "card-engine": { title: "Parametri Avansați Motor 2.0 TDI", desc: "Grupuri de măsură extinse: cantitate injecție (mg/str), debit aer MAF cerut/actual, grad EGR (%), avans torsion, temperaturi combustibil și ulei." },
-            "card-injectors": { title: "Corecție Injectoare & DPF", desc: "Afișează corecțiile cilindrilor 1-4 (valori ideale între -0.5 și +0.5 mg), presiunea diferențială DPF (mbar), temperatura DPF și cenușa acumulată (g)." },
-            "card-dtc": { title: "Diagnostic Erori (DTC) & Dicționar", desc: "Citește și șterge codurile de eroare stocate în ECU (0x01) sau Instruments (0x17). Include un mini-dicționar complet pentru 30 de erori comune VAG." },
-            "card-service": { title: "Resetare Interval Service & Ulei", desc: "Execută scrierea valorii 0 pe Canalul 02 al modulului 0x17 (Instruments) pentru resetarea intervalului de service și schimbul de ulei." }
-        };
-
         function applyProfile(profileKey) {
             let p = vagProfiles[profileKey] || vagProfiles.ss2;
             let root = document.documentElement;
@@ -677,7 +653,7 @@
         }
 
         // OBD2 BLE (Web Bluetooth): dongle generic (Vgate, ELM327, Konnwei, Viecar, OBDLink, HM-10, ESP32), fara ESP32
-        const VGATE = { device: null, rx: null, tx: null, connected: false, connecting: false, busy: false, session: 0, buffer: '', lastRx: 0, chain: Promise.resolve(), adapterId: '' };
+        const VGATE = { device: null, rx: null, tx: null, connected: false, connecting: false, busy: false, session: 0, buffer: '', lastRx: 0, chain: Promise.resolve(), adapterId: '', protocolMode: 'TP20' };
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         // Servicii permise la requestDevice (Web Bluetooth acceseaza doar serviciile listate aici)
         const VGATE_OPTIONAL_SERVICES = [
@@ -878,6 +854,7 @@
         function vgateOnDisconnect() {
             VGATE.connected = false;
             VGATE.busy = false;
+            vgateTp20Close(VGATE.session);
             VGATE.session++;
             VGATE.adapterId = '';
             vgateSetStatus('OFF');
@@ -886,7 +863,7 @@
         }
 
         async function vgatePollOnce(session) {
-            const d = { mode: 'VGATE BLE' };
+            const d = { mode: VGATE.protocolMode === 'KWP1281' ? 'KWP1281' : 'TP20' };
             for (const p of VGATE_POLL) {
                 if (VGATE.busy || VGATE.session !== session) return;
                 let val = null;
@@ -899,17 +876,12 @@
             updateUI(d);
             VGATE_UDS.tick++;
             if (VGATE_UDS.tick % 2 === 0) {
-                const eng = await vgateUdsReadGroup(session, VGATE_UDS_GROUPS.engine, VGATE_UDS_ENGINE);
-                if (VGATE.session !== session) return;
                 const clu = await vgateUdsReadGroup(session, VGATE_UDS_GROUPS.cluster, VGATE_UDS_CLUSTER);
                 if (VGATE.session !== session) return;
-                const u = Object.assign({}, eng);
-                for (const k in clu) if (u[k] === undefined) u[k] = clu[k];
-                if (u.boostAbs !== undefined) {
-                    u.boostAct = Math.max(0, Math.round(u.boostAbs * 1000 - 1013));
-                    delete u.boostAbs;
-                }
-                if (Object.keys(u).length) updateUI(u);
+                if (Object.keys(clu).length) updateUI(clu);
+            }
+            if (VGATE.protocolMode === 'TP20' && VGATE.session === session && VGATE.connected) {
+                await vgateTp20Poll(session);
             }
         }
 
@@ -985,6 +957,7 @@
         }
 
         function uds16(b) { return (b[0] << 8) | b[1]; }
+        function uds24(b) { return b.length < 3 ? null : b[0] * 65536 + b[1] * 256 + b[2]; }
         function udsS16(b) { const v = (b[0] << 8) | b[1]; return v > 0x7FFF ? v - 0x10000 : v; }
         function udsPlausible(v, min, max) {
             return (v !== null && v !== undefined && isFinite(v) && v >= min && v <= max) ? Math.round(v * 100) / 100 : null;
@@ -1025,8 +998,19 @@
             { did: '112C', key: 'n75', name: 'Actuator turbo', unit: '%', decode: b => b.length < 2 ? null : udsPlausible(udsS16(b) * 0.01, -100, 100) }
         ];
 
+        function udsOilLevel(b) {
+            if (!b || !b.length) return null;
+            const v = b.length >= 2 ? uds16(b) : b[0];
+            return udsPlausible(v, 0, 250);
+        }
+
         const VGATE_UDS_CLUSTER = [
-            { did: '202F', key: 'oilTemp', name: 'Temp ulei cluster', unit: '°C', decode: b => b.length < 1 ? null : udsPlausible(b[0] - 58, -60, 220) }
+            { did: '202F', key: 'oilTemp', name: 'Temp ulei cluster', unit: '°C', decode: b => b.length < 1 ? null : udsPlausible(b[0] - 58, -60, 220) },
+            { did: '2006', key: 'oilLevel', name: 'Nivel ulei cluster', unit: 'mm', decode: udsOilLevel },
+            { did: '2004', key: 'oilLevel', name: 'Nivel ulei cluster (alt)', unit: 'mm', decode: udsOilLevel },
+            { did: '2203', key: 'odometerKm', name: 'Odometer', unit: 'km', decode: b => udsPlausible(uds24(b), 0, 9999999) },
+            { did: '224B', key: 'oilWearKm', name: 'Uzura termica ulei', unit: 'km', decode: b => b.length < 2 ? null : udsPlausible(uds16(b), 0, 1000000) },
+            { did: '2299', key: 'avgCons', name: 'Consum mediu', unit: 'l/100km', decode: b => b.length < 2 ? null : udsPlausible(uds16(b) / 10, 0, 60) }
         ];
 
         const VGATE_UDS_EXTRA_DIDS = [
@@ -1048,6 +1032,8 @@
             const results = [];
             if (VGATE.session !== session || !VGATE.connected) return results;
             try {
+                await vgateSend('ATCAF1', 1000);
+                await vgateSend('ATSP6', 1200);
                 await vgateSend('ATSH ' + group.tx, 1500);
                 await vgateSend('ATCRA ' + group.rx, 1500);
                 for (const cmd of cmds) {
@@ -1059,6 +1045,7 @@
                 }
             } finally {
                 try { await vgateSend('ATSH 7DF', 1500); await vgateSend('ATAR', 1500); } catch (e) { /* deconectat */ }
+                VGATE_TP20.raw = false;
             }
             return results;
         }
@@ -1121,6 +1108,361 @@
 
         window.VGATE_UDS = VGATE_UDS;
         window.vagUdsRawText = vagUdsRawText;
+
+        const VGATE_TP20 = {
+            open: false, txId: 0, rxId: 0, seq: 0, blockIndex: 0,
+            raw: false, retryAt: 0, got4B: false, lastError: ''
+        };
+        const VGATE_TP20_BLOCKS = [
+            { group: 0x01, name: 'Grup 001' },
+            { group: 0x03, name: 'Grup 003' },
+            { group: 0x07, name: 'Grup 007' },
+            { group: 0x0B, name: 'Grup 011' },
+            { group: 0x43, name: 'Grup 043' },
+            { group: 0x44, name: 'Grup 044' },
+            { group: 0x4B, name: 'Grup 075' }
+        ];
+
+        function vgateHex2(v) { return (v & 0xFF).toString(16).toUpperCase().padStart(2, '0'); }
+        function vgateHex3(v) { return (v & 0xFFFF).toString(16).toUpperCase().padStart(3, '0'); }
+        function vgateHexBytesStr(bytes) { return bytes.map(v => vgateHex2(v)).join(''); }
+
+        function vgateTp20ParseFrames(resp) {
+            const frames = [];
+            if (!resp) return frames;
+            for (const raw of resp.split(/[\r\n]+/)) {
+                let line = raw.trim();
+                if (!line) continue;
+                if (/^(NO\s*DATA|NODATA|UNABLE|STOPPED|ERROR|CAN\s*ERROR|SEARCHING|BUS\s*INIT|\?|OK\b)/i.test(line)) continue;
+                line = line.replace(/^[0-9A-F]:\s*/i, '');
+                const hex = line.replace(/[^0-9A-F]/gi, '').toUpperCase();
+                if (hex.length < 2 || hex.length % 2) continue;
+                const bytes = (hex.match(/../g) || []).map(h => parseInt(h, 16));
+                if (bytes.length >= 1 && bytes.length <= 8) frames.push(bytes);
+            }
+            return frames;
+        }
+
+        async function vgateTp20RestoreBus(session, resetAuto) {
+            VGATE_TP20.raw = false;
+            if (!VGATE.connected || VGATE.session !== session) return;
+            try {
+                await vgateAt('ATCAF1', 1000);
+                await vgateAt(resetAuto ? 'ATSP0' : 'ATSP6', 1500);
+                await vgateAt('ATSH 7DF', 1000);
+                await vgateAt('ATAR', 1000);
+            } catch (e) { /* deconectat */ }
+        }
+
+        async function vgateTp20EnsureRaw(session) {
+            if (VGATE_TP20.raw) return true;
+            if (!VGATE.connected || VGATE.session !== session || !VGATE_TP20.txId) return false;
+            await vgateAt('ATPB C0 01', 1200);
+            await vgateAt('ATSPB', 1500);
+            await vgateAt('ATCAF0', 1000);
+            await vgateAt('ATSH ' + vgateHex3(VGATE_TP20.txId), 1000);
+            await vgateAt('ATCRA ' + vgateHex3(VGATE_TP20.rxId), 1000);
+            await vgateAt('ATST 64', 1000);
+            VGATE_TP20.raw = true;
+            return VGATE.connected && VGATE.session === session;
+        }
+
+        async function vgateTp20Exchange(session, payload) {
+            if (!VGATE.connected || VGATE.session !== session || !VGATE_TP20.txId || !payload || !payload.length) return null;
+            const frame = [0x10 | (VGATE_TP20.seq & 0x0F), 0x00, payload.length & 0xFF].concat(payload);
+            const txHex = vgateHexBytesStr(frame);
+            VGATE_TP20.seq = (VGATE_TP20.seq + 1) & 0x0F;
+            vgateUdsLog('TP20 TX ' + txHex);
+            const resp = await vgateSend(txHex, 2500);
+            if (VGATE.session !== session) return null;
+            const frames = vgateTp20ParseFrames(resp);
+            vgateUdsLog('TP20 RX ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(resp)));
+            if (!frames.length) return null;
+            const expectAck = 0xB0 | VGATE_TP20.seq;
+            let declared = null, data = [], lastData = null, ackOk = false;
+            for (const f of frames) {
+                if (!f.length) continue;
+                if (f.length === 1 && (f[0] & 0xF0) === 0xB0) {
+                    if (f[0] === expectAck) ackOk = true;
+                    continue;
+                }
+                if ((f[0] & 0xF0) === 0x10 || (f[0] & 0xF0) === 0x20) {
+                    if (declared === null) {
+                        if (f.length < 3) continue;
+                        declared = ((f[1] << 8) | f[2]) >>> 0;
+                        data.push(...f.slice(3));
+                    } else {
+                        data.push(...f.slice(1));
+                    }
+                    lastData = f;
+                }
+            }
+            if (declared === null) return null;
+            if (declared > 0 && declared <= 256) data = data.slice(0, declared);
+            if (lastData) {
+                const ackByte = 0xB0 | (((lastData[0] & 0x0F) + 1) & 0x0F);
+                await sleep(12);
+                await vgateSend(vgateHex2(ackByte), 700);
+            }
+            if (!ackOk) vgateUdsLog('TP20 fara ACK ' + vgateHex2(expectAck));
+            return data;
+        }
+
+        async function vgateTp20Open(session) {
+            if (VGATE_TP20.open) return true;
+            if (!VGATE.connected || VGATE.session !== session) return false;
+            VGATE_TP20.lastError = '';
+            try {
+                await vgateAt('ATPC', 1000);
+                await vgateAt('ATPB C0 01', 1500);
+                await vgateAt('ATSPB', 1500);
+                await vgateAt('ATCAF0', 1200);
+                await vgateAt('ATSH 200', 1200);
+                await vgateAt('ATCRA 201', 1200);
+                await vgateAt('ATST 64', 1000);
+                VGATE_TP20.raw = true;
+                vgateUdsLog('TP20 setup >> 01C00010000301');
+                const setupResp = await vgateSend('01C00010000301', 2500);
+                if (VGATE.session !== session) return false;
+                const frames = vgateTp20ParseFrames(setupResp);
+                vgateUdsLog('TP20 setup << ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(setupResp)));
+                const d0 = frames.find(f => f[0] === 0xD0 || f[1] === 0xD0);
+                if (!d0) throw new Error('fara raspuns D0');
+                const di = d0[0] === 0xD0 ? 0 : 1;
+                const base = di + 1;
+                if (d0.length < base + 4) throw new Error('D0 scurt');
+                const rxId = (d0[base] | (d0[base + 1] << 8)) & 0x7FF;
+                const txId = (d0[base + 2] | (d0[base + 3] << 8)) & 0x7FF;
+                if (!rxId || !txId) throw new Error('ID-uri TP20 invalide');
+                VGATE_TP20.rxId = rxId;
+                VGATE_TP20.txId = txId;
+                VGATE_TP20.seq = 0;
+                VGATE_TP20.got4B = false;
+                await vgateAt('ATSH ' + vgateHex3(txId), 1200);
+                await vgateAt('ATCRA ' + vgateHex3(rxId), 1200);
+                vgateUdsLog('TP20 canal tx=' + vgateHex3(txId) + ' rx=' + vgateHex3(rxId));
+                vgateUdsLog('TP20 timing >> A00F8AFF32FF');
+                const timingResp = await vgateSend('A00F8AFF32FF', 2000);
+                if (VGATE.session !== session) return false;
+                const tf = vgateTp20ParseFrames(timingResp);
+                vgateUdsLog('TP20 timing << ' + (tf.length ? tf.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(timingResp)));
+                if (!tf.some(f => f[0] === 0xA1)) throw new Error('fara raspuns A1');
+                VGATE_TP20.open = true;
+                const start = await vgateTp20Exchange(session, [0x10, 0x89]);
+                if (!start || start[0] !== 0x50 || start[1] !== 0x89) throw new Error('start sesiune KWP esuat');
+                VGATE_TP20.retryAt = 0;
+                vgateUdsLog('TP20 canal deschis');
+                return true;
+            } catch (e) {
+                VGATE_TP20.lastError = e && e.message ? e.message : String(e);
+                vgateUdsLog('TP20 OPEN FAIL: ' + VGATE_TP20.lastError);
+                VGATE_TP20.open = false;
+                VGATE_TP20.txId = 0;
+                VGATE_TP20.rxId = 0;
+                VGATE_TP20.seq = 0;
+                await vgateTp20RestoreBus(session, true);
+                return false;
+            }
+        }
+
+        async function vgateTp20Request(session, payloadHex) {
+            if (!VGATE_TP20.open) return null;
+            const clean = (payloadHex || '').replace(/[^0-9A-F]/gi, '').toUpperCase();
+            if (!clean || clean.length % 2 || clean.length > 60) return null;
+            if (!(await vgateTp20EnsureRaw(session))) return null;
+            const payload = (clean.match(/../g) || []).map(h => parseInt(h, 16));
+            return vgateTp20Exchange(session, payload);
+        }
+
+        async function vgateTp20Close(session) {
+            if (VGATE_TP20.open && VGATE_TP20.txId && VGATE.connected && VGATE.session === session) {
+                try {
+                    await vgateAt('ATSH ' + vgateHex3(VGATE_TP20.txId), 800);
+                    await vgateAt('ATCRA ' + vgateHex3(VGATE_TP20.rxId), 800);
+                    await vgateSend('A8', 600);
+                } catch (e) { /* deconectat */ }
+            }
+            VGATE_TP20.open = false;
+            VGATE_TP20.txId = 0;
+            VGATE_TP20.rxId = 0;
+            VGATE_TP20.seq = 0;
+            VGATE_TP20.blockIndex = 0;
+            VGATE_TP20.got4B = false;
+            VGATE_TP20.retryAt = 0;
+            await vgateTp20RestoreBus(session, true);
+        }
+
+        function vgateTp20DecodeFrame(data) {
+            const out = [];
+            for (let i = 0; i + 2 < data.length && i < 12; i += 3) {
+                const fid = data[i], a = data[i + 1], b = data[i + 2];
+                let v;
+                switch (fid) {
+                    case 1: v = Math.trunc(a * b / 5); break;
+                    case 2:
+                    case 3: v = a * b * 0.002; break;
+                    case 4: v = Math.trunc(Math.abs(b - 127) * a / 100); break;
+                    case 5: v = Math.trunc(a * (b - 100) / 10); break;
+                    case 6:
+                    case 12:
+                    case 21:
+                    case 22:
+                    case 24: v = a * b * 0.001; break;
+                    case 7: v = Math.trunc(a * b / 100); break;
+                    case 8: v = a * b * 0.1; break;
+                    case 9: v = (b - 127) * 0.02 * a; break;
+                    case 10: v = b === 0 ? 'COLD' : 'WARM'; break;
+                    case 11: v = a * (b - 128) * 0.0001 + 1; break;
+                    case 13: v = (b - 127) * 0.001 * a; break;
+                    case 14: v = a * b * 0.005; break;
+                    case 15:
+                    case 19: v = a * b * 0.01; break;
+                    case 16: {
+                        let s = '';
+                        for (let j = 128; j > 0; j >>= 1) s += (a & j) ? ((b & j) ? '1' : '0') : 'X';
+                        v = s;
+                        break;
+                    }
+                    case 17: v = String.fromCharCode(a) + String.fromCharCode(b); break;
+                    case 18: v = Math.trunc(a * b / 25); break;
+                    case 20: v = a * (b - 128) / 128; break;
+                    case 23: v = a * b / 256; break;
+                    case 25: v = a / 182 + 1.421 * b; break;
+                    case 26:
+                    case 28: v = b - a; break;
+                    case 27: v = Math.abs(b - 128) * 0.01 * a; break;
+                    case 30: v = a * b / 12; break;
+                    case 31: v = a * b / 2560; break;
+                    case 33: v = a === 0 ? 100 * b : Math.trunc(100 * b / a); break;
+                    case 34: v = (b - 128) * 0.01 * a; break;
+                    case 35: v = a * b * 0.01; break;
+                    case 37: {
+                        const states = { 0: '-', 2: 'ADP OK', 5: 'Idle', 6: 'Partial thr', 7: 'WOT', 8: 'Enrichment', 9: 'Deceleration', 14: 'A/C low', 16: 'Compr. OFF', 214: 'Htg. S1 0xD6', 215: 'Htg. S1 0xD7', 217: 'Htg. S2 0xD9', 235: 'Test OFF' };
+                        v = states[b] !== undefined ? states[b] : '0x' + vgateHex2(b);
+                        break;
+                    }
+                    case 38: v = (b - 128) * 0.001 * a; break;
+                    case 39: v = a * b / 256; break;
+                    case 43: v = b * 0.1 + 25.5 * a; break;
+                    case 44: v = a + ':' + b; break;
+                    case 45: v = a * b / 1000; break;
+                    case 46: v = (a * b - 3200) * 0.0027; break;
+                    case 47: v = (b - 128) * a; break;
+                    case 48:
+                    case 54:
+                    case 56: v = a * 256 + b; break;
+                    case 49: v = (b / 4) * a * 0.1; break;
+                    case 50: v = (b - 128) / 0.01 / (a !== 0 ? a : 1); break;
+                    case 51: v = (b - 128) / 255 * a; break;
+                    case 52: v = Math.trunc(a * b / 50) - a; break;
+                    case 53: v = (b - 128) * 1.4222 + a * 0.006; break;
+                    case 55: v = a * b / 200; break;
+                    case 59: v = (256 * a + b) / 32768; break;
+                    case 60: v = (256 * a + b) * 0.01; break;
+                    case 61: v = (b - 128) / (a !== 0 ? a : 1); break;
+                    case 62: v = a * b * 0.256; break;
+                    case 63: v = String.fromCharCode(a) + String.fromCharCode(b) + '?'; break;
+                    case 64: v = a + b; break;
+                    case 65: v = 0.01 * a * (b - 127); break;
+                    case 66: v = a * b / 511.12; break;
+                    case 67: v = 640 * a + 2.5 * b; break;
+                    case 68: v = (256 * a + b) / 7.365; break;
+                    case 69: v = (256 * a + b) * 0.3254; break;
+                    case 70: v = (256 * a + b) * 0.192; break;
+                    default: v = '0x' + vgateHex2(fid) + vgateHex2(a) + vgateHex2(b);
+                }
+                out.push(v);
+            }
+            return out;
+        }
+
+        function vgateTp20MapBlock(group, vals) {
+            const u = {};
+            const num = (i, min, max) => {
+                const v = vals[i];
+                return typeof v === 'number' && isFinite(v) && v >= min && v <= max ? v : null;
+            };
+            let v;
+            switch (group) {
+                case 0x01:
+                    v = num(0, 0, 8000); if (v !== null) u.rpm = Math.round(v);
+                    v = num(1, 0, 150); if (v !== null) u.injQty = Math.round(v * 100) / 100;
+                    v = num(3, -60, 220); if (v !== null) u.coolantTemp = Math.round(v);
+                    break;
+                case 0x03:
+                    v = num(3, 0, 100); if (v !== null) u.egr = Math.round(v * 10) / 10;
+                    break;
+                case 0x07:
+                    v = num(0, -60, 150); if (v !== null) u.fuelTemp = Math.round(v);
+                    break;
+                case 0x0B:
+                    v = num(0, 0, 8000); if (v !== null) u.rpm = Math.round(v);
+                    v = num(1, 0, 3500); if (v !== null) u.boostReq = Math.round(v);
+                    v = num(2, 0, 3500); if (v !== null) u.boostAct = Math.round(v);
+                    v = num(3, 0, 100); if (v !== null) u.n75 = Math.round(v * 10) / 10;
+                    break;
+                case 0x4B:
+                    VGATE_TP20.got4B = true;
+                    v = num(0, -50, 900); if (v !== null) u.preTurboTemp = Math.round(v);
+                    v = num(1, -50, 900); if (v !== null) u.dpfTemp = Math.round(v);
+                    v = num(2, 0, 100); if (v !== null) u.soot = Math.round(v * 10) / 10;
+                    v = num(3, -50, 900); if (v !== null) u.dpfOutTemp = Math.round(v);
+                    break;
+                case 0x43:
+                case 0x44:
+                    if (!VGATE_TP20.got4B) {
+                        v = num(1, -50, 900);
+                        if (v === null) v = num(2, -50, 900);
+                        if (v === null) v = num(3, -50, 900);
+                        if (v !== null) u.dpfTemp = Math.round(v);
+                    }
+                    break;
+            }
+            return u;
+        }
+
+        async function vgateTp20Poll(session) {
+            if (VGATE.protocolMode !== 'TP20' || !VGATE.connected || VGATE.session !== session) return;
+            if (VGATE.busy || (VGATE_TP20.retryAt && Date.now() < VGATE_TP20.retryAt)) return;
+            VGATE.busy = true;
+            try {
+                if (!VGATE_TP20.open) {
+                    const ok = await vgateTp20Open(session);
+                    if (!ok) {
+                        VGATE_TP20.retryAt = Date.now() + 5000;
+                        return;
+                    }
+                }
+                const block = VGATE_TP20_BLOCKS[VGATE_TP20.blockIndex % VGATE_TP20_BLOCKS.length];
+                VGATE_TP20.blockIndex = (VGATE_TP20.blockIndex + 1) % VGATE_TP20_BLOCKS.length;
+                const kwp = await vgateTp20Request(session, '21' + vgateHex2(block.group));
+                if (VGATE.session !== session || !kwp) return;
+                if (kwp[0] === 0x7F) {
+                    vgateUdsLog('TP20 NRC ' + vgateHex2(kwp[2] || 0) + ' pe ' + block.name);
+                    return;
+                }
+                if (kwp[0] !== 0x61 || kwp[1] !== block.group) {
+                    vgateUdsLog('TP20 raspuns neasteptat ' + block.name + ': ' + kwp.map(v => vgateHex2(v)).join(' '));
+                    return;
+                }
+                if (kwp.length < 14) {
+                    vgateUdsLog('TP20 raspuns scurt ' + block.name + ': ' + kwp.map(v => vgateHex2(v)).join(' '));
+                    return;
+                }
+                const vals = vgateTp20DecodeFrame(kwp.slice(2, 14));
+                vgateUdsLog('  ' + block.name + ' = ' + vals.map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : String(v)).join(' | '));
+                const u = vgateTp20MapBlock(block.group, vals);
+                if (Object.keys(u).length) updateUI(u);
+            } catch (e) {
+                VGATE_TP20.lastError = e && e.message ? e.message : String(e);
+                vgateUdsLog('TP20 ERR: ' + VGATE_TP20.lastError);
+                await vgateTp20Close(session);
+                VGATE_TP20.retryAt = Date.now() + 5000;
+            } finally {
+                if (VGATE.session === session && VGATE.connected) await vgateTp20RestoreBus(session, false);
+                VGATE.busy = false;
+            }
+        }
 
         async function runUdsProbeNow() {
             if (!VGATE.connected) { vgateUdsLog('Probe: OBD2 BLE neconectat.'); return; }
@@ -1360,24 +1702,6 @@
             localStorage.setItem('dudu_dashboard_layout', JSON.stringify(orderIds));
         }
 
-        // Card Explanation Modals
-        function initCardExplanations() {
-            document.querySelectorAll('.glass-card').forEach(card => {
-                card.addEventListener('click', (e) => {
-                    if (isLayoutEditable || e.target.closest('button') || e.target.closest('input')) return;
-                    let cardId = card.getAttribute('data-card-id');
-                    let info = cardExplanations[cardId] || { title: "Parametru VAG", desc: "Informații de diagnostic avansat pentru unitățile de control VAG." };
-                    document.getElementById('modal-title').innerText = info.title;
-                    document.getElementById('modal-text').innerText = info.desc;
-                    document.getElementById('explanation-modal').style.display = 'flex';
-                });
-            });
-        }
-
-        function closeExplanationModal() {
-            document.getElementById('explanation-modal').style.display = 'none';
-        }
-
         // Render & Filter 30 VAG DTC Dictionary
         function renderDtcDictionary(filter = "") {
             let container = document.getElementById('dtc-dict-container');
@@ -1463,7 +1787,15 @@
             }
         }
 
-        function setMode(mode) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({command: 'SET_MODE', mode: mode})); }
+        function setMode(mode) {
+            VGATE.protocolMode = mode === 'KWP1281' ? 'KWP1281' : 'TP20';
+            const tp = document.getElementById('btn-tp20');
+            const kwp = document.getElementById('btn-kwp');
+            if (tp) tp.classList.toggle('active', VGATE.protocolMode === 'TP20');
+            if (kwp) kwp.classList.toggle('active', VGATE.protocolMode === 'KWP1281');
+            if (VGATE.protocolMode !== 'TP20' && VGATE_TP20.open) vgateTp20Close(VGATE.session).catch(() => {});
+            if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({command: 'SET_MODE', mode: VGATE.protocolMode}));
+        }
         function switchModule(modId) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({command: 'SET_MODULE', module: modId})); }
         function sendCmd(cmd) {
             if (VGATE.connected && (cmd === 'READ_DTCS' || cmd === 'CLEAR_DTCS')) {
@@ -1767,7 +2099,6 @@
             const savedOtaToken = localStorage.getItem('vag_ota_token');
             if (savedOtaToken) { const ot = document.getElementById('otaToken'); if (ot) ot.value = savedOtaToken; }
             initDragAndDrop();
-            initCardExplanations();
             renderDtcDictionary();
 
             // Dispozitivul servieste pagina pe http (ex. 192.168.4.1): exista backend WebSocket ESP32.
