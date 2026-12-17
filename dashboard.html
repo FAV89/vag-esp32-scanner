@@ -506,6 +506,29 @@
             </div>
         </div>
 
+        <!-- Probe UDS / KWP Raw Log -->
+        <div class="glass-card" style="margin-bottom: 16px;">
+            <div class="card-title">
+                <span>Probe UDS / KWP (Raw Log)</span>
+                <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <button class="btn btn-mini" id="btn-uds-raw-toggle" onclick="toggleUdsRawLog()">Ascunde raw</button>
+                    <button class="btn btn-mini" onclick="runUdsProbeNow()">Probează acum</button>
+                    <button class="btn btn-mini" onclick="copyUdsRawLog()">Copiază</button>
+                    <button class="btn btn-mini" onclick="clearUdsRawLog()">Golește</button>
+                </span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <select id="uds-module-select" style="background:rgba(0,0,0,0.3);border:1px solid var(--glass-border);padding:6px 10px;border-radius:8px;color:#fff;font-size:0.78rem;">
+                    <option value="engine">Engine 7E0 / 7E8</option>
+                    <option value="cluster">Cluster 714 / 77E</option>
+                </select>
+                <input type="text" id="uds-did-input" placeholder="DID hex (ex: 11BE sau 22 11 BE)" style="flex:1;min-width:150px;background:rgba(0,0,0,0.3);border:1px solid var(--glass-border);padding:6px 10px;border-radius:8px;color:#fff;font-size:0.78rem;">
+                <button class="btn btn-mini" onclick="sendUdsCustomProbe()">Trimite</button>
+            </div>
+            <pre id="uds-raw-log" style="max-height:240px; overflow:auto; font-size:0.7rem; line-height:1.35;">Raw log activ. Conectează OBD2 BLE și deschide tabul Erori DTC.</pre>
+            <div style="font-size:0.68rem;color:var(--text-muted);margin-top:6px;">Console: <code>vagUdsRawText()</code> sau <code>VAG_UDS.raw</code>. Logul se completează automat la fiecare ciclu UDS; „Probează acum” trimite toate DIDs + 21 01..21 0B (KWP) pe engine și cluster.</div>
+        </div>
+
         <!-- Mini-Dicționar 30 Erori VAG -->
         <div class="glass-card">
             <div class="card-title"><span>📚 Mini-Dicționar 30 Erori Comune VAG</span></div>
@@ -692,7 +715,8 @@
             { key: 'maf', ...obdPid('0110', b => b.length >= 2 ? (((b[0] << 8) + b[1]) / 100).toFixed(2) : null) },
             { key: 'load', ...obdPid('0104', b => (b[0] * 100 / 255).toFixed(1)) },
             { key: 'speed', ...obdPid('010D', b => b[0]) },
-            { key: 'intakeTemp', ...obdPid('010F', b => b[0] - 40) }
+            { key: 'intakeTemp', ...obdPid('010F', b => b[0] - 40) },
+            { key: 'egr', ...obdPid('012C', b => (b[0] * 100 / 255).toFixed(1)) }
         ];
 
         function vgateSetStatus(text) {
@@ -769,7 +793,7 @@
                     const up = VGATE.buffer.toUpperCase();
                     const searching = /SEARCHING|BUS\s*INIT|BUSINIT/.test(up);
                     const terminal = /NO\s*DATA|NODATA|UNABLE|STOPPED|ERROR|CAN\s*ERROR|\?|\bOK\b|ELM327/.test(up);
-                    const hasData = /(^|[\r\n])\s*(41|43|44|49|7F)|\d+(?:\.\d+)?V/.test(up);
+                    const hasData = /(^|[\r\n])\s*(41|43|44|49|62|7F)|\d+(?:\.\d+)?V/.test(up);
                     if (!searching && (terminal || hasData) && VGATE.lastRx && Date.now() - VGATE.lastRx > 300) break;
                     await sleep(25);
                 }
@@ -873,6 +897,20 @@
             // MAP absolut (kPa) -> presiune relativa turbo in mbar, pentru gauge-ul Turbo
             if (typeof d.map === 'number') d.boostAct = Math.max(0, Math.round((d.map - 101.3) * 10));
             updateUI(d);
+            VGATE_UDS.tick++;
+            if (VGATE_UDS.tick % 2 === 0) {
+                const eng = await vgateUdsReadGroup(session, VGATE_UDS_GROUPS.engine, VGATE_UDS_ENGINE);
+                if (VGATE.session !== session) return;
+                const clu = await vgateUdsReadGroup(session, VGATE_UDS_GROUPS.cluster, VGATE_UDS_CLUSTER);
+                if (VGATE.session !== session) return;
+                const u = Object.assign({}, eng);
+                for (const k in clu) if (u[k] === undefined) u[k] = clu[k];
+                if (u.boostAbs !== undefined) {
+                    u.boostAct = Math.max(0, Math.round(u.boostAbs * 1000 - 1013));
+                    delete u.boostAbs;
+                }
+                if (Object.keys(u).length) updateUI(u);
+            }
         }
 
         // Mode 09: returneaza hex-ul raspunsului fara prefixele "0:", "1:" (multi-frame) si fara "014" (lungime)
@@ -902,6 +940,222 @@
                 return s || null;
             }
             return null;
+        }
+
+        // VAG UDS 0x22 probes (engine 7E0/7E8 + cluster 714/77E), cu raw log pentru verificare pe masina.
+        const VGATE_UDS = { raw: [], rawMax: 500, tick: 0 };
+        const VGATE_UDS_DPF_FULL_G = 24;
+        const VGATE_UDS_GROUPS = {
+            engine: { tx: '7E0', rx: '7E8', label: 'ENG' },
+            cluster: { tx: '714', rx: '77E', label: 'CLU' }
+        };
+
+        function vgateUdsFmt(resp) {
+            const s = (resp || '').replace(/\r/g, '').replace(/\n+/g, ' | ').replace(/\s+/g, ' ').trim();
+            return s || '(gol)';
+        }
+
+        function vgateUdsLog(line) {
+            const stamp = new Date().toTimeString().slice(0, 8);
+            const text = stamp + ' ' + line;
+            VGATE_UDS.raw.push(text);
+            if (VGATE_UDS.raw.length > VGATE_UDS.rawMax) VGATE_UDS.raw.shift();
+            console.log('[VAG UDS RAW] ' + text);
+            const el = document.getElementById('uds-raw-log');
+            if (el) {
+                el.textContent = VGATE_UDS.raw.join('\n');
+                el.scrollTop = el.scrollHeight;
+            }
+        }
+
+        function vgateUdsPayload(resp, did) {
+            if (!resp || /NO\s*DATA|NODATA|UNABLE|ERROR|STOPPED|SEARCHING|BUS\s*INIT/i.test(resp)) return null;
+            const hex = vgateHexBytes(resp);
+            const key = '62' + did.toUpperCase();
+            for (let i = hex.indexOf(key); i >= 0; i = hex.indexOf(key, i + 1)) {
+                const rest = hex.slice(i + key.length);
+                return (rest.match(/../g) || []).map(h => parseInt(h, 16));
+            }
+            return null;
+        }
+
+        function vgateUdsNrc(resp) {
+            const m = (resp || '').match(/7F\s*22\s*([0-9A-F]{2})/i);
+            return m ? m[1].toUpperCase() : null;
+        }
+
+        function uds16(b) { return (b[0] << 8) | b[1]; }
+        function udsS16(b) { const v = (b[0] << 8) | b[1]; return v > 0x7FFF ? v - 0x10000 : v; }
+        function udsPlausible(v, min, max) {
+            return (v !== null && v !== undefined && isFinite(v) && v >= min && v <= max) ? Math.round(v * 100) / 100 : null;
+        }
+        function udsTempK(b) {
+            if (b.length < 2) return null;
+            return udsPlausible((uds16(b) - 2731) / 10, -60, 220);
+        }
+        function udsSootPct(b) {
+            if (b.length < 2) return null;
+            const g = udsS16(b) / 100;
+            return udsPlausible((g / VGATE_UDS_DPF_FULL_G) * 100, 0, 100);
+        }
+        function udsTempDpf(b) {
+            if (b.length < 2) return null;
+            return udsPlausible(uds16(b) / 10 - 273.1, -50, 900);
+        }
+        function udsInjector(b) {
+            if (b.length < 2) return null;
+            return udsPlausible(udsS16(b) / 100, -20, 20);
+        }
+
+        const VGATE_UDS_ENGINE = [
+            { did: '11BE', key: 'oilTemp', name: 'Temp ulei motor', unit: '°C', decode: udsTempK },
+            { did: '11BD', key: 'oilTemp', name: 'Temp ulei motor (alt)', unit: '°C', decode: udsTempK },
+            { did: '11BA', key: 'oilLevel', name: 'Nivel ulei', unit: 'mm', decode: b => b.length < 2 ? null : udsPlausible(uds16(b) / 250, 0, 250) },
+            { did: '2609', key: 'soot', name: 'DPF soot calculat', unit: '%', decode: udsSootPct },
+            { did: '1ABE', key: 'soot', name: 'DPF soot masurat', unit: '%', decode: udsSootPct },
+            { did: '11B2', key: 'dpfTemp', name: 'Temp DPF in', unit: '°C', decode: udsTempDpf },
+            { did: '10F9', key: 'dpfTemp', name: 'Temp DPF out', unit: '°C', decode: udsTempDpf },
+            { did: '1ABD', key: 'ash', name: 'Cenusa ulei', unit: 'g', decode: b => { if (b.length < 4) return null; const u = ((b[0] << 24) >>> 0) + (b[1] << 16) + (b[2] << 8) + b[3]; return udsPlausible(u * 0.0011921 / 10000, 0, 500); } },
+            { did: '10FF', key: 'inj1', name: 'Corectie cil 1', unit: 'mg/str', decode: udsInjector },
+            { did: '1105', key: 'inj2', name: 'Corectie cil 2', unit: 'mg/str', decode: udsInjector },
+            { did: '1100', key: 'inj3', name: 'Corectie cil 3', unit: 'mg/str', decode: udsInjector },
+            { did: '1104', key: 'inj4', name: 'Corectie cil 4', unit: 'mg/str', decode: udsInjector },
+            { did: '1139', key: 'injQty', name: 'Cantitate injectie medie', unit: 'mg/str', decode: b => b.length < 2 ? null : udsPlausible(udsS16(b) / 100, 0, 150) },
+            { did: '1057', key: 'boostAbs', name: 'Presiune turbo absoluta', unit: 'bar', decode: b => b.length < 2 ? null : udsPlausible(uds16(b) / 1000, 0, 5) },
+            { did: '112C', key: 'n75', name: 'Actuator turbo', unit: '%', decode: b => b.length < 2 ? null : udsPlausible(udsS16(b) * 0.01, -100, 100) }
+        ];
+
+        const VGATE_UDS_CLUSTER = [
+            { did: '202F', key: 'oilTemp', name: 'Temp ulei cluster', unit: '°C', decode: b => b.length < 1 ? null : udsPlausible(b[0] - 58, -60, 220) }
+        ];
+
+        const VGATE_UDS_EXTRA_DIDS = [
+            { tx: '7E0', did: '1ABA', name: 'Distanta de la regenerare' },
+            { tx: '7E0', did: '1AD4', name: 'Status regenerare' },
+            { tx: '7E0', did: '1AC3', name: 'Timp de la regenerare' },
+            { tx: '7E0', did: '1AC9', name: 'Regenerari intrerupte' },
+            { tx: '7E0', did: '114E', name: 'Soot measured alt' },
+            { tx: '7E0', did: '114F', name: 'Soot calculated alt' },
+            { tx: '7E0', did: '1044', name: 'DPF surface temp' },
+            { tx: '7E0', did: '14F5', name: 'DPF diff pressure raw' },
+            { tx: '7E0', did: '11CC', name: 'Boost regulator feedback' },
+            { tx: '714', did: '2203', name: 'Odometer' },
+            { tx: '714', did: '224B', name: 'Oil thermal wear' },
+            { tx: '714', did: '2299', name: 'Consum mediu' }
+        ];
+
+        async function vgateUdsRawBlock(session, group, cmds, label) {
+            const results = [];
+            if (VGATE.session !== session || !VGATE.connected) return results;
+            try {
+                await vgateSend('ATSH ' + group.tx, 1500);
+                await vgateSend('ATCRA ' + group.rx, 1500);
+                for (const cmd of cmds) {
+                    if (VGATE.session !== session || !VGATE.connected) break;
+                    const resp = await vgateSend(cmd, 1800);
+                    if (VGATE.session !== session) break;
+                    results.push({ cmd, resp });
+                    vgateUdsLog((label || group.label) + ' ' + group.tx + '/' + group.rx + ' ' + cmd + ' >> ' + vgateUdsFmt(resp));
+                }
+            } finally {
+                try { await vgateSend('ATSH 7DF', 1500); await vgateSend('ATAR', 1500); } catch (e) { /* deconectat */ }
+            }
+            return results;
+        }
+
+        async function vgateUdsReadGroup(session, group, queries) {
+            const out = {};
+            if (VGATE.busy || VGATE.session !== session || !VGATE.connected) return out;
+            VGATE.busy = true;
+            try {
+                const results = await vgateUdsRawBlock(session, group, queries.map(q => '22' + q.did), group.label);
+                for (let i = 0; i < queries.length; i++) {
+                    const q = queries[i];
+                    const resp = results[i] ? results[i].resp : '';
+                    if (!resp || VGATE.session !== session) continue;
+                    const payload = vgateUdsPayload(resp, q.did);
+                    if (payload) {
+                        let val = null;
+                        try { val = q.decode(payload); } catch (e) { val = null; }
+                        if (val !== null && val !== undefined && isFinite(val) && !(q.key in out)) {
+                            out[q.key] = val;
+                            vgateUdsLog('  = ' + q.name + ': ' + val + (q.unit ? ' ' + q.unit : ''));
+                        }
+                    } else {
+                        const nrc = vgateUdsNrc(resp);
+                        if (nrc) vgateUdsLog('  NRC ' + nrc + ' pe ' + q.did + ' (' + q.name + ')');
+                    }
+                }
+            } finally {
+                VGATE.busy = false;
+            }
+            return out;
+        }
+
+        function toggleUdsRawLog() {
+            const el = document.getElementById('uds-raw-log');
+            const btn = document.getElementById('btn-uds-raw-toggle');
+            if (!el) return;
+            const hidden = el.style.display === 'none';
+            el.style.display = hidden ? '' : 'none';
+            if (btn) btn.innerText = hidden ? 'Ascunde raw' : 'Arată raw';
+        }
+
+        function clearUdsRawLog() {
+            VGATE_UDS.raw.length = 0;
+            const el = document.getElementById('uds-raw-log');
+            if (el) el.textContent = 'Raw log golit. Așteaptă următorul ciclu UDS...';
+        }
+
+        function copyUdsRawLog() {
+            const text = VGATE_UDS.raw.join('\n');
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+            }
+        }
+
+        function vagUdsRawText() {
+            return VGATE_UDS.raw.join('\n');
+        }
+
+        window.VGATE_UDS = VGATE_UDS;
+        window.vagUdsRawText = vagUdsRawText;
+
+        async function runUdsProbeNow() {
+            if (!VGATE.connected) { vgateUdsLog('Probe: OBD2 BLE neconectat.'); return; }
+            if (VGATE.busy) { alert('Ocupat cu o altă comandă. Încearcă din nou.'); return; }
+            const session = VGATE.session;
+            VGATE.busy = true;
+            try {
+                vgateUdsLog('=== PROBE UDS/KWP START ===');
+                await vgateUdsRawBlock(session, VGATE_UDS_GROUPS.engine, VGATE_UDS_ENGINE.map(q => '22' + q.did), 'UDS-ENG');
+                await vgateUdsRawBlock(session, VGATE_UDS_GROUPS.cluster, VGATE_UDS_CLUSTER.map(q => '22' + q.did), 'UDS-CLU');
+                const engExtra = VGATE_UDS_EXTRA_DIDS.filter(d => d.tx === '7E0').map(d => '22' + d.did);
+                const cluExtra = VGATE_UDS_EXTRA_DIDS.filter(d => d.tx === '714').map(d => '22' + d.did);
+                if (engExtra.length) await vgateUdsRawBlock(session, VGATE_UDS_GROUPS.engine, engExtra, 'UDS-ENG-EXTRA');
+                if (cluExtra.length) await vgateUdsRawBlock(session, VGATE_UDS_GROUPS.cluster, cluExtra, 'UDS-CLU-EXTRA');
+                const kwp = ['2101', '2102', '2103', '2104', '2105', '2106', '2107', '2108', '2109', '210A', '210B'];
+                await vgateUdsRawBlock(session, VGATE_UDS_GROUPS.engine, kwp, 'KWP-ENG');
+                await vgateUdsRawBlock(session, VGATE_UDS_GROUPS.cluster, kwp, 'KWP-CLU');
+                vgateUdsLog('=== PROBE UDS/KWP GATA ===');
+            } finally { VGATE.busy = false; }
+        }
+
+        async function sendUdsCustomProbe() {
+            if (!VGATE.connected) { vgateUdsLog('Probe: OBD2 BLE neconectat.'); return; }
+            if (VGATE.busy) { alert('Ocupat cu o altă comandă. Încearcă din nou.'); return; }
+            const inp = document.getElementById('uds-did-input');
+            let cmd = (inp ? inp.value : '').replace(/\s+/g, '').toUpperCase().replace(/[^0-9A-F]/g, '');
+            if (!cmd) return;
+            if (!/^(21|22)/.test(cmd)) cmd = '22' + cmd;
+            if (cmd.length % 2 || !/^[0-9A-F]+$/.test(cmd)) { alert('Comandă hex invalidă (ex: 11BE sau 22 11 BE).'); return; }
+            const sel = document.getElementById('uds-module-select');
+            const isCluster = sel && sel.value === 'cluster';
+            const group = isCluster ? VGATE_UDS_GROUPS.cluster : VGATE_UDS_GROUPS.engine;
+            VGATE.busy = true;
+            try { await vgateUdsRawBlock(VGATE.session, group, [cmd], isCluster ? 'CUSTOM-CLU' : 'CUSTOM-ENG'); }
+            finally { VGATE.busy = false; }
         }
 
         async function vgateReadVehicleInfo(session) {
@@ -1383,7 +1637,7 @@
             if (d.speed !== undefined) document.getElementById('c-speed').innerText = d.speed;
             if (d.load !== undefined) document.getElementById('c-load').innerText = d.load;
             if (d.maf !== undefined) document.getElementById('c-maf').innerText = d.maf;
-            if (d.intakeTemp !== undefined) document.getElementById('c-intakeTemp').innerText = d.intakeTemp + '°C';
+            if (d.intakeTemp !== undefined) document.getElementById('c-intakeTemp').innerText = d.intakeTemp;
             if (d.battery !== undefined) {
                 const bat = Number(d.battery);
                 document.getElementById('c-battery').innerText = isFinite(bat) ? bat.toFixed(1) : '--';
@@ -1395,14 +1649,26 @@
             // Engine tab fills
             if (d.injQty !== undefined) document.getElementById('e-injQty').innerText = d.injQty + ' mg/str';
             if (d.mafReq !== undefined && d.mafAct !== undefined) document.getElementById('e-maf').innerText = d.mafReq + '/' + d.mafAct;
-            if (d.egr !== undefined) document.getElementById('e-egr').innerText = Number(d.egr).toFixed(1) + "%";
+            if (d.egr !== undefined) {
+                const egr = Number(d.egr);
+                document.getElementById('e-egr').innerText = Number.isFinite(egr) ? egr.toFixed(1) + "%" : '--';
+            }
             if (d.torsion !== undefined) document.getElementById('e-torsion').innerText = d.torsion + '°KW';
             if (d.fuelTemp !== undefined) document.getElementById('e-fuelTemp').innerText = d.fuelTemp + '°C';
             if (d.intakeTemp !== undefined) document.getElementById('e-intakeTemp').innerText = d.intakeTemp + '°C';
-            if (d.boostReq !== undefined && d.boostAct !== undefined) document.getElementById('e-boost').innerText = d.boostAct + ' (req ' + d.boostReq + ')';
-            if (d.n75 !== undefined) document.getElementById('e-n75').innerText = Number(d.n75).toFixed(1) + "%";
+            if (d.boostAct !== undefined) {
+                document.getElementById('e-boost').innerText = d.boostReq !== undefined ? d.boostAct + ' (req ' + d.boostReq + ')' : String(d.boostAct);
+            }
+            if (d.n75 !== undefined) {
+                const n75 = Number(d.n75);
+                document.getElementById('e-n75').innerText = Number.isFinite(n75) ? n75.toFixed(1) + "%" : '--';
+            }
             if (d.battery !== undefined) document.getElementById('e-battery').innerText = d.battery + 'V';
-            if (d.oilLevel !== undefined && d.oilTemp !== undefined) document.getElementById('e-oil').innerText = d.oilLevel + 'mm / ' + d.oilTemp + '°C';
+            if (d.oilLevel !== undefined || d.oilTemp !== undefined) {
+                const lvl = d.oilLevel !== undefined ? d.oilLevel + 'mm' : '--';
+                const tmp = d.oilTemp !== undefined ? d.oilTemp + '°C' : '--';
+                document.getElementById('e-oil').innerText = lvl + ' / ' + tmp;
+            }
 
             // Injectors tab
             if (d.inj1 !== undefined) document.getElementById('i-inj1').innerText = d.inj1 + ' mg';
