@@ -714,10 +714,10 @@
             { key: 'maf', ...obdPid('0110', b => b.length >= 2 ? (((b[0] << 8) + b[1]) / 100).toFixed(2) : null) }
         ];
         const VGATE_SLOW_OBD_POLL = [
-            { key: 'battery', cmd: 'ATRV', fn: r => { let m = r.match(/(\d+(?:\.\d+)?)\s*V/); return m ? parseFloat(m[1]) : null; } },
             { key: 'coolantTemp', ...obdPid('0105', b => b[0] - 40) },
             { key: 'load', ...obdPid('0104', b => (b[0] * 100 / 255).toFixed(1)) },
-            { key: 'intakeTemp', ...obdPid('010F', b => b[0] - 40) }
+            { key: 'intakeTemp', ...obdPid('010F', b => b[0] - 40) },
+            { key: 'battery', cmd: 'ATRV', fn: r => { let m = r.match(/(\d+(?:\.\d+)?)\s*V/); return m ? parseFloat(m[1]) : null; } }
         ];
         const VGATE_SLOW_TP20_GROUPS = [0x01, 0x03, 0x07, 0x4B, 0x43, 0x44, 0x0B];
         const VGATE_SLOW_STATE = { jobIndex: 0 };
@@ -930,42 +930,56 @@
             if (Object.keys(clu).length) updateUI(clu);
         }
 
-        async function vgateSlowObdPoll(session, item) {
-            if (!item || !VGATE.connected || VGATE.session !== session || VGATE.busy) return;
+        async function vgateSlowRestoreObdBus(session) {
+            if (!VGATE.connected || VGATE.session !== session) return false;
+            try {
+                await vgateAt('ATCAF1', 1000);
+                await vgateAt('ATSP6', 1200);
+                await vgateAt('ATSH 7DF', 1000);
+                await vgateAt('ATAR', 1000);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function vgateSlowObdBatch(session) {
+            if (!VGATE.connected || VGATE.session !== session || VGATE.busy) return;
             VGATE.busy = true;
             try {
-                let val = null;
-                try { val = item.fn(await vgateSend(item.cmd)); } catch (e) { val = null; }
+                if (!(await vgateSlowRestoreObdBus(session))) return;
+                const d = {};
+                for (const item of VGATE_SLOW_OBD_POLL) {
+                    if (!VGATE.connected || VGATE.session !== session) return;
+                    let val = null;
+                    try { val = item.fn(await vgateSend(item.cmd)); } catch (e) { val = null; }
+                    d[item.key] = val === null ? '--' : val;
+                }
                 if (!VGATE.connected || VGATE.session !== session) return;
-                updateUI({ [item.key]: val === null ? '--' : val });
+                updateUI(d);
             } finally {
                 if (VGATE.session === session) VGATE.busy = false;
             }
         }
 
-        function vgateSlowNextJob() {
-            const obdJobs = VGATE_SLOW_OBD_POLL.length;
-            if (VGATE.protocolMode !== 'TP20') {
-                return { type: 'obd', item: VGATE_SLOW_OBD_POLL[VGATE_SLOW_STATE.jobIndex++ % obdJobs] };
-            }
-            const tpJobs = VGATE_SLOW_TP20_GROUPS.length;
-            const total = tpJobs + obdJobs;
-            const idx = VGATE_SLOW_STATE.jobIndex++ % total;
-            if (idx < tpJobs) return { type: 'tp20', group: VGATE_SLOW_TP20_GROUPS[idx] };
-            return { type: 'obd', item: VGATE_SLOW_OBD_POLL[idx - tpJobs] };
+        function vgateSlowNextTp20Group() {
+            if (VGATE.protocolMode !== 'TP20') return null;
+            return VGATE_SLOW_TP20_GROUPS[VGATE_SLOW_STATE.jobIndex++ % VGATE_SLOW_TP20_GROUPS.length];
         }
 
         async function vgateSlowPollOnce(session) {
             if (!(await vgateWaitBusIdle(session, 1500))) return;
             await vgateSlowClusterOilPoll(session);
             if (!VGATE.connected || VGATE.session !== session) return;
+            await vgateSlowObdBatch(session);
+            if (!VGATE.connected || VGATE.session !== session) return;
             await sleep(VGATE_FAST_INTERVAL_MS + 60);
             if (!(await vgateWaitBusIdle(session, 1500))) return;
-            const job = vgateSlowNextJob();
-            try {
-                if (job.type === 'tp20') await vgateTp20Poll(session, job.group);
-                else if (job.type === 'obd') await vgateSlowObdPoll(session, job.item);
-            } catch (e) { /* urmatorul tick slow reincearca */ }
+            const group = vgateSlowNextTp20Group();
+            if (group !== null) {
+                try { await vgateTp20Poll(session, group); }
+                catch (e) { /* urmatorul tick slow reincearca */ }
+            }
         }
 
         // Mode 09: returneaza hex-ul raspunsului fara prefixele "0:", "1:" (multi-frame) si fara "014" (lungime)
@@ -1127,7 +1141,12 @@
                     vgateUdsLog((label || group.label) + ' ' + group.tx + '/' + group.rx + ' ' + cmd + ' >> ' + vgateUdsFmt(resp));
                 }
             } finally {
-                try { await vgateSend('ATSH 7DF', 1500); await vgateSend('ATAR', 1500); } catch (e) { /* deconectat */ }
+                try {
+                    await vgateAt('ATCAF1', 1000);
+                    await vgateAt('ATSP6', 1200);
+                    await vgateAt('ATSH 7DF', 1500);
+                    await vgateAt('ATAR', 1500);
+                } catch (e) { /* deconectat */ }
                 VGATE_TP20.raw = false;
             }
             return results;
@@ -1538,8 +1557,11 @@
                     return;
                 }
                 const vals = vgateTp20DecodeFrame(kwp.slice(2, 14));
-                vgateUdsLog('  ' + block.name + ' = ' + vals.map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : String(v)).join(' | '));
                 const u = vgateTp20MapBlock(block.group, vals);
+                vgateUdsLog('  ' + block.name + ' = ' + vals.map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : String(v)).join(' | '));
+                if (block.group === 0x4B) {
+                    vgateUdsLog('  DPF RAW 21 4B: ' + kwp.map(v => vgateHex2(v)).join(' ') + ' | saturatie=' + (u.soot !== undefined ? u.soot + '%' : '--'));
+                }
                 if (Object.keys(u).length) updateUI(u);
             } catch (e) {
                 VGATE_TP20.lastError = e && e.message ? e.message : String(e);
