@@ -654,7 +654,32 @@
 
         // OBD2 BLE (Web Bluetooth): dongle generic (Vgate, ELM327, Konnwei, Viecar, OBDLink, HM-10, ESP32), fara ESP32
         const VGATE = { device: null, rx: null, tx: null, connected: false, connecting: false, busy: false, session: 0, buffer: '', lastRx: 0, chain: Promise.resolve(), adapterId: '', protocolMode: 'TP20' };
+        const VGATE_UI_STATE = Object.create(null);
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+        function vgateUiValueValid(v) {
+            if (v === null || v === undefined) return false;
+            if (typeof v === 'number') return Number.isFinite(v);
+            if (typeof v === 'string') {
+                const s = v.trim();
+                return s !== '' && !/^--/.test(s);
+            }
+            return true;
+        }
+
+        function vgateResetUiState() {
+            for (const k in VGATE_UI_STATE) delete VGATE_UI_STATE[k];
+            const ids = ['c-rpm', 'c-coolant', 'c-oilTemp', 'c-oilLevel', 'c-speed', 'c-load', 'c-maf', 'c-intakeTemp', 'c-battery', 'gval-turbo', 'gval-dpf', 'e-injQty', 'e-maf', 'e-egr', 'e-torsion', 'e-fuelTemp', 'e-intakeTemp', 'e-boost', 'e-n75', 'e-battery', 'e-oil', 'i-inj1', 'i-inj2', 'i-inj3', 'i-inj4', 'i-dpfDiff', 'i-dpfTemp', 'i-soot', 'i-ash', 'dtc-readiness', 'dtc-freeze'];
+            for (const id of ids) {
+                const el = document.getElementById(id);
+                if (el) el.innerText = '--';
+            }
+            const pill = document.getElementById('pill-battery');
+            if (pill) pill.classList.remove('warn');
+            setRpmGauge(0);
+            setCoolantGauge(50);
+            lastLiveSample = {};
+        }
         // Servicii permise la requestDevice (Web Bluetooth acceseaza doar serviciile listate aici)
         const VGATE_OPTIONAL_SERVICES = [
             '000018f0-0000-1000-8000-00805f9b34fb', // Vgate
@@ -682,18 +707,22 @@
         }
         const obdPid = (pid, conv) => ({ cmd: pid, fn: r => { let b = obdBytes(r, pid.slice(2)); return b && b.length ? conv(b) : null; } });
 
-        const VGATE_POLL = [
-            { key: 'battery', cmd: 'ATRV', fn: r => { let m = r.match(/(\d+(?:\.\d+)?)\s*V/); return m ? parseFloat(m[1]) : null; } },
+        const VGATE_FAST_POLL = [
             { key: 'rpm', ...obdPid('010C', b => b.length >= 2 ? Math.round(((b[0] << 8) + b[1]) / 4) : null) },
-            { key: 'coolantTemp', ...obdPid('0105', b => b[0] - 40) },
-            { key: 'oilTemp', ...obdPid('015C', b => b[0] - 40) },
-            { key: 'map', ...obdPid('010B', b => b[0]) },
-            { key: 'maf', ...obdPid('0110', b => b.length >= 2 ? (((b[0] << 8) + b[1]) / 100).toFixed(2) : null) },
-            { key: 'load', ...obdPid('0104', b => (b[0] * 100 / 255).toFixed(1)) },
             { key: 'speed', ...obdPid('010D', b => b[0]) },
-            { key: 'intakeTemp', ...obdPid('010F', b => b[0] - 40) },
-            { key: 'egr', ...obdPid('012C', b => (b[0] * 100 / 255).toFixed(1)) }
+            { key: 'map', ...obdPid('010B', b => b[0]) },
+            { key: 'maf', ...obdPid('0110', b => b.length >= 2 ? (((b[0] << 8) + b[1]) / 100).toFixed(2) : null) }
         ];
+        const VGATE_SLOW_OBD_POLL = [
+            { key: 'battery', cmd: 'ATRV', fn: r => { let m = r.match(/(\d+(?:\.\d+)?)\s*V/); return m ? parseFloat(m[1]) : null; } },
+            { key: 'coolantTemp', ...obdPid('0105', b => b[0] - 40) },
+            { key: 'load', ...obdPid('0104', b => (b[0] * 100 / 255).toFixed(1)) },
+            { key: 'intakeTemp', ...obdPid('010F', b => b[0] - 40) }
+        ];
+        const VGATE_SLOW_TP20_GROUPS = [0x01, 0x03, 0x07, 0x4B, 0x43, 0x44, 0x0B];
+        const VGATE_SLOW_STATE = { jobIndex: 0 };
+        const VGATE_FAST_INTERVAL_MS = 180;
+        const VGATE_SLOW_INTERVAL_MS = 7000;
 
         function vgateSetStatus(text) {
             document.getElementById('btn-src-vgate').innerText = 'OBD2 BLE' + (text === 'OFF' ? '' : ' · ' + text);
@@ -848,7 +877,8 @@
             const bleBtn = document.getElementById('btn-src-vgate');
             if (bleBtn && VGATE.adapterId) bleBtn.title = 'Adaptor: ' + VGATE.adapterId;
             vgateReadVehicleInfo(session);
-            vgatePollLoop(session);
+            vgateFastPollLoop(session);
+            vgateSlowPollLoop(session);
         }
 
         function vgateOnDisconnect() {
@@ -857,32 +887,85 @@
             vgateTp20Close(VGATE.session);
             VGATE.session++;
             VGATE.adapterId = '';
+            vgateResetUiState();
             vgateSetStatus('OFF');
             setVehicleInfo(null, null, null);
             setSourceButtons('esp32');
         }
 
-        async function vgatePollOnce(session) {
-            const d = { mode: VGATE.protocolMode === 'KWP1281' ? 'KWP1281' : 'TP20' };
-            for (const p of VGATE_POLL) {
-                if (VGATE.busy || VGATE.session !== session) return;
-                let val = null;
-                try { val = p.fn(await vgateSend(p.cmd)); } catch (e) { return; }
-                d[p.key] = val === null ? '--' : val;
+        async function vgateWaitBusIdle(session, timeoutMs) {
+            const started = Date.now();
+            while (VGATE.busy && VGATE.connected && VGATE.session === session && Date.now() - started < timeoutMs) {
+                await sleep(25);
             }
+            return !VGATE.busy && VGATE.connected && VGATE.session === session;
+        }
+
+        async function vgateFastPollOnce(session) {
+            if (!VGATE.connected || VGATE.session !== session || VGATE.busy) return;
+            VGATE.busy = true;
+            try {
+                const d = { mode: VGATE.protocolMode === 'KWP1281' ? 'KWP1281' : 'TP20' };
+                for (const p of VGATE_FAST_POLL) {
+                    if (!VGATE.connected || VGATE.session !== session) return;
+                    let val = null;
+                    try { val = p.fn(await vgateSend(p.cmd)); } catch (e) { return; }
+                    d[p.key] = val === null ? '--' : val;
+                }
+                if (!VGATE.connected || VGATE.session !== session) return;
+                // MAP absolut (kPa) -> presiune relativa turbo in mbar, pentru gauge-ul Turbo
+                if (typeof d.map === 'number') d.boostAct = Math.max(0, Math.round((d.map - 101.3) * 10));
+                updateUI(d);
+            } finally {
+                if (VGATE.session === session) VGATE.busy = false;
+            }
+        }
+
+        async function vgateSlowClusterOilPoll(session) {
+            if (!VGATE.connected || VGATE.session !== session || VGATE.busy) return;
+            const q = VGATE_UDS_CLUSTER.find(x => x.did === '202F');
+            if (!q) return;
+            const clu = await vgateUdsReadGroup(session, VGATE_UDS_GROUPS.cluster, [q]);
             if (VGATE.session !== session) return;
-            // MAP absolut (kPa) -> presiune relativa turbo in mbar, pentru gauge-ul Turbo
-            if (typeof d.map === 'number') d.boostAct = Math.max(0, Math.round((d.map - 101.3) * 10));
-            updateUI(d);
-            VGATE_UDS.tick++;
-            if (VGATE_UDS.tick % 2 === 0) {
-                const clu = await vgateUdsReadGroup(session, VGATE_UDS_GROUPS.cluster, VGATE_UDS_CLUSTER);
-                if (VGATE.session !== session) return;
-                if (Object.keys(clu).length) updateUI(clu);
+            if (Object.keys(clu).length) updateUI(clu);
+        }
+
+        async function vgateSlowObdPoll(session, item) {
+            if (!item || !VGATE.connected || VGATE.session !== session || VGATE.busy) return;
+            VGATE.busy = true;
+            try {
+                let val = null;
+                try { val = item.fn(await vgateSend(item.cmd)); } catch (e) { val = null; }
+                if (!VGATE.connected || VGATE.session !== session) return;
+                updateUI({ [item.key]: val === null ? '--' : val });
+            } finally {
+                if (VGATE.session === session) VGATE.busy = false;
             }
-            if (VGATE.protocolMode === 'TP20' && VGATE.session === session && VGATE.connected) {
-                await vgateTp20Poll(session);
+        }
+
+        function vgateSlowNextJob() {
+            const obdJobs = VGATE_SLOW_OBD_POLL.length;
+            if (VGATE.protocolMode !== 'TP20') {
+                return { type: 'obd', item: VGATE_SLOW_OBD_POLL[VGATE_SLOW_STATE.jobIndex++ % obdJobs] };
             }
+            const tpJobs = VGATE_SLOW_TP20_GROUPS.length;
+            const total = tpJobs + obdJobs;
+            const idx = VGATE_SLOW_STATE.jobIndex++ % total;
+            if (idx < tpJobs) return { type: 'tp20', group: VGATE_SLOW_TP20_GROUPS[idx] };
+            return { type: 'obd', item: VGATE_SLOW_OBD_POLL[idx - tpJobs] };
+        }
+
+        async function vgateSlowPollOnce(session) {
+            if (!(await vgateWaitBusIdle(session, 1500))) return;
+            await vgateSlowClusterOilPoll(session);
+            if (!VGATE.connected || VGATE.session !== session) return;
+            await sleep(VGATE_FAST_INTERVAL_MS + 60);
+            if (!(await vgateWaitBusIdle(session, 1500))) return;
+            const job = vgateSlowNextJob();
+            try {
+                if (job.type === 'tp20') await vgateTp20Poll(session, job.group);
+                else if (job.type === 'obd') await vgateSlowObdPoll(session, job.item);
+            } catch (e) { /* urmatorul tick slow reincearca */ }
         }
 
         // Mode 09: returneaza hex-ul raspunsului fara prefixele "0:", "1:" (multi-frame) si fara "014" (lungime)
@@ -1421,7 +1504,7 @@
             return u;
         }
 
-        async function vgateTp20Poll(session) {
+        async function vgateTp20Poll(session, requestedGroup) {
             if (VGATE.protocolMode !== 'TP20' || !VGATE.connected || VGATE.session !== session) return;
             if (VGATE.busy || (VGATE_TP20.retryAt && Date.now() < VGATE_TP20.retryAt)) return;
             VGATE.busy = true;
@@ -1433,8 +1516,13 @@
                         return;
                     }
                 }
-                const block = VGATE_TP20_BLOCKS[VGATE_TP20.blockIndex % VGATE_TP20_BLOCKS.length];
-                VGATE_TP20.blockIndex = (VGATE_TP20.blockIndex + 1) % VGATE_TP20_BLOCKS.length;
+                let block;
+                if (requestedGroup !== undefined && requestedGroup !== null) {
+                    block = VGATE_TP20_BLOCKS.find(b => b.group === requestedGroup) || { group: requestedGroup, name: 'Grup ' + vgateHex2(requestedGroup) };
+                } else {
+                    block = VGATE_TP20_BLOCKS[VGATE_TP20.blockIndex % VGATE_TP20_BLOCKS.length];
+                    VGATE_TP20.blockIndex = (VGATE_TP20.blockIndex + 1) % VGATE_TP20_BLOCKS.length;
+                }
                 const kwp = await vgateTp20Request(session, '21' + vgateHex2(block.group));
                 if (VGATE.session !== session || !kwp) return;
                 if (kwp[0] === 0x7F) {
@@ -1526,11 +1614,19 @@
             el.style.display = parts.length ? '' : 'none';
         }
 
-        async function vgatePollLoop(session) {
+        async function vgateFastPollLoop(session) {
             while (VGATE.connected && VGATE.session === session) {
                 const t0 = Date.now();
-                if (!VGATE.busy) await vgatePollOnce(session);
-                await new Promise(r => setTimeout(r, Math.max(0, 1000 - (Date.now() - t0))));
+                try { await vgateFastPollOnce(session); } catch (e) { /* reincearca la urmatorul tick */ }
+                await sleep(Math.max(0, VGATE_FAST_INTERVAL_MS - (Date.now() - t0)));
+            }
+        }
+
+        async function vgateSlowPollLoop(session) {
+            while (VGATE.connected && VGATE.session === session) {
+                const t0 = Date.now();
+                try { await vgateSlowPollOnce(session); } catch (e) { /* reincearca la urmatorul tick */ }
+                await sleep(Math.max(0, VGATE_SLOW_INTERVAL_MS - (Date.now() - t0)));
             }
         }
 
@@ -1929,7 +2025,34 @@
         }
 
         function updateUI(d) {
-            lastDataAt = Date.now();            if (d.mode) {
+            lastDataAt = Date.now();
+            const ui = {};
+            for (const k in d) {
+                if (!Object.prototype.hasOwnProperty.call(d, k)) continue;
+                const v = d[k];
+                if (vgateUiValueValid(v)) {
+                    VGATE_UI_STATE[k] = v;
+                    ui[k] = v;
+                } else if (k in VGATE_UI_STATE) {
+                    ui[k] = VGATE_UI_STATE[k];
+                } else {
+                    ui[k] = v;
+                }
+            }
+            if (('oilLevel' in ui) || ('oilTemp' in ui)) {
+                if (!('oilLevel' in ui) && VGATE_UI_STATE.oilLevel !== undefined) ui.oilLevel = VGATE_UI_STATE.oilLevel;
+                if (!('oilTemp' in ui) && VGATE_UI_STATE.oilTemp !== undefined) ui.oilTemp = VGATE_UI_STATE.oilTemp;
+            }
+            if (('boostAct' in ui) || ('boostReq' in ui)) {
+                if (!('boostAct' in ui) && VGATE_UI_STATE.boostAct !== undefined) ui.boostAct = VGATE_UI_STATE.boostAct;
+                if (!('boostReq' in ui) && VGATE_UI_STATE.boostReq !== undefined) ui.boostReq = VGATE_UI_STATE.boostReq;
+            }
+            if (('mafReq' in ui) || ('mafAct' in ui)) {
+                if (!('mafReq' in ui) && VGATE_UI_STATE.mafReq !== undefined) ui.mafReq = VGATE_UI_STATE.mafReq;
+                if (!('mafAct' in ui) && VGATE_UI_STATE.mafAct !== undefined) ui.mafAct = VGATE_UI_STATE.mafAct;
+            }
+            d = ui;
+            if (d.mode) {
                 document.getElementById('lbl-mode').innerText = d.mode;
                 document.getElementById('btn-tp20').classList.toggle('active', d.mode === 'TP20');
                 document.getElementById('btn-kwp').classList.toggle('active', d.mode === 'KWP1281');
