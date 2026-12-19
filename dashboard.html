@@ -253,7 +253,10 @@
             #tab-crystal > .dashboard-grid { flex: none; height: auto; min-height: 0; grid-template-rows: auto auto; overflow: visible; }
             #tab-crystal .glass-card { overflow: visible; }
             .cluster { gap: 4px; justify-content: flex-start; }
-            .dial, .dial.cool { width: clamp(84px, min(18vw, 22vh), 170px); }
+            .dial, .dial.cool { width: clamp(110px, min(24vw, 32vh), 210px); }
+            .dial-readout { bottom: 6%; transform: translateX(-50%) scale(0.88); }
+            .dial-value { font-size: clamp(1.35rem, 4.4vh, 2.1rem); }
+            .tach .dial-value { font-size: clamp(1.6rem, 4.8vh, 2.4rem); }
             .dials-row { display: flex; justify-content: space-around; align-items: center; gap: clamp(8px, 2vw, 28px); }
             .center-col { gap: 2px; }
             .center-metrics { gap: 2px; }
@@ -268,10 +271,14 @@
             .protocol-row .btn { padding: 6px 8px; font-size: 0.72rem; }
         }
         @media (min-width: 700px) and (orientation: landscape) {
-            .dial, .dial.cool { width: clamp(190px, 26vh, 210px); }
-            .dial-value { font-size: clamp(1.4rem, 3.4vh, 1.8rem); }
-            .tach .dial-value { font-size: clamp(1.5rem, 3.8vh, 2rem); }
-            .dial-unit { font-size: 0.62rem; }
+            .dials-row { gap: clamp(12px, 2.5vw, 40px); }
+            .center-col { min-width: 132px; }
+            .center-metrics .pill { padding: 4px 10px; font-size: clamp(0.62rem, 1.25vw, 0.78rem); }
+            .dial, .dial.cool { width: clamp(160px, min(34vw, 38vh), 360px); }
+            .dial-readout { bottom: 6%; transform: translateX(-50%) scale(0.92); }
+            .dial-value { font-size: clamp(1.7rem, 4.8vh, 2.8rem); }
+            .tach .dial-value { font-size: clamp(2rem, 5.2vh, 3.1rem); }
+            .dial-unit { font-size: 0.7rem; }
         }
     </style>
 </head>
@@ -1261,9 +1268,8 @@
             if (!VGATE.connected || VGATE.session !== session || !VGATE_TP20.txId) return false;
             await vgateAt('ATPB C0 01', 1200);
             await vgateAt('ATSPB', 1500);
-            await vgateAt('ATCAF0', 1000);
-            await vgateAt('ATSH ' + vgateHex3(VGATE_TP20.txId), 1000);
-            await vgateAt('ATCRA ' + vgateHex3(VGATE_TP20.rxId), 1000);
+            const filterOk = await vgateTp20ApplyFilter(session, VGATE_TP20.txId, VGATE_TP20.rxId);
+            if (!filterOk) return false;
             await vgateAt('ATST 64', 1000);
             VGATE_TP20.raw = true;
             return VGATE.connected && VGATE.session === session;
@@ -1310,6 +1316,22 @@
             return data;
         }
 
+        async function vgateTp20ApplyFilter(session, txId, rxId) {
+            const steps = [
+                'ATCAF0',
+                'ATSH ' + vgateHex3(txId),
+                'ATCRA ' + vgateHex3(rxId)
+            ];
+            for (const cmd of steps) {
+                const r = await vgateAt(cmd, 1200);
+                if (!VGATE.connected || VGATE.session !== session) return false;
+                const ok = /\bOK\b/i.test(r);
+                vgateUdsLog('TP20 filtru >> ' + cmd + ' -> ' + (ok ? 'OK' : (r || 'NO RESPONSE')));
+                if (!ok) throw new Error('filtru TP20 esuat: ' + cmd);
+            }
+            return true;
+        }
+
         async function vgateTp20Open(session) {
             if (VGATE_TP20.open) return true;
             if (!VGATE.connected || VGATE.session !== session) return false;
@@ -1340,8 +1362,8 @@
                 VGATE_TP20.txId = txId;
                 VGATE_TP20.seq = 0;
                 VGATE_TP20.got4B = false;
-                await vgateAt('ATSH ' + vgateHex3(txId), 1200);
-                await vgateAt('ATCRA ' + vgateHex3(rxId), 1200);
+                const filterOk = await vgateTp20ApplyFilter(session, txId, rxId);
+                if (!filterOk || VGATE.session !== session) return false;
                 vgateUdsLog('TP20 canal tx=' + vgateHex3(txId) + ' rx=' + vgateHex3(rxId));
                 vgateUdsLog('TP20 timing >> A00F8AFF32FF');
                 const timingResp = await vgateSend('A00F8AFF32FF', 2000);
