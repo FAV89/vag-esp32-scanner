@@ -280,6 +280,20 @@
             .tach .dial-value { font-size: clamp(2rem, 5.2vh, 3.1rem); }
             .dial-unit { font-size: 0.7rem; }
         }
+        .version-badge {
+            position: fixed;
+            right: 6px;
+            bottom: 6px;
+            z-index: 9999;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(5, 9, 16, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: rgba(214, 235, 255, 0.42);
+            font: 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            pointer-events: none;
+            user-select: none;
+        }
     </style>
 </head>
 <body>
@@ -1927,9 +1941,53 @@
             if (btn) btn.classList.add('active');
         }
 
+        let vgateWakeLock = null;
+        let vgateWakeLockPending = false;
+
+        async function requestVgateWakeLock() {
+            if (!document.fullscreenElement) return;
+            if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+            if (vgateWakeLock || vgateWakeLockPending) return;
+            vgateWakeLockPending = true;
+            try {
+                const lock = await navigator.wakeLock.request('screen');
+                if (!document.fullscreenElement) {
+                    try { await lock.release(); } catch (e) {}
+                    return;
+                }
+                vgateWakeLock = lock;
+                if (lock && lock.addEventListener) {
+                    lock.addEventListener('release', () => {
+                        if (vgateWakeLock === lock) vgateWakeLock = null;
+                    });
+                }
+            } catch (e) {
+                vgateWakeLock = null;
+            } finally {
+                vgateWakeLockPending = false;
+            }
+        }
+
+        async function releaseVgateWakeLock() {
+            const lock = vgateWakeLock;
+            vgateWakeLock = null;
+            if (!lock) return;
+            try { await lock.release(); } catch (e) {}
+        }
+
+        function syncVgateWakeLock() {
+            if (document.fullscreenElement) requestVgateWakeLock();
+            else releaseVgateWakeLock();
+        }
+
+        document.addEventListener('fullscreenchange', syncVgateWakeLock);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && document.fullscreenElement) requestVgateWakeLock();
+        });
+
         function toggleFullscreen() {
             if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(err => {});
+                document.documentElement.requestFullscreen().then(() => requestVgateWakeLock()).catch(err => {});
             } else {
                 if (document.exitFullscreen) document.exitFullscreen();
             }
@@ -2336,5 +2394,6 @@
         }
     </script>
 
+    <div class="version-badge" aria-hidden="true">v0.0.1</div>
 </body>
 </html>
