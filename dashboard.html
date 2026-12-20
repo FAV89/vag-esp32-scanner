@@ -1268,6 +1268,8 @@
             if (!VGATE.connected || VGATE.session !== session || !VGATE_TP20.txId) return false;
             await vgateAt('ATPB C0 01', 1200);
             await vgateAt('ATSPB', 1500);
+            await vgateAt('ATV1', 1200);
+            await vgateAt('ATAL', 1200);
             const filterOk = await vgateTp20ApplyFilter(session, VGATE_TP20.txId, VGATE_TP20.rxId);
             if (!filterOk) return false;
             await vgateAt('ATST 64', 1000);
@@ -1341,6 +1343,8 @@
                 await vgateAt('ATPB C0 01', 1500);
                 await vgateAt('ATSPB', 1500);
                 await vgateAt('ATCAF0', 1200);
+                await vgateAt('ATV1', 1200);
+                await vgateAt('ATAL', 1200);
                 await vgateAt('ATSH 200', 1200);
                 await vgateAt('ATCRA 201', 1200);
                 await vgateAt('ATST 0A', 1000);
