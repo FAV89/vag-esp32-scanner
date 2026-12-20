@@ -1343,8 +1343,9 @@
                 await vgateAt('ATCAF0', 1200);
                 await vgateAt('ATSH 200', 1200);
                 await vgateAt('ATCRA 201', 1200);
-                await vgateAt('ATST 64', 1000);
+                await vgateAt('ATST 0A', 1000);
                 VGATE_TP20.raw = true;
+                const setupStarted = Date.now();
                 vgateUdsLog('TP20 setup >> 01C00010000301');
                 const setupResp = await vgateSend('01C00010000301', 2500);
                 if (VGATE.session !== session) return false;
@@ -1365,12 +1366,13 @@
                 const filterOk = await vgateTp20ApplyFilter(session, txId, rxId);
                 if (!filterOk || VGATE.session !== session) return false;
                 vgateUdsLog('TP20 canal tx=' + vgateHex3(txId) + ' rx=' + vgateHex3(rxId));
-                vgateUdsLog('TP20 timing >> A00F8AFF32FF');
+                vgateUdsLog('TP20 timing >> A00F8AFF32FF (+' + (Date.now() - setupStarted) + 'ms)');
                 const timingResp = await vgateSend('A00F8AFF32FF', 2000);
                 if (VGATE.session !== session) return false;
                 const tf = vgateTp20ParseFrames(timingResp);
                 vgateUdsLog('TP20 timing << ' + (tf.length ? tf.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(timingResp)));
                 if (!tf.some(f => f[0] === 0xA1)) throw new Error('fara raspuns A1');
+                await vgateAt('ATST 64', 1000);
                 VGATE_TP20.open = true;
                 const start = await vgateTp20Exchange(session, [0x10, 0x89]);
                 if (!start || start[0] !== 0x50 || start[1] !== 0x89) throw new Error('start sesiune KWP esuat');
