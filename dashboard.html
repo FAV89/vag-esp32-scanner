@@ -209,6 +209,50 @@
 
         .chart-wrap { flex: 1; min-height: 70px; width: 100%; position: relative; margin-bottom: 8px; }
         .chart-wrap canvas { width: 100%; height: 100%; display: block; }
+        .perf-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; }
+        .perf-col { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 14px; background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.06); }
+        .perf-col-title { font-size: 0.62rem; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-muted); }
+        .boost-gauge { position: relative; width: min(100%, clamp(160px, 26vh, 260px)); aspect-ratio: 1 / 1; }
+        .boost-svg { width: 100%; height: 100%; }
+        .boost-readout { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; line-height: 1; }
+        .boost-value { font-size: clamp(1.35rem, 4.6vh, 2.2rem); font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 16px var(--glow-color); }
+        .boost-unit { font-size: 0.58rem; letter-spacing: 1.8px; text-transform: uppercase; color: var(--accent-secondary); margin-top: 2px; }
+        .boost-gauge.overboost .boost-arc { stroke: var(--rose-alert); filter: drop-shadow(0 0 10px rgba(255, 42, 95, 0.9)); }
+        .boost-gauge.overboost .boost-value { color: var(--rose-alert); }
+        .boost-tick-label { font-size: 10px; }
+        .perf-peak { display: flex; align-items: center; gap: 5px; font-size: 0.6rem; color: var(--text-muted); letter-spacing: 0.8px; }
+        .perf-peak b { color: #fff; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+        .perf-mini-btn { padding: 2px 6px; font-size: 0.56rem; line-height: 1.2; }
+        .dsg-letters { display: flex; gap: clamp(4px, 1.2vw, 10px); align-items: center; justify-content: center; }
+        .dsg-letters span { width: clamp(24px, 4.6vw, 34px); height: clamp(24px, 4.6vw, 34px); display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 800; font-size: clamp(0.72rem, 2vw, 0.95rem); color: rgba(214, 235, 255, 0.35); background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); transition: all 0.22s; }
+        .dsg-letters span.active { color: #031018; background: var(--accent-primary); border-color: var(--accent-primary); box-shadow: 0 0 16px var(--glow-color); }
+        .dsg-gear { font-size: clamp(2.2rem, 7vh, 3.6rem); font-weight: 800; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -1px; text-shadow: 0 0 20px var(--glow-color); }
+        .dsg-source { font-size: 0.55rem; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-muted); }
+        .accel-box { width: 100%; display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+        .accel-row { display: flex; align-items: baseline; gap: 6px; padding: 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); }
+        .accel-row span:first-child { flex: 1; font-size: 0.58rem; letter-spacing: 0.6px; color: var(--text-muted); }
+        .accel-row b { font-size: clamp(0.95rem, 2.4vh, 1.25rem); color: #fff; font-variant-numeric: tabular-nums; }
+        .accel-row .accel-unit { flex: 0; color: var(--accent-secondary); font-size: 0.56rem; }
+        .dpf-ring-wrap { position: relative; width: clamp(150px, 25vh, 240px); aspect-ratio: 1 / 1; }
+        .dpf-svg { width: 100%; height: 100%; display: block; }
+        .dpf-track { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 10; }
+        .dpf-ring { fill: none; stroke: #22c55e; stroke-width: 10; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 0.85, 0.25, 1), stroke 0.3s ease, filter 0.3s ease; filter: drop-shadow(0 0 7px rgba(34, 197, 94, 0.55)); }
+        .dpf-ring.warn { stroke: #f59e0b; filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.65)); }
+        .dpf-ring.high { stroke: #ff2a5f; filter: drop-shadow(0 0 9px rgba(255, 42, 95, 0.75)); }
+        .dpf-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; line-height: 1; }
+        .dpf-grams { font-size: clamp(1.2rem, 4vh, 2.1rem); font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 16px var(--glow-color); }
+        .dpf-pct { margin-top: 4px; font-size: clamp(0.68rem, 1.8vh, 0.9rem); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .perf-compat { display: none; }
+        @media (min-width: 700px) and (orientation: landscape) {
+            .perf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-height: 600px) and (orientation: landscape) {
+            .perf-grid { gap: 8px; }
+            .perf-col { padding: 4px 4px; gap: 4px; }
+            .boost-gauge { width: clamp(120px, 24vh, 190px); }
+            .dpf-ring-wrap { width: clamp(120px, 24vh, 190px); }
+            .dsg-gear { font-size: clamp(1.8rem, 6vh, 2.6rem); }
+        }
 
         .tab-section { padding: 12px 16px; max-width: 1150px; overflow-y: auto; }
         #tab-crystal { max-width: none; padding: 10px 14px 12px; }
@@ -445,22 +489,66 @@
                 </div>
             </div>
 
-            <!-- Card 2: Live Canvas Chart & Quick Metrics -->
+            <!-- Card 2: Performance Panel (Turbo Boost / DSG / DPF) -->
             <div class="glass-card" draggable="true" data-card-id="card-chart">
-                <div class="card-title"><span>Grafic Turbo & DPF Live</span> <span style="display:flex;align-items:center;gap:6px;"><span id="lbl-mode">TP20</span><button class="btn btn-mini" onclick="downloadCsv()" title="Descarcă istoricul live CSV">⬇ CSV</button></span></div>
-                <div class="chart-wrap">
-                    <canvas id="liveChart"></canvas>
+                <div class="card-title"><span>Performanță Turbo · DSG · DPF</span> <span style="display:flex;align-items:center;gap:6px;"><span id="lbl-mode">TP20</span><button class="btn btn-mini" onclick="downloadCsv()" title="Descarcă istoricul live CSV">⬇ CSV</button></span></div>
+                <div class="perf-grid">
+                    <section class="perf-col perf-boost">
+                        <div class="perf-col-title">Turbo Boost</div>
+                        <div class="boost-gauge" id="boost-dial">
+                            <svg viewBox="0 0 240 240" class="dial-svg boost-svg" aria-hidden="true">
+                                <circle cx="120" cy="120" r="104" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                                <path class="gauge-track" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
+                                <path id="boost-arc" class="gauge-progress boost-arc" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
+                                <g id="boost-ticks"></g>
+                                <g id="boost-needle" class="needle" style="transform: rotate(225deg);">
+                                    <line x1="120" y1="132" x2="120" y2="44" class="needle-blade"/>
+                                    <line x1="120" y1="50" x2="120" y2="42" class="needle-tip"/>
+                                </g>
+                                <circle cx="120" cy="120" r="13" class="needle-cap-outer"/>
+                                <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
+                            </svg>
+                            <div class="boost-readout">
+                                <div class="boost-value" id="perf-boost-value">--</div>
+                                <div class="boost-unit">bar</div>
+                            </div>
+                        </div>
+                        <div class="perf-peak"><span>PEAK</span><b id="perf-boost-peak">--</b><span>bar</span><button class="btn btn-mini perf-mini-btn" onclick="resetBoostPeak()" title="Reset peak">↺</button></div>
+                        <span id="gval-turbo" class="perf-compat">--</span>
+                    </section>
+                    <section class="perf-col perf-dsg">
+                        <div class="perf-col-title">Cutie DSG</div>
+                        <div class="dsg-letters" id="dsg-letters">
+                            <span data-dsg-mode="P">P</span>
+                            <span data-dsg-mode="R">R</span>
+                            <span data-dsg-mode="N">N</span>
+                            <span data-dsg-mode="D">D</span>
+                            <span data-dsg-mode="S">S</span>
+                        </div>
+                        <div class="dsg-gear" id="perf-dsg-gear">P</div>
+                        <div class="dsg-source" id="perf-dsg-source">TCM</div>
+                        <div class="accel-box">
+                            <div class="accel-row"><span>0-50 km/h</span><b id="perf-accel-50">--</b><span class="accel-unit">s</span></div>
+                            <div class="accel-row"><span>0-100 km/h</span><b id="perf-accel-100">--</b><span class="accel-unit">s</span></div>
+                            <button class="btn btn-mini perf-mini-btn" onclick="resetAccelTimer()">Reset</button>
+                        </div>
+                    </section>
+                    <section class="perf-col perf-dpf">
+                        <div class="perf-col-title">Saturație DPF</div>
+                        <div class="dpf-ring-wrap">
+                            <svg viewBox="0 0 160 160" class="dpf-svg" aria-hidden="true">
+                                <circle class="dpf-track" cx="80" cy="80" r="62"/>
+                                <circle id="perf-dpf-ring" class="dpf-ring" cx="80" cy="80" r="62" pathLength="100"/>
+                            </svg>
+                            <div class="dpf-center">
+                                <div class="dpf-grams" id="perf-dpf-grams">--</div>
+                                <div class="dpf-pct" id="perf-dpf-pct">--</div>
+                            </div>
+                        </div>
+                        <span id="gval-dpf" class="perf-compat">--</span>
+                    </section>
                 </div>
-                <div class="metrics-row" style="margin-bottom: 0;">
-                    <div class="metric-box">
-                        <span class="metric-label">Turbo (mbar)</span>
-                        <div><span class="metric-value" id="gval-turbo">--</span></div>
-                    </div>
-                    <div class="metric-box">
-                        <span class="metric-label">Saturație DPF</span>
-                        <div><span class="metric-value" id="gval-dpf">--</span></div>
-                    </div>
-                </div>
+                <div class="chart-wrap" style="display:none;"><canvas id="liveChart"></canvas></div>
             </div>
 
         </div>
@@ -676,6 +764,28 @@
         // OBD2 BLE (Web Bluetooth): dongle generic (Vgate, ELM327, Konnwei, Viecar, OBDLink, HM-10, ESP32), fara ESP32
         const VGATE = { device: null, rx: null, tx: null, connected: false, connecting: false, busy: false, session: 0, buffer: '', lastRx: 0, chain: Promise.resolve(), adapterId: '', protocolMode: 'TP20' };
         const VGATE_UI_STATE = Object.create(null);
+        const VGATE_TCM = { online: false, lastAt: 0, modeCode: null, gearCode: null };
+        const VGATE_PERF = {
+            peakBoost: null,
+            dsgMode: null,
+            dsgGear: null,
+            dsgSource: 'fallback',
+            speed: null,
+            rpm: null,
+            soot: null,
+            mass: null,
+            accel: { armed: false, running: false, startAt: 0, t50: null, t100: null }
+        };
+        const VGATE_PERF_DPF_FULL_G = 24;
+        const VGATE_DSG_MODES = ['P', 'R', 'N', 'D', 'S', 'M'];
+        const VGATE_DSG6_GEARS = [
+            { gear: 1, ratio: 3.461, final: 4.059 },
+            { gear: 2, ratio: 2.050, final: 4.059 },
+            { gear: 3, ratio: 1.300, final: 4.059 },
+            { gear: 4, ratio: 0.881, final: 4.059 },
+            { gear: 5, ratio: 0.910, final: 3.136 },
+            { gear: 6, ratio: 0.756, final: 3.136 }
+        ].map(g => ({ ...g, rpmPerKmh: g.ratio * g.final * 1000 / (2.0 * 60) }));
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
         function vgateUiValueValid(v) {
@@ -690,15 +800,32 @@
 
         function vgateResetUiState() {
             for (const k in VGATE_UI_STATE) delete VGATE_UI_STATE[k];
-            const ids = ['c-rpm', 'c-coolant', 'c-oilTemp', 'c-oilLevel', 'c-speed', 'c-load', 'c-maf', 'c-intakeTemp', 'c-battery', 'gval-turbo', 'gval-dpf', 'e-injQty', 'e-maf', 'e-egr', 'e-torsion', 'e-fuelTemp', 'e-intakeTemp', 'e-boost', 'e-n75', 'e-battery', 'e-oil', 'i-inj1', 'i-inj2', 'i-inj3', 'i-inj4', 'i-dpfDiff', 'i-dpfTemp', 'i-soot', 'i-ash', 'dtc-readiness', 'dtc-freeze'];
+            const ids = ['c-rpm', 'c-coolant', 'c-oilTemp', 'c-oilLevel', 'c-speed', 'c-load', 'c-maf', 'c-intakeTemp', 'c-battery', 'gval-turbo', 'gval-dpf', 'perf-boost-value', 'perf-boost-peak', 'perf-dsg-gear', 'perf-dsg-source', 'perf-accel-50', 'perf-accel-100', 'perf-dpf-grams', 'perf-dpf-pct', 'e-injQty', 'e-maf', 'e-egr', 'e-torsion', 'e-fuelTemp', 'e-intakeTemp', 'e-boost', 'e-n75', 'e-battery', 'e-oil', 'i-inj1', 'i-inj2', 'i-inj3', 'i-inj4', 'i-dpfDiff', 'i-dpfTemp', 'i-soot', 'i-ash', 'dtc-readiness', 'dtc-freeze'];
             for (const id of ids) {
                 const el = document.getElementById(id);
                 if (el) el.innerText = '--';
             }
             const pill = document.getElementById('pill-battery');
             if (pill) pill.classList.remove('warn');
+            VGATE_TCM.online = false;
+            VGATE_TCM.lastAt = 0;
+            VGATE_TCM.modeCode = null;
+            VGATE_TCM.gearCode = null;
+            VGATE_PERF.peakBoost = null;
+            VGATE_PERF.dsgMode = null;
+            VGATE_PERF.dsgGear = null;
+            VGATE_PERF.dsgSource = 'fallback';
+            VGATE_PERF.speed = null;
+            VGATE_PERF.rpm = null;
+            VGATE_PERF.soot = null;
+            VGATE_PERF.mass = null;
+            VGATE_PERF.accel = { armed: false, running: false, startAt: 0, t50: null, t100: null };
             setRpmGauge(0);
             setCoolantGauge(50);
+            setBoostGauge(null);
+            setDpfRing(null, null);
+            vgateRenderDsg();
+            vgateRenderAccel();
             lastLiveSample = {};
         }
         // Servicii permise la requestDevice (Web Bluetooth acceseaza doar serviciile listate aici)
@@ -741,7 +868,7 @@
             { key: 'battery', cmd: 'ATRV', fn: r => { let m = r.match(/(\d+(?:\.\d+)?)\s*V/); return m ? parseFloat(m[1]) : null; } }
         ];
         const VGATE_SLOW_TP20_GROUPS = [0x01, 0x03, 0x07, 0x4B, 0x43, 0x44, 0x0B];
-        const VGATE_SLOW_STATE = { jobIndex: 0 };
+        const VGATE_SLOW_STATE = { jobIndex: 0, tick: 0 };
         const VGATE_FAST_INTERVAL_MS = 180;
         const VGATE_SLOW_INTERVAL_MS = 7000;
 
@@ -951,6 +1078,29 @@
             if (Object.keys(clu).length) updateUI(clu);
         }
 
+        async function vgateSlowTcmPoll(session) {
+            if (!VGATE.connected || VGATE.session !== session || VGATE.busy) return;
+            try {
+                const tcm = await vgateUdsReadGroup(session, VGATE_UDS_GROUPS.tcm, VGATE_UDS_TCM);
+                if (VGATE.session !== session) return;
+                if (Object.keys(tcm).length) {
+                    VGATE_TCM.online = true;
+                    VGATE_TCM.lastAt = Date.now();
+                    if (tcm.dsgModeCode !== undefined) VGATE_TCM.modeCode = tcm.dsgModeCode;
+                    if (tcm.dsgGearCode !== undefined) VGATE_TCM.gearCode = tcm.dsgGearCode;
+                    const u = { dsgSource: 'tcm' };
+                    if (VGATE_TCM.modeCode !== null) u.dsgModeCode = VGATE_TCM.modeCode;
+                    if (VGATE_TCM.gearCode !== null) u.dsgGearCode = VGATE_TCM.gearCode;
+                    updateUI(u);
+                } else {
+                    VGATE_TCM.online = false;
+                    updateUI({ dsgSource: 'fallback' });
+                }
+            } catch (e) {
+                VGATE_TCM.online = false;
+            }
+        }
+
         async function vgateSlowRestoreObdBus(session) {
             if (!VGATE.connected || VGATE.session !== session) return false;
             try {
@@ -992,6 +1142,11 @@
             if (!(await vgateWaitBusIdle(session, 1500))) return;
             await vgateSlowClusterOilPoll(session);
             if (!VGATE.connected || VGATE.session !== session) return;
+            VGATE_SLOW_STATE.tick++;
+            if (VGATE_SLOW_STATE.tick % 2 === 0) {
+                await vgateSlowTcmPoll(session);
+                if (!VGATE.connected || VGATE.session !== session) return;
+            }
             await vgateSlowObdBatch(session);
             if (!VGATE.connected || VGATE.session !== session) return;
             await sleep(VGATE_FAST_INTERVAL_MS + 60);
@@ -1037,7 +1192,8 @@
         const VGATE_UDS_DPF_FULL_G = 24;
         const VGATE_UDS_GROUPS = {
             engine: { tx: '7E0', rx: '7E8', label: 'ENG' },
-            cluster: { tx: '714', rx: '77E', label: 'CLU' }
+            cluster: { tx: '714', rx: '77E', label: 'CLU' },
+            tcm: { tx: '7E1', rx: '7E9', label: 'TCM' }
         };
 
         function vgateUdsFmt(resp) {
@@ -1129,6 +1285,11 @@
             { did: '2203', key: 'odometerKm', name: 'Odometer', unit: 'km', decode: b => udsPlausible(uds24(b), 0, 9999999) },
             { did: '224B', key: 'oilWearKm', name: 'Uzura termica ulei', unit: 'km', decode: b => b.length < 2 ? null : udsPlausible(uds16(b), 0, 1000000) },
             { did: '2299', key: 'avgCons', name: 'Consum mediu', unit: 'l/100km', decode: b => b.length < 2 ? null : udsPlausible(uds16(b) / 10, 0, 60) }
+        ];
+
+        const VGATE_UDS_TCM = [
+            { did: '3815', key: 'dsgModeCode', name: 'DSG mod', unit: '', decode: b => b.length < 1 ? null : udsPlausible(b[0], 0, 5) },
+            { did: '3816', key: 'dsgGearCode', name: 'DSG treapta', unit: '', decode: b => b.length < 1 ? null : udsPlausible(b[0], 0, 15) }
         ];
 
         const VGATE_UDS_EXTRA_DIDS = [
@@ -2059,6 +2220,25 @@
                 }
                 cool.innerHTML = out;
             }
+            const boost = document.getElementById('boost-ticks');
+            if (boost) {
+                let out = '';
+                for (let i = 0; i <= 10; i++) {
+                    const v = -0.5 + i * 0.25;
+                    const ang = GAUGE_MIN_ANGLE + ((v + 0.5) / 2.5) * GAUGE_SWEEP;
+                    const major = i % 2 === 0;
+                    const r1 = major ? 70 : 79;
+                    const [x1, y1] = gaugePoint(r1, ang);
+                    const [x2, y2] = gaugePoint(85, ang);
+                    out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${major ? 'tick tick-major' : 'tick'}"/>`;
+                    if (major) {
+                        const [tx, ty] = gaugePoint(58, ang);
+                        const label = v === 0 ? '0' : (v > 0 ? '+' : '') + v.toFixed(1);
+                        out += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" class="tick-label boost-tick-label" text-anchor="middle" dominant-baseline="central">${label}</text>`;
+                    }
+                }
+                boost.innerHTML = out;
+            }
         }
         function setRpmGauge(v) {
             if (!isFinite(v)) return;
@@ -2197,6 +2377,8 @@
                 chartDataDpf.push(isFinite(soot) ? soot : 0);
             }
 
+            vgatePerfUpdate(d);
+
             if (d.oilTemp !== undefined) document.getElementById('c-oilTemp').innerText = d.oilTemp + '°C';
             if (d.oilLevel !== undefined) document.getElementById('c-oilLevel').innerText = d.oilLevel + ' mm';
             if (d.speed !== undefined) document.getElementById('c-speed').innerText = d.speed;
@@ -2256,6 +2438,229 @@
 
             drawChart();
             recordSample(d);
+        }
+
+        function formatBoostBar(v) {
+            const n = Number(v);
+            if (!isFinite(n)) return '--';
+            return (n >= 0 ? '+' : '') + n.toFixed(2);
+        }
+
+        function vgateMapToMbar(v) {
+            const n = Number(v);
+            if (!isFinite(n)) return null;
+            return n < 300 ? n * 10 : n;
+        }
+
+        function setBoostGauge(bar) {
+            const n = Number(bar);
+            const valEl = document.getElementById('perf-boost-value');
+            const needle = document.getElementById('boost-needle');
+            const arc = document.getElementById('boost-arc');
+            const dial = document.getElementById('boost-dial');
+            if (!isFinite(n)) {
+                if (valEl) valEl.innerText = '--';
+                if (needle) needle.style.transform = 'rotate(225deg)';
+                if (arc) arc.style.strokeDashoffset = '100';
+                if (dial) dial.classList.remove('overboost');
+                return;
+            }
+            const clamped = Math.max(-0.5, Math.min(2.0, n));
+            const pct = (clamped + 0.5) / 2.5;
+            if (needle) needle.style.transform = 'rotate(' + (225 + pct * 270) + 'deg)';
+            if (arc) arc.style.strokeDashoffset = String(100 * (1 - pct));
+            if (valEl) valEl.innerText = formatBoostBar(n);
+            if (dial) dial.classList.toggle('overboost', n > 1.6);
+        }
+
+        function resetBoostPeak() {
+            VGATE_PERF.peakBoost = null;
+            const el = document.getElementById('perf-boost-peak');
+            if (el) el.innerText = '--';
+        }
+
+        function vgateDsgModeFromCode(code) {
+            const n = Number(code);
+            if (!isFinite(n)) return null;
+            return VGATE_DSG_MODES[n] || null;
+        }
+
+        function vgateDsgGearFromCode(code) {
+            const n = Number(code);
+            if (!isFinite(n)) return null;
+            if (n === 0) return '';
+            if (n === 12) return 'R';
+            if (n >= 2 && n <= 7) return String(n - 1);
+            if (n >= 1 && n <= 6) return String(n);
+            return null;
+        }
+
+        function vgateDsgEstimate(speed, rpm) {
+            const v = Number(speed), r = Number(rpm);
+            if (!isFinite(v)) return null;
+            if (v <= 0) {
+                const mode = (isFinite(r) && r > 300) ? 'N' : 'P';
+                return { mode: mode, gear: mode, source: 'fallback' };
+            }
+            if (!isFinite(r) || r <= 0) return { mode: 'D', gear: '', source: 'fallback' };
+            const ratio = r / v;
+            let best = null, bestErr = Infinity;
+            for (const g of VGATE_DSG6_GEARS) {
+                const err = Math.abs(ratio - g.rpmPerKmh) / g.rpmPerKmh;
+                if (err < bestErr) { bestErr = err; best = g; }
+            }
+            if (best && bestErr <= 0.22) return { mode: 'D', gear: String(best.gear), source: 'fallback' };
+            return { mode: 'D', gear: '', source: 'fallback' };
+        }
+
+        function vgateRenderDsg() {
+            const mode = VGATE_PERF.dsgMode;
+            const gear = VGATE_PERF.dsgGear;
+            const source = VGATE_PERF.dsgSource;
+            const active = mode === 'M' ? 'S' : mode;
+            if (document.querySelectorAll) {
+                document.querySelectorAll('#dsg-letters [data-dsg-mode]').forEach(el => {
+                    el.classList.toggle('active', el.dataset.dsgMode === active);
+                });
+            }
+            let text = '--';
+            if (mode === 'P' || mode === 'R' || mode === 'N') text = mode;
+            else if (mode) {
+                if (gear === 'R') text = 'R';
+                else if (gear) text = mode + gear;
+                else text = mode;
+            } else if (gear) text = 'D' + gear;
+            const gearEl = document.getElementById('perf-dsg-gear');
+            if (gearEl) gearEl.innerText = text;
+            const sourceEl = document.getElementById('perf-dsg-source');
+            if (sourceEl) sourceEl.innerText = source === 'tcm' ? 'TCM' : 'ESTIMAT';
+        }
+
+        function setDpfRing(pct, grams) {
+            const ring = document.getElementById('perf-dpf-ring');
+            const pctEl = document.getElementById('perf-dpf-pct');
+            const gramsEl = document.getElementById('perf-dpf-grams');
+            const p = Number(pct);
+            const g = Number(grams);
+            const hasP = pct !== null && pct !== undefined && isFinite(p);
+            const hasG = grams !== null && grams !== undefined && isFinite(g);
+            const shownPct = hasP ? p : (hasG ? (g / VGATE_PERF_DPF_FULL_G) * 100 : null);
+            if (shownPct !== null) {
+                const clamped = Math.max(0, Math.min(100, shownPct));
+                if (ring) {
+                    ring.style.strokeDashoffset = String(100 - clamped);
+                    ring.classList.toggle('warn', clamped >= 50 && clamped <= 80);
+                    ring.classList.toggle('high', clamped > 80);
+                }
+                if (pctEl) pctEl.innerText = Math.round(clamped) + '%';
+            } else {
+                if (ring) {
+                    ring.style.strokeDashoffset = '100';
+                    ring.classList.remove('warn');
+                    ring.classList.remove('high');
+                }
+                if (pctEl) pctEl.innerText = '--';
+            }
+            const shownG = hasG ? g : (hasP ? p * 0.24 : null);
+            if (gramsEl) gramsEl.innerText = shownG !== null ? shownG.toFixed(1) + ' g' : '--';
+        }
+
+        function vgateRenderAccel(elapsed) {
+            const a = VGATE_PERF.accel;
+            const t = elapsed !== undefined ? elapsed : (a.running ? (Date.now() - a.startAt) / 1000 : null);
+            const e50 = document.getElementById('perf-accel-50');
+            const e100 = document.getElementById('perf-accel-100');
+            if (e50) e50.innerText = a.t50 !== null ? a.t50.toFixed(2) : (a.running && t !== null ? t.toFixed(2) : '--');
+            if (e100) e100.innerText = a.t100 !== null ? a.t100.toFixed(2) : (a.running && t !== null ? t.toFixed(2) : '--');
+        }
+
+        function vgateAccelUpdate(speed) {
+            const v = Number(speed);
+            if (!isFinite(v)) return;
+            const a = VGATE_PERF.accel;
+            if (v <= 0) {
+                if (a.running && a.t100 === null) { a.t50 = null; a.t100 = null; }
+                a.running = false;
+                a.armed = true;
+                vgateRenderAccel();
+                return;
+            }
+            if (a.armed) {
+                a.armed = false;
+                a.running = true;
+                a.startAt = Date.now();
+                a.t50 = null;
+                a.t100 = null;
+            }
+            if (!a.running) return;
+            const elapsed = (Date.now() - a.startAt) / 1000;
+            if (a.t50 === null && v >= 50) a.t50 = elapsed;
+            if (a.t100 === null && v >= 100) a.t100 = elapsed;
+            if (a.t50 !== null && a.t100 !== null) a.running = false;
+            vgateRenderAccel(elapsed);
+        }
+
+        function resetAccelTimer() {
+            const v = Number(VGATE_PERF.speed);
+            VGATE_PERF.accel = { armed: !isFinite(v) || v <= 0, running: false, startAt: 0, t50: null, t100: null };
+            vgateRenderAccel();
+        }
+
+        function vgateAccelTick() {
+            if (VGATE_PERF.accel.running) vgateRenderAccel();
+        }
+
+        function vgatePerfUpdate(d) {
+            const perf = VGATE_PERF;
+            if (d.speed !== undefined) {
+                const s = Number(d.speed);
+                if (isFinite(s)) perf.speed = s;
+            }
+            if (d.rpm !== undefined) {
+                const r = Number(d.rpm);
+                if (isFinite(r)) perf.rpm = r;
+            }
+            let boostBar = null;
+            if (d.map !== undefined) {
+                const mbar = vgateMapToMbar(d.map);
+                if (mbar !== null) boostBar = (mbar - 1000) / 1000;
+            } else if (d.boostAct !== undefined) {
+                const mbar = Number(d.boostAct);
+                if (isFinite(mbar)) boostBar = (mbar - 1000) / 1000;
+            }
+            if (boostBar !== null && isFinite(boostBar)) {
+                setBoostGauge(boostBar);
+                if (perf.peakBoost === null || boostBar > perf.peakBoost) {
+                    perf.peakBoost = boostBar;
+                    const peakEl = document.getElementById('perf-boost-peak');
+                    if (peakEl) peakEl.innerText = formatBoostBar(boostBar);
+                }
+            }
+            if (d.dsgModeCode !== undefined) perf.dsgMode = vgateDsgModeFromCode(d.dsgModeCode);
+            if (d.dsgGearCode !== undefined) perf.dsgGear = vgateDsgGearFromCode(d.dsgGearCode);
+            if (d.dsgSource !== undefined) perf.dsgSource = d.dsgSource === 'tcm' ? 'tcm' : 'fallback';
+            const tcmFresh = VGATE_TCM.online && (Date.now() - VGATE_TCM.lastAt < 20000);
+            if ((d.speed !== undefined || d.rpm !== undefined || d.dsgSource === 'fallback') && !(perf.dsgSource === 'tcm' && tcmFresh)) {
+                const est = vgateDsgEstimate(perf.speed, perf.rpm);
+                if (est) {
+                    perf.dsgMode = est.mode;
+                    perf.dsgGear = est.gear;
+                    perf.dsgSource = est.source;
+                }
+            }
+            vgateRenderDsg();
+            if (d.speed !== undefined) vgateAccelUpdate(d.speed);
+            else if (perf.accel.running) vgateRenderAccel();
+            const hasSoot = d.soot !== undefined && isFinite(Number(d.soot));
+            const massField = d.sootMass !== undefined ? d.sootMass : (d.dpfSootMass !== undefined ? d.dpfSootMass : d.dpfMass);
+            const hasMass = massField !== undefined && isFinite(Number(massField));
+            if (hasSoot || hasMass) {
+                if (hasSoot) perf.soot = Number(d.soot);
+                if (hasMass) perf.mass = Number(massField);
+                const pct = perf.soot !== null ? perf.soot : (perf.mass !== null ? (perf.mass / VGATE_PERF_DPF_FULL_G) * 100 : null);
+                const grams = perf.mass !== null ? perf.mass : (perf.soot !== null ? perf.soot * 0.24 : null);
+                setDpfRing(pct, grams);
+            }
         }
 
         // HTML5 Canvas Live Chart
@@ -2329,6 +2734,11 @@
             buildGauges();
             playStartupSweep();
             initProfile();
+            setBoostGauge(null);
+            setDpfRing(null, null);
+            vgateRenderDsg();
+            vgateRenderAccel();
+            setInterval(vgateAccelTick, 100);
             const savedOtaToken = localStorage.getItem('vag_ota_token');
             if (savedOtaToken) { const ot = document.getElementById('otaToken'); if (ot) ot.value = savedOtaToken; }
             initDragAndDrop();
