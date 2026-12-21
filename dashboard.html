@@ -239,6 +239,9 @@
         .dpf-ring { fill: none; stroke: #22c55e; stroke-width: 10; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 0.85, 0.25, 1), stroke 0.3s ease, filter 0.3s ease; filter: drop-shadow(0 0 7px rgba(34, 197, 94, 0.55)); }
         .dpf-ring.warn { stroke: #f59e0b; filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.65)); }
         .dpf-ring.high { stroke: #ff2a5f; filter: drop-shadow(0 0 9px rgba(255, 42, 95, 0.75)); }
+        .dpf-ring.empty { stroke: rgba(148, 163, 184, 0.35); filter: none; }
+        .dpf-ring-wrap.is-empty .dpf-track { stroke: rgba(148, 163, 184, 0.22); }
+        .dpf-ring-wrap.is-empty .dpf-grams, .dpf-ring-wrap.is-empty .dpf-pct { color: rgba(214, 235, 255, 0.55); }
         .dpf-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; line-height: 1; }
         .dpf-grams { font-size: clamp(1.2rem, 4vh, 2.1rem); font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 16px var(--glow-color); }
         .dpf-pct { margin-top: 4px; font-size: clamp(0.68rem, 1.8vh, 0.9rem); color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -416,24 +419,40 @@
             #tab-crystal .card-title { margin-bottom: 3px; font-size: 0.6rem; }
             .cluster { gap: 2px; }
             .dials-row { gap: clamp(8px, 2.2vw, 30px); }
-            .dial, .dial.cool { width: clamp(104px, min(24vw, 30vh), 250px); }
-            .center-col { min-width: 120px; gap: 2px; }
+            .dial, .dial.cool { width: clamp(130px, min(26vw, 36vh), 320px); }
+            .center-col { min-width: 150px; gap: 2px; }
             .speed-value { font-size: clamp(1.35rem, 5.6vh, 2.6rem); }
-            .center-metrics { gap: 2px; }
-            .center-metrics .pill { padding: 2px 8px; font-size: clamp(0.72rem, 1.4vw, 0.92rem); }
-            .cockpit-params { margin-top: 2px; gap: 4px; }
-            .cockpit-params .metric-box { padding: 3px 7px; }
-            .cockpit-params .metric-label { font-size: 0.54rem; }
-            .cockpit-params .metric-value { font-size: clamp(0.98rem, 2.4vh, 1.35rem); }
+            .center-metrics { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 210px; }
+            .center-metrics .pill { padding: 2px 8px; font-size: clamp(0.78rem, 1.6vw, 1rem); }
+            .center-metrics .pill b { font-size: 1.1em; }
+            .cockpit-params {
+                position: absolute;
+                left: 50%;
+                bottom: 4px;
+                transform: translateX(-50%);
+                width: clamp(150px, 20vw, 210px);
+                margin: 0;
+                gap: 2px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                z-index: 3;
+                pointer-events: none;
+            }
+            .cockpit-params .metric-box { padding: 2px 5px; }
+            .cockpit-params .metric-box:nth-child(3) { grid-column: 1 / -1; }
+            .cockpit-params .metric-label { font-size: 0.52rem; }
+            .cockpit-params .metric-value { font-size: clamp(1.05rem, 2.6vh, 1.45rem); }
             .cockpit-actions .btn { padding: 2px 6px; font-size: 0.52rem; }
             .tach .dial-capsule, .cool .dial-capsule { bottom: 4%; padding: 2px 6px; min-width: 64px; }
-            .tach .dial-capsule .dial-value { font-size: clamp(1.1rem, 3.4vh, 1.7rem); }
-            .cool .dial-capsule .dial-value { font-size: clamp(0.98rem, 2.9vh, 1.45rem); }
+            .tach .dial-capsule .dial-value { font-size: clamp(1.25rem, 3.8vh, 2rem); }
+            .cool .dial-capsule .dial-value { font-size: clamp(1.1rem, 3.3vh, 1.7rem); }
             .dial-capsule .dial-unit { font-size: 0.46rem; letter-spacing: 1.2px; }
             .perf-grid { gap: 6px; }
             #tab-crystal .perf-col { padding: 4px 6px; gap: 3px; }
             .perf-col-title { font-size: 0.54rem; }
             .boost-gauge { width: clamp(96px, min(15vw, 22vh), 190px); }
+            .boost-readout { top: 64%; }
+            .boost-value { font-size: 0.95rem; }
+            .boost-unit { font-size: 0.55rem; letter-spacing: 1.2px; }
             .dpf-ring-wrap { width: clamp(96px, min(15vw, 22vh), 190px); }
             .dsg-letters { gap: 4px; }
             .dsg-letters span { width: clamp(20px, 4vh, 28px); height: clamp(20px, 4vh, 28px); font-size: clamp(0.62rem, 2vh, 0.82rem); }
@@ -450,13 +469,14 @@
             #tab-crystal > .dashboard-grid { grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4px; }
             #tab-crystal .glass-card { padding: 4px 8px; }
             #tab-crystal .card-title { margin-bottom: 2px; font-size: 0.55rem; }
-            .dial, .dial.cool { width: clamp(68px, min(20vw, 27vh), 130px); }
-            .center-col { min-width: 104px; }
+            .dial, .dial.cool { width: clamp(110px, min(24vw, 34vh), 220px); }
+            .center-col { min-width: 130px; align-self: flex-start; }
             .speed-value { font-size: clamp(1.15rem, 5vh, 2rem); }
-            .center-metrics .pill { padding: 1px 6px; font-size: clamp(0.64rem, 1.4vw, 0.78rem); }
+            .center-metrics .pill { padding: 1px 6px; font-size: clamp(0.72rem, 1.5vw, 0.88rem); }
+            .cockpit-params { width: clamp(140px, 19vw, 180px); }
             .cockpit-params .metric-box { padding: 2px 5px; }
-            .cockpit-params .metric-label { font-size: 0.46rem; }
-            .cockpit-params .metric-value { font-size: clamp(0.82rem, 2.2vh, 1rem); }
+            .cockpit-params .metric-label { font-size: 0.48rem; }
+            .cockpit-params .metric-value { font-size: clamp(0.95rem, 2.4vh, 1.1rem); }
             .tach .dial-capsule, .cool .dial-capsule { padding: 1px 5px; min-width: 54px; border-radius: 7px; }
             .tach .dial-capsule .dial-value { font-size: clamp(0.95rem, 3.2vh, 1.35rem); }
             .cool .dial-capsule .dial-value { font-size: clamp(0.85rem, 2.7vh, 1.15rem); }
@@ -465,8 +485,9 @@
             #tab-crystal .perf-col { padding: 4px 4px; gap: 2px; }
             .perf-col-title { font-size: 0.48rem; letter-spacing: 1px; }
             .boost-gauge, .dpf-ring-wrap { width: clamp(48px, min(11vw, 16vh), 90px); }
-            .boost-value { font-size: clamp(0.95rem, 3vh, 1.4rem); }
-            .boost-unit { font-size: 0.44rem; letter-spacing: 1px; }
+            .boost-readout { top: 64%; }
+            .boost-value { font-size: 0.95rem; }
+            .boost-unit { font-size: 0.55rem; letter-spacing: 1px; }
             .dpf-grams { font-size: clamp(0.8rem, 3vh, 1.1rem); }
             .dpf-pct { margin-top: 1px; font-size: clamp(0.5rem, 1.8vh, 0.7rem); }
             .perf-peak { font-size: 0.46rem; gap: 3px; }
@@ -482,6 +503,13 @@
             .accel-row b { font-size: clamp(0.7rem, 2vh, 0.86rem); }
             .accel-row .accel-unit { font-size: 0.44rem; }
             .perf-mini-btn { padding: 1px 4px; font-size: 0.44rem; }
+        }
+        @media (min-width: 700px) and (orientation: landscape) and (max-height: 340px) {
+            .speed-value { font-size: 1rem; }
+            .center-metrics .pill { padding: 0 4px; font-size: 0.62rem; }
+            .cockpit-params { width: 130px; }
+            .cockpit-params .metric-label { font-size: 0.4rem; }
+            .cockpit-params .metric-value { font-size: 0.82rem; }
         }
     </style>
 </head>
@@ -526,7 +554,7 @@
                     <select id="profile-select" onchange="applyVehicleModel(this.value)" aria-label="Model">
                         <option value="ss2">Skoda Superb 2 · 2.0 TDI BMP</option>
                     </select>
-                    <span class="version-badge-inline" aria-label="Versiune">v0.0.3</span>
+                    <span class="version-badge-inline" aria-label="Versiune">v0.0.4</span>
                 </div>
                 <span class="vehicle-info" id="vehicle-info" style="display: none;"></span>
             </div>
@@ -980,10 +1008,6 @@
                 VGATE_PERF.mass = null;
                 if (typeof vgateRenderDsg === 'function') vgateRenderDsg();
                 if (typeof setDpfRing === 'function') setDpfRing(null, null);
-                const pctEl = document.getElementById('perf-dpf-pct');
-                const gramsEl = document.getElementById('perf-dpf-grams');
-                if (pctEl) pctEl.innerText = 'N/A';
-                if (gramsEl) gramsEl.innerText = 'N/A';
             } else if (typeof setDpfRing === 'function') {
                 setDpfRing(null, null);
             }
@@ -2818,29 +2842,33 @@
             const ring = document.getElementById('perf-dpf-ring');
             const pctEl = document.getElementById('perf-dpf-pct');
             const gramsEl = document.getElementById('perf-dpf-grams');
+            const wrap = ring && typeof ring.closest === 'function' ? ring.closest('.dpf-ring-wrap') : null;
             const p = Number(pct);
             const g = Number(grams);
             const hasP = pct !== null && pct !== undefined && isFinite(p);
             const hasG = grams !== null && grams !== undefined && isFinite(g);
             const shownPct = hasP ? p : (hasG ? (g / VGATE_PERF_DPF_FULL_G) * 100 : null);
+            if (wrap) wrap.classList.toggle('is-empty', shownPct === null);
             if (shownPct !== null) {
                 const clamped = Math.max(0, Math.min(100, shownPct));
                 if (ring) {
                     ring.style.strokeDashoffset = String(100 - clamped);
+                    ring.classList.remove('empty');
                     ring.classList.toggle('warn', clamped >= 50 && clamped <= 80);
                     ring.classList.toggle('high', clamped > 80);
                 }
                 if (pctEl) pctEl.innerText = Math.round(clamped) + '%';
             } else {
                 if (ring) {
-                    ring.style.strokeDashoffset = '100';
+                    ring.style.strokeDashoffset = '0';
                     ring.classList.remove('warn');
                     ring.classList.remove('high');
+                    ring.classList.add('empty');
                 }
-                if (pctEl) pctEl.innerText = '--';
+                if (pctEl) pctEl.innerText = 'N/A';
             }
             const shownG = hasG ? g : (hasP ? p * 0.24 : null);
-            if (gramsEl) gramsEl.innerText = shownG !== null ? shownG.toFixed(1) + ' g' : '--';
+            if (gramsEl) gramsEl.innerText = shownG !== null ? shownG.toFixed(1) + ' g' : '-- g';
         }
 
         function vgateRenderAccel(elapsed) {
