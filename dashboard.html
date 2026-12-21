@@ -509,6 +509,282 @@
             .cockpit-params .metric-label { font-size: 0.4rem; }
             .cockpit-params .metric-value { font-size: 0.82rem; }
         }
+
+        /* ===== v0.0.6 GTI / vRS Virtual Cockpit ===== */
+        html:has(#tab-crystal.active), body:has(#tab-crystal.active) { height: 100dvh; min-height: 0; overflow: hidden; }
+        body:has(#tab-crystal.active) header { flex-shrink: 0; }
+        #tab-crystal { padding: 4px 8px; max-width: none; }
+        #tab-crystal.active { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; height: auto; max-height: none; overflow: hidden; padding: 4px 8px; }
+        #tab-crystal > .dashboard-grid { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; height: auto; padding: 0; overflow: hidden; }
+        #tab-crystal .cockpit-shell {
+            --tach-size: min(58vw, 27vh);
+            --tach-size: min(58vw, 27dvh);
+            --side-size: min(42vw, 19.5vh);
+            --side-size: min(42vw, 19.5dvh);
+            --dpf-size: 56px;
+            flex: 1 1 auto;
+            height: auto;
+            min-height: 0;
+            width: 100%;
+            padding: 5px 8px 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse at 50% 42%, rgba(40, 76, 118, 0.2), transparent 60%),
+                linear-gradient(158deg, rgba(13, 22, 38, 0.96) 0%, rgba(4, 8, 15, 0.98) 100%);
+        }
+        #tab-crystal .cockpit-titlebar {
+            margin: 0;
+            padding: 0;
+            min-height: 20px;
+            gap: 4px;
+            flex-wrap: nowrap;
+            overflow: hidden;
+            font-size: 0.54rem;
+            letter-spacing: 0.6px;
+        }
+        #tab-crystal .cockpit-heading { color: var(--text-muted); white-space: nowrap; font-size: 0.54rem; }
+        #tab-crystal .cockpit-actions { gap: 3px; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+        #tab-crystal .cockpit-actions .btn { padding: 1px 5px; font-size: 0.47rem; line-height: 1.25; white-space: nowrap; }
+        #tab-crystal .cockpit-head-right { margin-left: auto; display: flex; align-items: center; gap: 4px; min-width: 0; flex-shrink: 0; }
+        #tab-crystal .cockpit-mode { font-size: 0.48rem; letter-spacing: 0.7px; color: var(--accent-primary); white-space: nowrap; }
+        #tab-crystal .cockpit-head-right .btn { padding: 1px 5px; font-size: 0.46rem; line-height: 1.25; }
+        #tab-crystal #ws-status { font-size: 0.47rem; padding: 1px 6px; max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; }
+        #tab-crystal .cockpit-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+        #tab-crystal .cockpit-shell .perf-grid {
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-rows: minmax(0, 1fr);
+            grid-template-areas: "boost tach temp";
+            align-items: center;
+            justify-items: center;
+            gap: 6px;
+            overflow: hidden;
+        }
+        #tab-crystal .cockpit-shell .perf-col {
+            min-width: 0;
+            min-height: 0;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            overflow: hidden;
+        }
+        #tab-crystal .cockpit-shell .perf-col:hover { border-color: transparent; box-shadow: none; }
+        #tab-crystal .cockpit-shell .perf-boost { grid-area: boost; }
+        #tab-crystal .cockpit-shell .perf-dsg { grid-area: tach; }
+        #tab-crystal .cockpit-shell .perf-temp { grid-area: temp; }
+        #tab-crystal .cockpit-shell .perf-col-title { font-size: 0.46rem; letter-spacing: 1px; color: var(--text-muted); line-height: 1; text-align: center; white-space: nowrap; }
+        #tab-crystal .cockpit-shell .dial { flex-shrink: 0; aspect-ratio: 1 / 1; }
+        #tab-crystal .tach-main {
+            width: var(--tach-size);
+            max-width: 100%;
+            height: var(--tach-size);
+            position: relative;
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.7));
+        }
+        #tab-crystal .tach-main .dial-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+        #tab-crystal .tach-main .needle, #tab-crystal .tach-main .needle-cap-outer, #tab-crystal .tach-main .needle-cap-inner { opacity: 0; }
+        #tab-crystal .tach-main .gauge-track { stroke-width: 5; stroke: rgba(255, 255, 255, 0.08); }
+        #tab-crystal .tach-main .gauge-progress { stroke: #ff334d; stroke-width: 5; filter: drop-shadow(0 0 7px rgba(255, 51, 77, 0.7)); }
+        #tab-crystal .tach-main .gauge-redzone { stroke: #ff334d; stroke-width: 3; opacity: 0.85; }
+        #tab-crystal .tach-main .tick { stroke: rgba(214, 235, 255, 0.35); stroke-width: 1.1; }
+        #tab-crystal .tach-main .tick-major { stroke: rgba(245, 251, 255, 0.95); stroke-width: 2.4; }
+        #tab-crystal .tach-main .tick-label { fill: #eaf5ff; font-size: 14px; font-weight: 800; }
+        #tab-crystal .tach-main .tick-label-red { fill: #ff6b7d; }
+        #tab-crystal .tach-main.redline { filter: drop-shadow(0 0 14px rgba(255, 42, 95, 0.55)); }
+        #tab-crystal .tach-core {
+            position: absolute;
+            inset: 0;
+            padding: 17% 18% 13%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            pointer-events: none;
+            line-height: 1;
+        }
+        #tab-crystal .tach-core .dsg-letters { display: flex; gap: 2px; margin: 0 0 2px; }
+        #tab-crystal .tach-core .dsg-letters span { width: 12px; height: 12px; border-radius: 3px; font-size: 0.36rem; background: rgba(255, 255, 255, 0.025); border-color: rgba(255, 255, 255, 0.08); color: rgba(214, 235, 255, 0.35); }
+        #tab-crystal .tach-core .dsg-letters span.active { color: #fff; background: #ff334d; border-color: #ff334d; box-shadow: 0 0 8px rgba(255, 51, 77, 0.8); }
+        #tab-crystal .tach-core .dsg-gear {
+            font-size: clamp(2rem, 9.5vh, 4.2rem);
+            font-weight: 900;
+            font-style: italic;
+            line-height: 0.86;
+            letter-spacing: -1px;
+            color: #fff;
+            text-shadow: 0 0 16px rgba(255, 51, 77, 0.9), 0 0 30px rgba(0, 240, 255, 0.35);
+        }
+        #tab-crystal .tach-core .dsg-gear.dsg-red { color: #ff4458; text-shadow: 0 0 16px rgba(255, 51, 77, 0.95), 0 0 28px rgba(255, 51, 77, 0.45); }
+        #tab-crystal .tach-core .dsg-gear.dsg-cyan { color: #5eeaff; text-shadow: 0 0 16px rgba(0, 240, 255, 0.9), 0 0 30px rgba(0, 240, 255, 0.45); }
+        #tab-crystal .tach-core .dsg-source { margin-top: 1px; font-size: 0.4rem; letter-spacing: 1px; color: var(--text-muted); }
+        #tab-crystal .tach-stats { display: flex; flex-direction: column; align-items: center; gap: 1px; margin-top: 3px; }
+        #tab-crystal .tach-stat { display: flex; align-items: baseline; gap: 3px; color: var(--text-muted); font-size: 0.42rem; letter-spacing: 0.7px; }
+        #tab-crystal .tach-stat b { font-size: clamp(0.62rem, 2vh, 0.92rem); font-weight: 800; color: #dcecff; font-variant-numeric: tabular-nums; text-shadow: 0 0 7px rgba(0, 240, 255, 0.35); }
+        #tab-crystal .tach-speed b { color: #fff; font-size: clamp(0.86rem, 3vh, 1.35rem); text-shadow: 0 0 12px rgba(0, 240, 255, 0.6); }
+        #tab-crystal .cockpit-shell .boost-gauge {
+            width: var(--side-size);
+            max-width: var(--side-size);
+            height: var(--side-size);
+            margin: 0 auto;
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
+        }
+        #tab-crystal .cockpit-shell .boost-readout { top: 64%; }
+        #tab-crystal .cockpit-shell .boost-value { font-size: clamp(0.82rem, 2.7vh, 1.25rem); font-weight: 900; color: #fff; }
+        #tab-crystal .cockpit-shell .boost-unit { font-size: 0.45rem; letter-spacing: 1.2px; }
+        #tab-crystal .cockpit-shell .perf-peak { gap: 3px; font-size: 0.43rem; letter-spacing: 0.5px; line-height: 1; white-space: nowrap; }
+        #tab-crystal .cockpit-shell .perf-peak b { font-size: clamp(0.55rem, 1.8vh, 0.75rem); }
+        #tab-crystal .cockpit-shell .perf-mini-btn { padding: 1px 4px; font-size: 0.44rem; line-height: 1.2; }
+        #tab-crystal .cockpit-shell .temp-circle {
+            width: var(--side-size);
+            height: var(--side-size);
+            max-width: 100%;
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+            position: relative;
+            display: grid;
+            grid-template-rows: 1fr 1.16fr 1fr;
+            align-items: stretch;
+            padding: 8% 14%;
+            overflow: hidden;
+            border-radius: 50%;
+            border: 2px solid rgba(150, 190, 230, 0.3);
+            background:
+                radial-gradient(circle at 50% 42%, rgba(28, 46, 72, 0.92) 0%, rgba(8, 14, 25, 0.98) 66%, #04070d 100%);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75), 0 0 0 3px rgba(255, 255, 255, 0.025), 0 8px 20px rgba(0, 0, 0, 0.65);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        #tab-crystal .cockpit-shell .temp-circle::after { content: ''; position: absolute; inset: 4%; border-radius: 50%; border: 1px solid rgba(214, 235, 255, 0.08); pointer-events: none; }
+        #tab-crystal .cockpit-shell .temp-circle.hot { border-color: rgba(255, 42, 95, 0.75); box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75), 0 0 16px rgba(255, 42, 95, 0.35); }
+        #tab-crystal .cockpit-shell .temp-circle.cold { border-color: rgba(56, 189, 248, 0.55); }
+        #tab-crystal .cockpit-shell .temp-row { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 1px 0; overflow: hidden; }
+        #tab-crystal .cockpit-shell .temp-row + .temp-row { border-top: 1px solid rgba(175, 210, 245, 0.18); }
+        #tab-crystal .cockpit-shell .temp-label { display: flex; align-items: center; gap: 3px; font-size: clamp(0.34rem, 1.15vh, 0.5rem); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); line-height: 1; white-space: nowrap; }
+        #tab-crystal .cockpit-shell .temp-label::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 5px #38bdf8; flex-shrink: 0; }
+        #tab-crystal .cockpit-shell .temp-oil .temp-label::before { background: #f59e0b; box-shadow: 0 0 5px #f59e0b; }
+        #tab-crystal .cockpit-shell .temp-intake .temp-label::before { background: #22c55e; box-shadow: 0 0 5px #22c55e; }
+        #tab-crystal .cockpit-shell .temp-val { display: flex; align-items: baseline; justify-content: center; gap: 1px; white-space: nowrap; line-height: 1; }
+        #tab-crystal .cockpit-shell .temp-val b { font-size: clamp(0.72rem, 2.3vh, 1.15rem); font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
+        #tab-crystal .cockpit-shell .temp-val span { font-size: 0.42rem; font-weight: 700; color: var(--accent-secondary); }
+        #tab-crystal .cockpit-shell .temp-sub { display: flex; align-items: baseline; gap: 2px; font-size: clamp(0.32rem, 1vh, 0.44rem); font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; line-height: 1; white-space: nowrap; }
+        #tab-crystal .cockpit-shell .temp-sub b { font-size: 1.08em; color: #e7f4ff; font-weight: 800; }
+        #tab-crystal .cockpit-shell .cockpit-band {
+            flex-shrink: 0;
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.7fr);
+            grid-template-areas: "dpf bat accel" "dpf load maf";
+            align-items: center;
+            gap: 2px 6px;
+            min-height: 58px;
+            padding: 3px 7px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, rgba(12, 20, 34, 0.88), rgba(5, 9, 16, 0.92));
+            border: 1px solid rgba(150, 190, 230, 0.16);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+        #tab-crystal .cockpit-shell .band-dpf { grid-area: dpf; width: var(--dpf-size); height: var(--dpf-size); max-width: var(--dpf-size); aspect-ratio: 1 / 1; flex-shrink: 0; }
+        #tab-crystal .cockpit-shell .band-dpf .dpf-svg { width: 100%; height: 100%; display: block; }
+        #tab-crystal .cockpit-shell .band-dpf .dpf-track, #tab-crystal .cockpit-shell .band-dpf .dpf-ring { stroke-width: 9; }
+        #tab-crystal .cockpit-shell .band-dpf .dpf-grams { font-size: clamp(0.48rem, 1.5vh, 0.68rem); font-weight: 800; text-shadow: 0 0 8px rgba(0, 240, 255, 0.35); }
+        #tab-crystal .cockpit-shell .band-dpf .dpf-pct { margin-top: 1px; font-size: 0.4rem; }
+        #tab-crystal .cockpit-shell .band-item { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 4px; overflow: hidden; line-height: 1; }
+        #tab-crystal .cockpit-shell .band-battery { grid-area: bat; border-left: 1px solid rgba(175, 210, 245, 0.14); }
+        #tab-crystal .cockpit-shell .band-accel { grid-area: accel; border-left: 1px solid rgba(175, 210, 245, 0.14); flex-direction: row; align-items: center; gap: 5px; }
+        #tab-crystal .cockpit-shell .band-load { grid-area: load; border-left: 1px solid rgba(175, 210, 245, 0.14); }
+        #tab-crystal .cockpit-shell .band-maf { grid-area: maf; border-left: 1px solid rgba(175, 210, 245, 0.14); }
+        #tab-crystal .cockpit-shell .band-label { display: flex; align-items: center; gap: 3px; font-size: clamp(0.34rem, 1.1vh, 0.46rem); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+        #tab-crystal .cockpit-shell .band-val { display: flex; align-items: baseline; justify-content: center; gap: 2px; white-space: nowrap; }
+        #tab-crystal .cockpit-shell .band-val b { font-size: clamp(0.66rem, 2vh, 0.95rem); font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 7px rgba(0, 240, 255, 0.35); }
+        #tab-crystal .cockpit-shell .band-val span { font-size: 0.4rem; font-weight: 700; color: var(--accent-secondary); }
+        #tab-crystal .cockpit-shell .band-battery.warn { color: var(--rose-alert); }
+        #tab-crystal .cockpit-shell .band-battery.warn .band-val b { color: var(--rose-alert); text-shadow: 0 0 8px rgba(255, 42, 95, 0.6); }
+        #tab-crystal .cockpit-shell .band-accel-pair { display: flex; align-items: baseline; gap: 2px; white-space: nowrap; }
+        #tab-crystal .cockpit-shell .band-accel-pair span:first-child { font-size: clamp(0.32rem, 1.05vh, 0.44rem); font-weight: 700; color: var(--text-muted); letter-spacing: 0.4px; }
+        #tab-crystal .cockpit-shell .band-accel-pair b { font-size: clamp(0.58rem, 1.85vh, 0.82rem); font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+        #tab-crystal .cockpit-shell .band-accel-pair span:last-child { font-size: 0.36rem; color: var(--accent-secondary); font-weight: 700; }
+        #tab-crystal .cockpit-shell .band-accel .perf-mini-btn { flex-shrink: 0; }
+
+        @media (orientation: portrait) {
+            body:has(#tab-crystal.active) header { padding: 4px 8px; gap: 4px; }
+            body:has(#tab-crystal.active) .nav-tabs { padding: 2px 6px; gap: 3px; }
+            body:has(#tab-crystal.active) .tab-btn { padding: 4px 8px; font-size: 0.68rem; }
+            #tab-crystal .cockpit-shell .perf-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-rows: auto auto;
+                grid-template-areas: "tach tach" "boost temp";
+                align-content: center;
+                gap: 4px 8px;
+            }
+        }
+        @media (max-width: 600px) and (orientation: portrait) {
+            #tab-crystal .cockpit-heading { display: none; }
+            #tab-crystal .cockpit-head-right .btn { display: none; }
+            #tab-crystal .cockpit-shell { padding: 4px 6px 5px; }
+        }
+        @media (max-width: 480px) and (orientation: portrait) {
+            body:has(#tab-crystal.active) header { padding: 3px 6px; gap: 4px; }
+            body:has(#tab-crystal.active) .header-controls { gap: 3px; }
+            body:has(#tab-crystal.active) .header-controls .btn { padding: 3px 6px; font-size: 0.56rem; }
+            body:has(#tab-crystal.active) .vehicle-choice select { font-size: 0.52rem; padding-top: 2px; padding-bottom: 2px; }
+            body:has(#tab-crystal.active) .vehicle-choice #profile-select { max-width: 150px; }
+            body:has(#tab-crystal.active) #make-select { max-width: 90px; }
+        }
+        @media (orientation: landscape) {
+            #tab-crystal .cockpit-shell {
+                --tach-size: min(52vh, 33vw);
+                --tach-size: min(52dvh, 33vw);
+                --side-size: min(34vh, 21vw);
+                --side-size: min(34dvh, 21vw);
+                --dpf-size: 54px;
+                padding: 4px 8px 5px;
+                gap: 3px;
+            }
+            #tab-crystal .cockpit-shell .cockpit-band {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                min-height: 52px;
+                padding: 2px 7px;
+            }
+            #tab-crystal .cockpit-shell .band-dpf { flex: 0 0 auto; }
+            #tab-crystal .cockpit-shell .band-battery { flex: 0 0 auto; min-width: 66px; }
+            #tab-crystal .cockpit-shell .band-accel { flex: 1 1 190px; }
+            #tab-crystal .cockpit-shell .band-load, #tab-crystal .cockpit-shell .band-maf { flex: 0 0 auto; min-width: 58px; }
+        }
+        @media (orientation: landscape) and (max-height: 430px) {
+            body:has(#tab-crystal.active) header { padding: 3px 8px; }
+            body:has(#tab-crystal.active) .nav-tabs { padding: 2px 6px; gap: 3px; }
+            body:has(#tab-crystal.active) .tab-btn { padding: 3px 8px; font-size: 0.66rem; }
+            #tab-crystal .cockpit-shell { --tach-size: min(50vh, 31vw); --tach-size: min(50dvh, 31vw); --side-size: min(31vh, 19vw); --side-size: min(31dvh, 19vw); --dpf-size: 48px; gap: 2px; }
+            #tab-crystal .cockpit-shell .cockpit-titlebar { min-height: 16px; }
+            #tab-crystal .cockpit-shell .perf-col-title { display: none; }
+            #tab-crystal .cockpit-shell .cockpit-band { min-height: 46px; padding: 1px 6px; }
+        }
+        @media (orientation: landscape) and (max-height: 360px) {
+            #tab-crystal .cockpit-shell { --tach-size: min(44vh, 27vw); --tach-size: min(44dvh, 27vw); --side-size: min(27vh, 17vw); --side-size: min(27dvh, 17vw); --dpf-size: 42px; }
+            #tab-crystal .cockpit-heading { display: none; }
+            #tab-crystal .cockpit-shell .cockpit-band { min-height: 42px; }
+        }
     </style>
 </head>
 <body>
@@ -528,6 +804,15 @@
                 <stop offset="80%" stop-color="#101a2a"/>
                 <stop offset="100%" stop-color="#3f5473"/>
             </linearGradient>
+            <radialGradient id="tachFace" cx="50%" cy="38%" r="72%">
+                <stop offset="0%" stop-color="#101b2d"/>
+                <stop offset="52%" stop-color="#070d17"/>
+                <stop offset="100%" stop-color="#02050a"/>
+            </radialGradient>
+            <pattern id="honeycombPattern" width="14" height="14" patternUnits="userSpaceOnUse">
+                <path d="M7 1 L12.2 4 V10 L7 13 L1.8 10 V4 Z" fill="none" stroke="rgba(160,200,240,0.13)" stroke-width="0.75"/>
+                <path d="M7 1 V-1 M12.2 4 L17 1 M12.2 10 L17 13 M7 13 V15 M1.8 10 L-3 13 M1.8 4 L-3 1" fill="none" stroke="rgba(160,200,240,0.07)" stroke-width="0.6"/>
+            </pattern>
         </defs>
     </svg>
 
@@ -552,7 +837,7 @@
                     <select id="profile-select" onchange="applyVehicleModel(this.value)" aria-label="Model">
                         <option value="ss2">Skoda Superb 2 · 2.0 TDI BMP</option>
                     </select>
-                    <span class="version-badge-inline" aria-label="Versiune">v0.0.5</span>
+                    <span class="version-badge-inline" aria-label="Versiune">v0.0.6</span>
                 </div>
                 <span class="vehicle-info" id="vehicle-info" style="display: none;"></span>
             </div>
@@ -582,139 +867,105 @@
     <div id="tab-crystal" class="tab-section active">
         <div id="dashboard-grid-container" class="dashboard-grid">
 
-            <!-- Card 1: Cockpit Gauges & Protocol -->
-            <div class="glass-card" draggable="true" data-card-id="card-gauges">
+            <!-- Card 1: Virtual Cockpit GTI / vRS -->
+            <div class="glass-card cockpit-shell" draggable="true" data-card-id="card-gauges">
                 <div class="card-title cockpit-titlebar">
-                    <span>Cockpit & Protocol VAG</span>
+                    <span class="cockpit-heading">Virtual Cockpit</span>
                     <div class="cockpit-actions">
-                        <button class="btn active vag-only" id="btn-tp20" onclick="setMode('TP20')">Protocol TP2.0</button>
-                        <button class="btn vag-only" id="btn-kwp" onclick="setMode('KWP1281')">Protocol KWP</button>
-                        <button class="btn vag-only" id="btn-mod-01" onclick="switchModule(0x01)">Motor (0x01)</button>
-                        <button class="btn vag-only" id="btn-mod-17" onclick="switchModule(0x17)">Instruments (0x17)</button>
+                        <button class="btn active vag-only" id="btn-tp20" onclick="setMode('TP20')">TP2.0</button>
+                        <button class="btn vag-only" id="btn-kwp" onclick="setMode('KWP1281')">KWP</button>
+                        <button class="btn vag-only" id="btn-mod-01" onclick="switchModule(0x01)">Motor 0x01</button>
+                        <button class="btn vag-only" id="btn-mod-17" onclick="switchModule(0x17)">Instr. 0x17</button>
                     </div>
-                    <span id="ws-status">Connecting...</span>
+                    <span class="cockpit-head-right">
+                        <span class="cockpit-mode" id="lbl-mode">TP20</span>
+                        <button class="btn btn-mini perf-mini-btn" onclick="downloadCsv()" title="Descarcă istoricul live CSV">CSV</button>
+                        <span id="ws-status">Connecting...</span>
+                    </span>
                 </div>
-                <div class="cluster">
-                    <div class="dials-row">
-                    <div class="gauge-col">
-                    <div class="dial tach" id="tach-dial">
-                        <svg class="dial-svg" viewBox="0 0 240 240" role="img" aria-label="Turometru">
-                            <circle cx="120" cy="120" r="118" fill="url(#dialRing)"/>
-                            <circle cx="120" cy="120" r="112" fill="#050910"/>
-                            <circle cx="120" cy="120" r="104" fill="url(#dialFace)"/>
-                            <circle cx="120" cy="120" r="104" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-                            <path class="gauge-track" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
-                            <path class="gauge-redzone" d="M 206.84 84.03 A 94 94 0 0 1 186.47 186.47"/>
-                            <path id="rpm-arc" class="gauge-progress" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
-                            <g id="tach-ticks"></g>
-                            <g id="rpm-needle" class="needle" style="transform: rotate(225deg);">
-                                <line x1="120" y1="132" x2="120" y2="44" class="needle-blade"/>
-                                <line x1="120" y1="50" x2="120" y2="42" class="needle-tip"/>
-                            </g>
-                            <circle cx="120" cy="120" r="13" class="needle-cap-outer"/>
-                            <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
-                        </svg>
-                        <div class="dial-readout dial-capsule">
-                            <div class="dial-value"><span id="c-rpm">--</span></div>
-                            <div class="dial-unit">rpm</div>
-                        </div>
-                    </div>
-                    </div>
-
-                    <div class="center-col">
-                        <div class="speed-block">
-                            <div class="speed-label">Viteză</div>
-                            <div class="speed-value" id="c-speed">--</div>
-                            <div class="speed-unit">km/h</div>
-                        </div>
-                        <div class="center-metrics">
-                            <span class="pill">TEMP. ULEI <b id="c-oilTemp">--</b></span>
-                            <span class="pill">NIVEL ULEI <b id="c-oilLevel">--</b></span>
-                            <span class="pill" id="pill-battery"><span class="pill-dot"></span>BAT <b id="c-battery">--</b><span class="u">V</span></span>
-                        </div>
-                        <div class="cockpit-params">
-                            <div class="metric-box"><span class="metric-label">Temp. Adm.</span><div><span class="metric-value" id="c-intakeTemp">--</span><span class="metric-unit">°C</span></div></div>
-                            <div class="metric-box"><span class="metric-label">Sarcină motor</span><div><span class="metric-value" id="c-load">--</span><span class="metric-unit">%</span></div></div>
-                            <div class="metric-box"><span class="metric-label">MAF</span><div><span class="metric-value" id="c-maf">--</span><span class="metric-unit">g/s</span></div></div>
-                        </div>
-                    </div>
-
-                    <div class="gauge-col">
-                    <div class="dial cool" id="cool-dial">
-                        <svg class="dial-svg" viewBox="0 0 240 240" role="img" aria-label="Temperatură lichid răcire">
-                            <circle cx="120" cy="120" r="118" fill="url(#dialRing)"/>
-                            <circle cx="120" cy="120" r="112" fill="#050910"/>
-                            <circle cx="120" cy="120" r="104" fill="url(#dialFace)"/>
-                            <circle cx="120" cy="120" r="104" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-                            <path class="gauge-track" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
-                            <path class="gauge-coldzone" d="M 53.53 186.47 A 94 94 0 0 1 27.81 138.34"/>
-                            <path class="gauge-redzone" d="M 192.66 60.37 A 94 94 0 0 1 186.47 186.47"/>
-                            <path id="cool-arc" class="gauge-progress" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
-                            <g id="cool-ticks"></g>
-                            <g id="cool-needle" class="needle" style="transform: rotate(225deg);">
-                                <line x1="120" y1="132" x2="120" y2="44" class="needle-blade"/>
-                                <line x1="120" y1="50" x2="120" y2="42" class="needle-tip"/>
-                            </g>
-                            <circle cx="120" cy="120" r="13" class="needle-cap-outer"/>
-                            <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
-                        </svg>
-                        <div class="dial-readout dial-capsule">
-                            <div class="dial-value"><span id="c-coolant">--</span><span class="dial-deg">°C</span></div>
-                            <div class="dial-unit">G62</div>
-                        </div>
-                    </div>
-                    </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Card 2: Performance Panel (Turbo Boost / DSG / DPF) -->
-            <div class="glass-card" draggable="true" data-card-id="card-chart">
-                <div class="card-title"><span>Performanță Turbo · DSG · DPF</span> <span style="display:flex;align-items:center;gap:6px;"><span id="lbl-mode">TP20</span><button class="btn btn-mini" onclick="downloadCsv()" title="Descarcă istoricul live CSV">⬇ CSV</button></span></div>
-                <div class="perf-grid">
-                    <section class="perf-col perf-boost">
-                        <div class="perf-col-title">Turbo Boost</div>
-                        <div class="boost-gauge" id="boost-dial">
-                            <svg viewBox="0 0 240 240" class="dial-svg boost-svg" aria-hidden="true">
-                                <circle cx="120" cy="120" r="104" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-                                <path class="gauge-track" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
-                                <path id="boost-arc" class="gauge-progress boost-arc" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
-                                <g id="boost-ticks"></g>
-                                <g id="boost-needle" class="needle" style="transform: rotate(225deg);">
-                                    <line x1="120" y1="132" x2="120" y2="44" class="needle-blade"/>
-                                    <line x1="120" y1="50" x2="120" y2="42" class="needle-tip"/>
-                                </g>
-                                <circle cx="120" cy="120" r="13" class="needle-cap-outer"/>
-                                <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
-                            </svg>
-                            <div class="boost-readout">
-                                <div class="boost-value" id="perf-boost-value">--</div>
-                                <div class="boost-unit">bar</div>
+                <div class="cockpit-body">
+                    <div class="perf-grid">
+                        <section class="perf-col perf-boost">
+                            <div class="perf-col-title">Turbo Boost</div>
+                            <div class="boost-gauge" id="boost-dial">
+                                <svg viewBox="0 0 240 240" class="dial-svg boost-svg" aria-hidden="true">
+                                    <circle cx="120" cy="120" r="104" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                                    <path class="gauge-track" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
+                                    <path id="boost-arc" class="gauge-progress boost-arc" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
+                                    <g id="boost-ticks"></g>
+                                    <g id="boost-needle" class="needle" style="transform: rotate(225deg);">
+                                        <line x1="120" y1="132" x2="120" y2="44" class="needle-blade"/>
+                                        <line x1="120" y1="50" x2="120" y2="42" class="needle-tip"/>
+                                    </g>
+                                    <circle cx="120" cy="120" r="13" class="needle-cap-outer"/>
+                                    <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
+                                </svg>
+                                <div class="boost-readout">
+                                    <div class="boost-value" id="perf-boost-value">--</div>
+                                    <div class="boost-unit">bar</div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="perf-peak"><span>PEAK</span><b id="perf-boost-peak">--</b><span>bar</span><button class="btn btn-mini perf-mini-btn" onclick="resetBoostPeak()" title="Reset peak">↺</button></div>
-                        <span id="gval-turbo" class="perf-compat">--</span>
-                    </section>
-                    <section class="perf-col perf-dsg">
-                        <div class="perf-col-title">Cutie DSG</div>
-                        <div class="dsg-letters" id="dsg-letters">
-                            <span data-dsg-mode="P">P</span>
-                            <span data-dsg-mode="R">R</span>
-                            <span data-dsg-mode="N">N</span>
-                            <span data-dsg-mode="D">D</span>
-                            <span data-dsg-mode="S">S</span>
-                        </div>
-                        <div class="dsg-gear" id="perf-dsg-gear">P</div>
-                        <div class="dsg-source" id="perf-dsg-source">TCM</div>
-                        <div class="accel-box">
-                            <div class="accel-row"><span>0-50 km/h</span><b id="perf-accel-50">--</b><span class="accel-unit">s</span></div>
-                            <div class="accel-row"><span>0-100 km/h</span><b id="perf-accel-100">--</b><span class="accel-unit">s</span></div>
-                            <button class="btn btn-mini perf-mini-btn" onclick="resetAccelTimer()">Reset</button>
-                        </div>
-                    </section>
-                    <section class="perf-col perf-dpf">
-                        <div class="perf-col-title">Saturație DPF</div>
-                        <div class="dpf-ring-wrap">
+                            <div class="perf-peak"><span>PEAK</span><b id="perf-boost-peak">--</b><span>bar</span><button class="btn btn-mini perf-mini-btn" onclick="resetBoostPeak()" title="Reset peak">↺</button></div>
+                            <span id="gval-turbo" class="perf-compat">--</span>
+                        </section>
+                        <section class="perf-col perf-dsg">
+                            <div class="perf-col-title">RPM · DSG</div>
+                            <div class="dial tach tach-main" id="tach-dial">
+                                <svg class="dial-svg" viewBox="0 0 240 240" role="img" aria-label="Turometru RPM și DSG">
+                                    <circle cx="120" cy="120" r="118" fill="url(#dialRing)"/>
+                                    <circle cx="120" cy="120" r="112" fill="#050910"/>
+                                    <circle cx="120" cy="120" r="104" fill="url(#tachFace)"/>
+                                    <circle cx="120" cy="120" r="104" fill="url(#honeycombPattern)"/>
+                                    <circle cx="120" cy="120" r="104" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                                    <path class="gauge-track" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
+                                    <path class="gauge-redzone" d="M 206.84 84.03 A 94 94 0 0 1 186.47 186.47"/>
+                                    <path id="rpm-arc" class="gauge-progress" pathLength="100" d="M 57.77 182.23 A 88 88 0 1 1 182.23 182.23"/>
+                                    <g id="tach-ticks"></g>
+                                    <g id="rpm-needle" class="needle" style="transform: rotate(225deg);">
+                                        <line x1="120" y1="132" x2="120" y2="44" class="needle-blade"/>
+                                        <line x1="120" y1="50" x2="120" y2="42" class="needle-tip"/>
+                                    </g>
+                                    <circle cx="120" cy="120" r="13" class="needle-cap-outer"/>
+                                    <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
+                                </svg>
+                                <div class="tach-core">
+                                    <div class="dsg-letters" id="dsg-letters">
+                                        <span data-dsg-mode="P">P</span>
+                                        <span data-dsg-mode="R">R</span>
+                                        <span data-dsg-mode="N">N</span>
+                                        <span data-dsg-mode="D">D</span>
+                                        <span data-dsg-mode="S">S</span>
+                                    </div>
+                                    <div class="dsg-gear" id="perf-dsg-gear">P</div>
+                                    <div class="dsg-source" id="perf-dsg-source">TCM</div>
+                                    <div class="tach-stats">
+                                        <div class="tach-stat"><span>RPM</span><b id="c-rpm">--</b></div>
+                                        <div class="tach-stat tach-speed"><b id="c-speed">--</b><span>KM/H</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="perf-col perf-temp">
+                            <div class="perf-col-title">Temperaturi</div>
+                            <div class="temp-circle" id="cool-dial">
+                                <div class="temp-row temp-water">
+                                    <span class="temp-label">G62 Apă</span>
+                                    <div class="temp-val"><b id="c-coolant">--</b><span>°C</span></div>
+                                </div>
+                                <div class="temp-row temp-oil">
+                                    <span class="temp-label">Ulei</span>
+                                    <div class="temp-val"><b id="c-oilTemp">--</b></div>
+                                    <div class="temp-sub">NIVEL <b id="c-oilLevel">--</b></div>
+                                </div>
+                                <div class="temp-row temp-intake">
+                                    <span class="temp-label">Admisie</span>
+                                    <div class="temp-val"><b id="c-intakeTemp">--</b><span>°C</span></div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="cockpit-band">
+                        <div class="dpf-ring-wrap band-dpf">
                             <svg viewBox="0 0 160 160" class="dpf-svg" aria-hidden="true">
                                 <circle class="dpf-track" cx="80" cy="80" r="62"/>
                                 <circle id="perf-dpf-ring" class="dpf-ring" cx="80" cy="80" r="62" pathLength="100"/>
@@ -724,9 +975,26 @@
                                 <div class="dpf-pct" id="perf-dpf-pct">--</div>
                             </div>
                         </div>
-                        <span id="gval-dpf" class="perf-compat">--</span>
-                    </section>
+                        <div class="band-item band-battery" id="pill-battery">
+                            <span class="band-label"><span class="pill-dot"></span>Baterie</span>
+                            <div class="band-val"><b id="c-battery">--</b><span>V</span></div>
+                        </div>
+                        <div class="band-item band-accel" title="Cronometru 0-50 / 0-100 km/h">
+                            <div class="band-accel-pair"><span>0-50</span><b id="perf-accel-50">--</b><span>s</span></div>
+                            <div class="band-accel-pair"><span>0-100</span><b id="perf-accel-100">--</b><span>s</span></div>
+                            <button class="btn btn-mini perf-mini-btn" onclick="resetAccelTimer()" title="Reset cronometru">Reset</button>
+                        </div>
+                        <div class="band-item band-load">
+                            <span class="band-label">Sarcină</span>
+                            <div class="band-val"><b id="c-load">--</b><span>%</span></div>
+                        </div>
+                        <div class="band-item band-maf">
+                            <span class="band-label">MAF</span>
+                            <div class="band-val"><b id="c-maf">--</b><span>g/s</span></div>
+                        </div>
+                    </div>
                 </div>
+                <span id="gval-dpf" class="perf-compat">--</span>
                 <div class="chart-wrap" style="display:none;"><canvas id="liveChart"></canvas></div>
             </div>
 
@@ -2831,7 +3099,11 @@
                 else text = mode;
             } else if (gear) text = 'D' + gear;
             const gearEl = document.getElementById('perf-dsg-gear');
-            if (gearEl) gearEl.innerText = text;
+            if (gearEl) {
+                gearEl.innerText = text;
+                gearEl.classList.toggle('dsg-red', mode === 'D' || mode === 'S' || mode === 'M');
+                gearEl.classList.toggle('dsg-cyan', mode === 'P' || mode === 'R' || mode === 'N');
+            }
             const sourceEl = document.getElementById('perf-dsg-source');
             if (sourceEl) sourceEl.innerText = source === 'tcm' ? 'TCM' : 'ESTIMAT';
         }
