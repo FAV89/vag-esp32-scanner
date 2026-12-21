@@ -151,11 +151,11 @@
         }
         .dials-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-items: center; gap: clamp(10px, 3vw, 48px); width: 100%; min-height: 0; }
         .gauge-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: clamp(2px, 0.8vh, 8px); min-width: 0; }
-        .center-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 1.2vh, 10px); min-width: 110px; }
-        .center-metrics { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-        .center-metrics .pill { padding: 3px 8px; font-size: clamp(0.55rem, 1.8vw, 0.64rem); white-space: nowrap; }
-        .dial { position: relative; width: clamp(96px, min(23vw, 27vh), 280px); aspect-ratio: 1 / 1; max-width: 100%; }
-        .dial.cool { width: clamp(96px, min(23vw, 27vh), 280px); }
+        .center-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: auto; min-width: 110px; }
+        .center-metrics { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; }
+        .center-metrics .pill { justify-content: center; padding: 3px 8px; font-size: clamp(0.55rem, 1.8vw, 0.64rem); white-space: nowrap; }
+        .dial { position: relative; width: clamp(96px, min(23vw, 27vh), 280px); aspect-ratio: 1 / 1; flex-shrink: 0; max-width: 100%; }
+        .dial.cool { width: clamp(96px, min(23vw, 27vh), 280px); aspect-ratio: 1 / 1; flex-shrink: 0; }
         .dial-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)); }
         .gauge-track { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 6; stroke-linecap: round; }
         .gauge-progress { fill: none; stroke: var(--accent-primary); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.28s cubic-bezier(0.22, 0.85, 0.25, 1), stroke 0.3s ease; filter: drop-shadow(0 0 6px var(--glow-color)); }
@@ -196,7 +196,7 @@
         .pill.warn .pill-dot { background: var(--rose-alert); box-shadow: 0 0 8px var(--rose-alert); }
         .protocol-row { display: flex; gap: 8px; margin-top: 8px; flex-shrink: 0; }
         .protocol-row .btn { flex: 1; padding: 9px 10px; }
-        .cockpit-params { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; margin-top: clamp(4px, 1vh, 8px); }
+        .cockpit-params { display: grid; grid-template-columns: 1fr; gap: 4px; width: 100%; margin: 0; }
         .cockpit-params .metric-box { padding: 5px 8px; min-width: 0; }
         .cockpit-params .metric-label { font-size: 0.56rem; letter-spacing: 0.4px; margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .cockpit-params .metric-value { font-size: clamp(0.82rem, 2vh, 1.1rem); line-height: 1.1; }
@@ -212,11 +212,11 @@
         .perf-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; }
         .perf-col { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 14px; background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.06); }
         .perf-col-title { font-size: 0.62rem; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-muted); }
-        .boost-gauge { position: relative; width: min(100%, clamp(160px, 26vh, 260px)); aspect-ratio: 1 / 1; }
-        .boost-svg { width: 100%; height: 100%; }
-        .boost-readout { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; line-height: 1; }
-        .boost-value { font-size: clamp(1.35rem, 4.6vh, 2.2rem); font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 16px var(--glow-color); }
-        .boost-unit { font-size: 0.58rem; letter-spacing: 1.8px; text-transform: uppercase; color: var(--accent-secondary); margin-top: 2px; }
+        .boost-gauge { position: relative; width: 170px; max-width: 170px; height: 170px; margin: 0 auto; aspect-ratio: 1 / 1; flex-shrink: 0; }
+        .boost-svg { width: 100%; height: 100%; display: block; }
+        .boost-readout { position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; line-height: 1; }
+        .boost-value { font-size: 1.15rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 16px var(--glow-color); }
+        .boost-unit { font-size: 0.55rem; letter-spacing: 1.8px; text-transform: uppercase; color: var(--accent-secondary); margin-top: 2px; }
         .boost-gauge.overboost .boost-arc { stroke: var(--rose-alert); filter: drop-shadow(0 0 10px rgba(255, 42, 95, 0.9)); }
         .boost-gauge.overboost .boost-value { color: var(--rose-alert); }
         .boost-tick-label { font-size: 10px; }
@@ -252,7 +252,7 @@
         @media (max-height: 600px) and (orientation: landscape) {
             .perf-grid { gap: 8px; }
             .perf-col { padding: 4px 4px; gap: 4px; }
-            .boost-gauge { width: clamp(120px, 24vh, 190px); }
+            .boost-gauge { width: 118px; max-width: 118px; height: 118px; aspect-ratio: 1 / 1; flex-shrink: 0; }
             .dpf-ring-wrap { width: clamp(120px, 24vh, 190px); }
             .dsg-gear { font-size: clamp(1.8rem, 6vh, 2.6rem); }
         }
@@ -276,7 +276,7 @@
             .cluster { gap: 6px; }
             .dial, .dial.cool { width: clamp(78px, 25vw, 170px); }
             .dials-row { gap: clamp(6px, 2vw, 18px); }
-            .center-col { min-width: 86px; gap: 3px; }
+            .center-col { min-width: 86px; gap: 6px; height: auto; }
             .speed-value { font-size: clamp(1.25rem, 6vw, 2.2rem); }
             .chart-wrap { min-height: 120px; }
             .cockpit-params { gap: 4px; }
@@ -307,11 +307,11 @@
             .dial-value { font-size: clamp(1.35rem, 4.4vh, 2.1rem); }
             .tach .dial-value { font-size: clamp(1.6rem, 4.8vh, 2.4rem); }
             .dials-row { display: flex; justify-content: space-around; align-items: center; gap: clamp(8px, 2vw, 28px); }
-            .center-col { gap: 2px; }
-            .center-metrics { gap: 2px; }
+            .center-col { gap: 6px; height: auto; }
+            .center-metrics { gap: 4px; }
             .center-metrics .pill { padding: 2px 6px; }
             .speed-value { font-size: clamp(1.35rem, 4.5vh, 2.2rem); }
-            .cockpit-params { margin-top: 2px; gap: 4px; }
+            .cockpit-params { margin: 0; gap: 3px; }
             .cockpit-params .metric-box { padding: 4px 7px; }
             .cockpit-actions { gap: 3px; margin: 0; padding: 0; }
             .cockpit-actions .btn { padding: 2px 7px; font-size: 0.58rem; }
@@ -419,26 +419,24 @@
             #tab-crystal .card-title { margin-bottom: 3px; font-size: 0.6rem; }
             .cluster { gap: 2px; }
             .dials-row { gap: clamp(8px, 2.2vw, 30px); }
-            .dial, .dial.cool { width: clamp(130px, min(26vw, 36vh), 320px); }
-            .center-col { min-width: 150px; gap: 2px; }
+            .dial, .dial.cool { width: clamp(130px, min(26vw, 36vh), 320px); aspect-ratio: 1 / 1; flex-shrink: 0; }
+            .center-col { min-width: clamp(190px, 24vw, 240px); gap: 6px; height: auto; }
             .speed-value { font-size: clamp(1.35rem, 5.6vh, 2.6rem); }
-            .center-metrics { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 210px; }
-            .center-metrics .pill { padding: 2px 8px; font-size: clamp(0.78rem, 1.6vw, 1rem); }
+            .center-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: none; }
+            .center-metrics .pill { justify-content: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 2px 6px; font-size: clamp(0.78rem, 1.6vw, 1rem); }
             .center-metrics .pill b { font-size: 1.1em; }
+            .center-metrics #pill-battery { grid-column: 1 / -1; }
             .cockpit-params {
-                position: absolute;
-                left: 50%;
-                bottom: 4px;
-                transform: translateX(-50%);
-                width: clamp(150px, 20vw, 210px);
+                position: static;
+                transform: none;
+                width: 100%;
                 margin: 0;
-                gap: 2px;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                z-index: 3;
-                pointer-events: none;
+                gap: 3px;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                z-index: auto;
+                pointer-events: auto;
             }
-            .cockpit-params .metric-box { padding: 2px 5px; }
-            .cockpit-params .metric-box:nth-child(3) { grid-column: 1 / -1; }
+            .cockpit-params .metric-box { padding: 3px 5px; }
             .cockpit-params .metric-label { font-size: 0.52rem; }
             .cockpit-params .metric-value { font-size: clamp(1.05rem, 2.6vh, 1.45rem); }
             .cockpit-actions .btn { padding: 2px 6px; font-size: 0.52rem; }
@@ -449,9 +447,9 @@
             .perf-grid { gap: 6px; }
             #tab-crystal .perf-col { padding: 4px 6px; gap: 3px; }
             .perf-col-title { font-size: 0.54rem; }
-            .boost-gauge { width: clamp(96px, min(15vw, 22vh), 190px); }
+            .boost-gauge { width: 118px; max-width: 118px; height: 118px; margin: 0 auto; aspect-ratio: 1 / 1; flex-shrink: 0; }
             .boost-readout { top: 64%; }
-            .boost-value { font-size: 0.95rem; }
+            .boost-value { font-size: 0.85rem; }
             .boost-unit { font-size: 0.55rem; letter-spacing: 1.2px; }
             .dpf-ring-wrap { width: clamp(96px, min(15vw, 22vh), 190px); }
             .dsg-letters { gap: 4px; }
@@ -469,12 +467,11 @@
             #tab-crystal > .dashboard-grid { grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4px; }
             #tab-crystal .glass-card { padding: 4px 8px; }
             #tab-crystal .card-title { margin-bottom: 2px; font-size: 0.55rem; }
-            .dial, .dial.cool { width: clamp(110px, min(24vw, 34vh), 220px); }
-            .center-col { min-width: 130px; align-self: flex-start; }
+            .dial, .dial.cool { width: clamp(110px, min(24vw, 34vh), 220px); aspect-ratio: 1 / 1; flex-shrink: 0; }
+            .center-col { min-width: 180px; gap: 6px; height: auto; align-self: flex-start; }
             .speed-value { font-size: clamp(1.15rem, 5vh, 2rem); }
-            .center-metrics .pill { padding: 1px 6px; font-size: clamp(0.72rem, 1.5vw, 0.88rem); }
-            .cockpit-params { width: clamp(140px, 19vw, 180px); }
-            .cockpit-params .metric-box { padding: 2px 5px; }
+            .center-metrics .pill { padding: 1px 5px; font-size: clamp(0.72rem, 1.5vw, 0.88rem); }
+            .cockpit-params .metric-box { padding: 2px 4px; }
             .cockpit-params .metric-label { font-size: 0.48rem; }
             .cockpit-params .metric-value { font-size: clamp(0.95rem, 2.4vh, 1.1rem); }
             .tach .dial-capsule, .cool .dial-capsule { padding: 1px 5px; min-width: 54px; border-radius: 7px; }
@@ -484,9 +481,10 @@
             .perf-grid { gap: 4px; }
             #tab-crystal .perf-col { padding: 4px 4px; gap: 2px; }
             .perf-col-title { font-size: 0.48rem; letter-spacing: 1px; }
-            .boost-gauge, .dpf-ring-wrap { width: clamp(48px, min(11vw, 16vh), 90px); }
+            .boost-gauge { width: 118px; max-width: 118px; height: 118px; aspect-ratio: 1 / 1; flex-shrink: 0; }
+            .dpf-ring-wrap { width: clamp(48px, min(11vw, 16vh), 90px); }
             .boost-readout { top: 64%; }
-            .boost-value { font-size: 0.95rem; }
+            .boost-value { font-size: 0.85rem; }
             .boost-unit { font-size: 0.55rem; letter-spacing: 1px; }
             .dpf-grams { font-size: clamp(0.8rem, 3vh, 1.1rem); }
             .dpf-pct { margin-top: 1px; font-size: clamp(0.5rem, 1.8vh, 0.7rem); }
@@ -505,9 +503,9 @@
             .perf-mini-btn { padding: 1px 4px; font-size: 0.44rem; }
         }
         @media (min-width: 700px) and (orientation: landscape) and (max-height: 340px) {
+            .center-col { min-width: 160px; }
             .speed-value { font-size: 1rem; }
             .center-metrics .pill { padding: 0 4px; font-size: 0.62rem; }
-            .cockpit-params { width: 130px; }
             .cockpit-params .metric-label { font-size: 0.4rem; }
             .cockpit-params .metric-value { font-size: 0.82rem; }
         }
@@ -554,7 +552,7 @@
                     <select id="profile-select" onchange="applyVehicleModel(this.value)" aria-label="Model">
                         <option value="ss2">Skoda Superb 2 · 2.0 TDI BMP</option>
                     </select>
-                    <span class="version-badge-inline" aria-label="Versiune">v0.0.4</span>
+                    <span class="version-badge-inline" aria-label="Versiune">v0.0.5</span>
                 </div>
                 <span class="vehicle-info" id="vehicle-info" style="display: none;"></span>
             </div>
@@ -634,6 +632,11 @@
                             <span class="pill">NIVEL ULEI <b id="c-oilLevel">--</b></span>
                             <span class="pill" id="pill-battery"><span class="pill-dot"></span>BAT <b id="c-battery">--</b><span class="u">V</span></span>
                         </div>
+                        <div class="cockpit-params">
+                            <div class="metric-box"><span class="metric-label">Temp. Adm.</span><div><span class="metric-value" id="c-intakeTemp">--</span><span class="metric-unit">°C</span></div></div>
+                            <div class="metric-box"><span class="metric-label">Sarcină motor</span><div><span class="metric-value" id="c-load">--</span><span class="metric-unit">%</span></div></div>
+                            <div class="metric-box"><span class="metric-label">MAF</span><div><span class="metric-value" id="c-maf">--</span><span class="metric-unit">g/s</span></div></div>
+                        </div>
                     </div>
 
                     <div class="gauge-col">
@@ -662,11 +665,6 @@
                     </div>
                     </div>
                     </div>
-                </div>
-                <div class="cockpit-params">
-                    <div class="metric-box"><span class="metric-label">Temp. Adm.</span><div><span class="metric-value" id="c-intakeTemp">--</span><span class="metric-unit">°C</span></div></div>
-                    <div class="metric-box"><span class="metric-label">Sarcină motor</span><div><span class="metric-value" id="c-load">--</span><span class="metric-unit">%</span></div></div>
-                    <div class="metric-box"><span class="metric-label">MAF</span><div><span class="metric-value" id="c-maf">--</span><span class="metric-unit">g/s</span></div></div>
                 </div>
             </div>
 
