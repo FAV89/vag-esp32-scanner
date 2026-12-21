@@ -287,7 +287,9 @@
             h1 { font-size: 0.9rem; white-space: normal; overflow-wrap: anywhere; }
             .profile-subtitle, .vehicle-info { white-space: normal; max-width: 100%; }
             .header-controls { width: 100%; justify-content: flex-start; }
-            #profile-select { flex: 1 1 100%; width: 100%; min-width: 0; }
+            .vehicle-choice { width: 100%; }
+            .vehicle-choice select { flex: 1 1 130px; min-width: 0; max-width: none; }
+            .vehicle-choice #profile-select { max-width: none; }
             .cockpit-titlebar { column-gap: 4px; row-gap: 3px; }
             .cockpit-titlebar #ws-status { margin-left: 0; }
         }
@@ -324,19 +326,162 @@
             .tach .dial-value { font-size: clamp(2rem, 5.2vh, 3.1rem); }
             .dial-unit { font-size: 0.7rem; }
         }
-        .version-badge {
-            position: fixed;
-            right: 6px;
-            bottom: 6px;
-            z-index: 9999;
-            padding: 2px 6px;
-            border-radius: 999px;
-            background: rgba(5, 9, 16, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            color: rgba(214, 235, 255, 0.42);
-            font: 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        /* Universal vehicle selector + VRS digital capsule + unified cockpit */
+        .vehicle-choice { display: flex; align-items: center; gap: 5px; margin-top: 2px; flex-wrap: wrap; }
+        .vehicle-choice select {
+            appearance: none; -webkit-appearance: none;
+            background-color: #0a1220;
+            background-image:
+                linear-gradient(45deg, transparent 50%, var(--accent-primary) 50%),
+                linear-gradient(135deg, var(--accent-primary) 50%, transparent 50%),
+                linear-gradient(180deg, rgba(19, 31, 51, 0.96), rgba(7, 12, 22, 0.98));
+            background-position: calc(100% - 10px) 50%, calc(100% - 6px) 50%, 0 0;
+            background-size: 4px 4px, 4px 4px, 100% 100%;
+            background-repeat: no-repeat;
+            border: 1px solid rgba(155, 190, 225, 0.18);
+            color: var(--text-main);
+            padding: 3px 22px 3px 7px;
+            border-radius: 7px;
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.15px;
+            line-height: 1.2;
+            max-width: 190px;
+            outline: none;
+            cursor: pointer;
+        }
+        .vehicle-choice select:focus { border-color: var(--accent-primary); box-shadow: 0 0 10px var(--glow-color); }
+        .vehicle-choice select option { background: #0b1320; color: #f0f4f8; }
+        #make-select { max-width: 150px; }
+        .vehicle-choice #profile-select { max-width: 220px; }
+        .version-badge-inline {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 2px 6px; border-radius: 999px;
+            background: #090d14;
+            border: 1px solid rgba(0, 240, 255, 0.22);
+            color: rgba(214, 235, 255, 0.68);
+            font: 10px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+        .non-vag .vag-only { display: none !important; }
+
+        .tach .dial-capsule, .cool .dial-capsule {
+            position: absolute;
+            left: 50%;
+            bottom: 4%;
+            transform: translateX(-50%);
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            min-width: 74px;
+            padding: 3px 9px 2px;
+            border-radius: 9px;
+            background: linear-gradient(180deg, rgba(13, 20, 34, 0.96) 0%, rgba(4, 8, 15, 0.98) 100%);
+            border: 1px solid rgba(160, 198, 235, 0.22);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.55), 0 0 10px var(--glow-color);
+            text-align: center;
             pointer-events: none;
-            user-select: none;
+            line-height: 1;
+            transform-origin: bottom center;
+        }
+        .tach .dial-capsule .dial-value, .cool .dial-capsule .dial-value { font-size: clamp(1.05rem, 2.8vh, 1.55rem); line-height: 1; text-shadow: 0 0 8px var(--glow-color); }
+        .tach .dial-capsule .dial-value { font-size: clamp(1.18rem, 3.2vh, 1.8rem); }
+        .dial-capsule .dial-unit { font-size: 0.5rem; letter-spacing: 1.5px; margin-top: 1px; }
+
+        .center-metrics .pill { padding: 4px 9px; font-size: clamp(0.68rem, 2vw, 0.82rem); }
+        .center-metrics .pill b { font-size: 1.05em; }
+        .cockpit-params .metric-value { font-size: clamp(1rem, 2.6vh, 1.35rem); font-weight: 800; }
+        #tab-crystal .perf-col {
+            background: linear-gradient(158deg, rgba(22, 33, 55, 0.72) 0%, rgba(9, 15, 27, 0.82) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        #tab-crystal .perf-col:hover { border-color: var(--accent-primary); box-shadow: 0 0 22px var(--glow-color), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+
+        @media (min-width: 700px) and (orientation: landscape) {
+            html, body, body:has(#tab-crystal.active) { height: 100dvh; min-height: 0; overflow: hidden; }
+            header { padding: 4px 12px; }
+            h1 { font-size: 0.9rem; }
+            .nav-tabs { padding: 3px 8px; gap: 4px; }
+            .tab-btn { padding: 4px 10px; font-size: 0.72rem; }
+            #tab-crystal { padding: 4px 10px 6px; }
+            #tab-crystal.active { flex: 1 1 0; min-height: 0; height: calc(100dvh - 78px); max-height: calc(100dvh - 78px); overflow: hidden; padding: 4px 10px 6px; }
+            #tab-crystal > .dashboard-grid { flex: 1 1 auto; min-height: 0; height: auto; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.55fr) minmax(0, 1fr); gap: 6px; padding: 0; overflow: hidden; }
+            #tab-crystal .glass-card { min-height: 0; padding: 6px 10px; overflow: hidden; }
+            #tab-crystal .card-title { margin-bottom: 3px; font-size: 0.6rem; }
+            .cluster { gap: 2px; }
+            .dials-row { gap: clamp(8px, 2.2vw, 30px); }
+            .dial, .dial.cool { width: clamp(104px, min(24vw, 30vh), 250px); }
+            .center-col { min-width: 120px; gap: 2px; }
+            .speed-value { font-size: clamp(1.35rem, 5.6vh, 2.6rem); }
+            .center-metrics { gap: 2px; }
+            .center-metrics .pill { padding: 2px 8px; font-size: clamp(0.72rem, 1.4vw, 0.92rem); }
+            .cockpit-params { margin-top: 2px; gap: 4px; }
+            .cockpit-params .metric-box { padding: 3px 7px; }
+            .cockpit-params .metric-label { font-size: 0.54rem; }
+            .cockpit-params .metric-value { font-size: clamp(0.98rem, 2.4vh, 1.35rem); }
+            .cockpit-actions .btn { padding: 2px 6px; font-size: 0.52rem; }
+            .tach .dial-capsule, .cool .dial-capsule { bottom: 4%; padding: 2px 6px; min-width: 64px; }
+            .tach .dial-capsule .dial-value { font-size: clamp(1.1rem, 3.4vh, 1.7rem); }
+            .cool .dial-capsule .dial-value { font-size: clamp(0.98rem, 2.9vh, 1.45rem); }
+            .dial-capsule .dial-unit { font-size: 0.46rem; letter-spacing: 1.2px; }
+            .perf-grid { gap: 6px; }
+            #tab-crystal .perf-col { padding: 4px 6px; gap: 3px; }
+            .perf-col-title { font-size: 0.54rem; }
+            .boost-gauge { width: clamp(96px, min(15vw, 22vh), 190px); }
+            .dpf-ring-wrap { width: clamp(96px, min(15vw, 22vh), 190px); }
+            .dsg-letters { gap: 4px; }
+            .dsg-letters span { width: clamp(20px, 4vh, 28px); height: clamp(20px, 4vh, 28px); font-size: clamp(0.62rem, 2vh, 0.82rem); }
+            .dsg-gear { font-size: clamp(1.7rem, 5.4vh, 2.9rem); }
+            .dsg-source { font-size: 0.5rem; }
+            .accel-box { gap: 3px; margin-top: 1px; }
+            .accel-row { padding: 2px 6px; }
+            .accel-row span:first-child { font-size: 0.52rem; }
+            .accel-row b { font-size: clamp(0.88rem, 2.2vh, 1.1rem); }
+            .perf-peak { font-size: 0.54rem; }
+            .perf-mini-btn { padding: 1px 5px; font-size: 0.5rem; }
+        }
+        @media (min-width: 700px) and (orientation: landscape) and (max-height: 520px) {
+            #tab-crystal > .dashboard-grid { grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4px; }
+            #tab-crystal .glass-card { padding: 4px 8px; }
+            #tab-crystal .card-title { margin-bottom: 2px; font-size: 0.55rem; }
+            .dial, .dial.cool { width: clamp(68px, min(20vw, 27vh), 130px); }
+            .center-col { min-width: 104px; }
+            .speed-value { font-size: clamp(1.15rem, 5vh, 2rem); }
+            .center-metrics .pill { padding: 1px 6px; font-size: clamp(0.64rem, 1.4vw, 0.78rem); }
+            .cockpit-params .metric-box { padding: 2px 5px; }
+            .cockpit-params .metric-label { font-size: 0.46rem; }
+            .cockpit-params .metric-value { font-size: clamp(0.82rem, 2.2vh, 1rem); }
+            .tach .dial-capsule, .cool .dial-capsule { padding: 1px 5px; min-width: 54px; border-radius: 7px; }
+            .tach .dial-capsule .dial-value { font-size: clamp(0.95rem, 3.2vh, 1.35rem); }
+            .cool .dial-capsule .dial-value { font-size: clamp(0.85rem, 2.7vh, 1.15rem); }
+            .dial-capsule .dial-unit { font-size: 0.4rem; letter-spacing: 1px; }
+            .perf-grid { gap: 4px; }
+            #tab-crystal .perf-col { padding: 4px 4px; gap: 2px; }
+            .perf-col-title { font-size: 0.48rem; letter-spacing: 1px; }
+            .boost-gauge, .dpf-ring-wrap { width: clamp(48px, min(11vw, 16vh), 90px); }
+            .boost-value { font-size: clamp(0.95rem, 3vh, 1.4rem); }
+            .boost-unit { font-size: 0.44rem; letter-spacing: 1px; }
+            .dpf-grams { font-size: clamp(0.8rem, 3vh, 1.1rem); }
+            .dpf-pct { margin-top: 1px; font-size: clamp(0.5rem, 1.8vh, 0.7rem); }
+            .perf-peak { font-size: 0.46rem; gap: 3px; }
+            .perf-peak b { font-size: 0.64rem; }
+            .dsg-letters { gap: 3px; }
+            .dsg-letters span { width: 15px; height: 15px; border-radius: 5px; font-size: 0.5rem; }
+            .dsg-gear { font-size: clamp(0.95rem, 4vh, 1.4rem); }
+            .dsg-source { font-size: 0.4rem; }
+            .accel-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: 100%; margin-top: 1px; }
+            .accel-box .perf-mini-btn { grid-column: 1 / -1; }
+            .accel-row { padding: 1px 4px; gap: 3px; }
+            .accel-row span:first-child { font-size: 0.44rem; }
+            .accel-row b { font-size: clamp(0.7rem, 2vh, 0.86rem); }
+            .accel-row .accel-unit { font-size: 0.44rem; }
+            .perf-mini-btn { padding: 1px 4px; font-size: 0.44rem; }
         }
     </style>
 </head>
@@ -366,19 +511,27 @@
             <div class="logo-icon" id="header-pulse"></div>
             <div class="title-container">
                 <h1>VAG ESP32 Scanner</h1>
-                <span class="profile-subtitle" id="header-profile-label">SKODA SUPERB 2 • 2.0 TDI</span>
+                <span class="profile-subtitle" id="header-profile-label" style="display:none;">SKODA SUPERB 2 • 2.0 TDI BMP</span>
+                <div class="vehicle-choice">
+                    <select id="make-select" onchange="applyVehicleMake(this.value)" aria-label="Marcă">
+                        <option value="vag">VAG (VW/Audi/Skoda/Seat)</option>
+                        <option value="dacia">Dacia</option>
+                        <option value="renault">Renault</option>
+                        <option value="bmw">BMW</option>
+                        <option value="mercedes">Mercedes</option>
+                        <option value="ford">Ford</option>
+                        <option value="opel">Opel</option>
+                        <option value="universal">Universal OBD2</option>
+                    </select>
+                    <select id="profile-select" onchange="applyVehicleModel(this.value)" aria-label="Model">
+                        <option value="ss2">Skoda Superb 2 · 2.0 TDI BMP</option>
+                    </select>
+                    <span class="version-badge-inline" aria-label="Versiune">v0.0.3</span>
+                </div>
                 <span class="vehicle-info" id="vehicle-info" style="display: none;"></span>
             </div>
         </div>
         <div class="header-controls">
-            <select id="profile-select" onchange="applyProfile(this.value)" style="background: var(--glass-bg); border: 1px solid var(--glass-border); color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 0.8rem;">
-                <option value="ss2">Škoda Superb 2 (2.0 TDI)</option>
-                <option value="octavia">Škoda Octavia vRS</option>
-                <option value="vw">VW Golf GTI</option>
-                <option value="passat">VW Passat B6</option>
-                <option value="audi">Audi Sport</option>
-                <option value="dudu">Dudu VAG</option>
-            </select>
             <button class="btn btn-lock" id="btn-edit-layout" onclick="toggleLayoutEdit()" title="Deblochează aranjarea cardurilor" aria-label="Deblochează aranjarea cardurilor">🔒</button>
             <div class="source-switch" role="group" aria-label="Sursa date">
                 <button class="btn active" id="btn-src-esp32" onclick="selectSource('esp32')">ESP32</button>
@@ -408,10 +561,10 @@
                 <div class="card-title cockpit-titlebar">
                     <span>Cockpit & Protocol VAG</span>
                     <div class="cockpit-actions">
-                        <button class="btn active" id="btn-tp20" onclick="setMode('TP20')">Protocol TP2.0</button>
-                        <button class="btn" id="btn-kwp" onclick="setMode('KWP1281')">Protocol KWP</button>
-                        <button class="btn" id="btn-mod-01" onclick="switchModule(0x01)">Motor (0x01)</button>
-                        <button class="btn" id="btn-mod-17" onclick="switchModule(0x17)">Instruments (0x17)</button>
+                        <button class="btn active vag-only" id="btn-tp20" onclick="setMode('TP20')">Protocol TP2.0</button>
+                        <button class="btn vag-only" id="btn-kwp" onclick="setMode('KWP1281')">Protocol KWP</button>
+                        <button class="btn vag-only" id="btn-mod-01" onclick="switchModule(0x01)">Motor (0x01)</button>
+                        <button class="btn vag-only" id="btn-mod-17" onclick="switchModule(0x17)">Instruments (0x17)</button>
                     </div>
                     <span id="ws-status">Connecting...</span>
                 </div>
@@ -435,7 +588,7 @@
                             <circle cx="120" cy="120" r="13" class="needle-cap-outer"/>
                             <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
                         </svg>
-                        <div class="dial-readout">
+                        <div class="dial-readout dial-capsule">
                             <div class="dial-value"><span id="c-rpm">--</span></div>
                             <div class="dial-unit">rpm</div>
                         </div>
@@ -474,7 +627,7 @@
                             <circle cx="120" cy="120" r="13" class="needle-cap-outer"/>
                             <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
                         </svg>
-                        <div class="dial-readout">
+                        <div class="dial-readout dial-capsule">
                             <div class="dial-value"><span id="c-coolant">--</span><span class="dial-deg">°C</span></div>
                             <div class="dial-unit">G62</div>
                         </div>
@@ -710,6 +863,35 @@
             dudu: { name: "DUDU CRYSTAL • VAG MULTI", primary: "#00f0ff", secondary: "#03dac6", glow: "rgba(0, 240, 255, 0.4)", mode: "TP20" }
         };
 
+        const VEHICLE_GENERIC_MODELS = [
+            { value: "diesel_turbo", label: "Diesel Turbo (OBD2)" },
+            { value: "petrol_atmo_turbo", label: "Benzină Aspirat / Turbo (OBD2)" }
+        ];
+        const VEHICLE_CATALOG = {
+            vag: { label: "VAG (VW/Audi/Skoda/Seat)", defaultModel: "ss2", models: [
+                { value: "ss2", label: "Skoda Superb 2 · 2.0 TDI BMP", profile: "ss2" },
+                { value: "passat", label: "VW Passat B6 · 2.0 TDI", profile: "passat" },
+                { value: "audi_a4", label: "Audi A4/A6 · 2.0 TDI", profile: "audi" },
+                { value: "octavia_golf", label: "Skoda Octavia / VW Golf · TDI", profile: "octavia" },
+                { value: "vag_generic", label: "VAG Generic", profile: "dudu" }
+            ] },
+            dacia: { label: "Dacia", defaultModel: "duster", models: [
+                { value: "duster", label: "Duster · 1.5 dCi" },
+                { value: "logan_sandero_dci", label: "Logan / Sandero · 1.5 dCi" },
+                { value: "logan_sandero_tce", label: "Logan / Sandero · TCe / SCe" }
+            ] },
+            renault: { label: "Renault", defaultModel: "megane_scenic", models: [
+                { value: "megane_scenic", label: "Megane / Scenic · 1.5/1.9 dCi" },
+                { value: "laguna_talisman", label: "Laguna / Talisman · dCi" },
+                { value: "clio_captur", label: "Clio / Captur · dCi / TCe" }
+            ] },
+            bmw: { label: "BMW", defaultModel: "diesel_turbo", models: VEHICLE_GENERIC_MODELS },
+            mercedes: { label: "Mercedes", defaultModel: "diesel_turbo", models: VEHICLE_GENERIC_MODELS },
+            ford: { label: "Ford", defaultModel: "diesel_turbo", models: VEHICLE_GENERIC_MODELS },
+            opel: { label: "Opel", defaultModel: "diesel_turbo", models: VEHICLE_GENERIC_MODELS },
+            universal: { label: "Universal OBD2", defaultModel: "diesel_turbo", models: VEHICLE_GENERIC_MODELS }
+        };
+
         // 30 VAG DTCs Mini-Dictionary
         const vagDtcDictionary = [
             { code: "P0299", name: "Turbocharger Underboost Condition", desc: "Presiune turbo prea mică (N75, furtun spart, geometria blocată).", fix: "Verifică furtunuri vacuum, supapa N75 și actuatorul turbo." },
@@ -745,24 +927,113 @@
         ];
 
         function applyProfile(profileKey) {
-            let p = vagProfiles[profileKey] || vagProfiles.ss2;
-            let root = document.documentElement;
+            const p = vagProfiles[profileKey] || vagProfiles.ss2;
+            const root = document.documentElement;
             root.style.setProperty('--accent-primary', p.primary);
             root.style.setProperty('--accent-secondary', p.secondary);
             root.style.setProperty('--glow-color', p.glow);
-            document.getElementById('header-profile-label').innerText = p.name;
-            document.getElementById('profile-select').value = profileKey;
+            const label = document.getElementById('header-profile-label');
+            if (label) label.innerText = p.name;
+            const sel = document.getElementById('profile-select');
+            if (sel && Array.from(sel.options).some(o => o.value === profileKey)) sel.value = profileKey;
             localStorage.setItem('vag_selected_profile', profileKey);
-            if (ws && ws.readyState === WebSocket.OPEN) setMode(p.mode);
+            if (ws && ws.readyState === WebSocket.OPEN && VGATE_VEHICLE.isVag) setMode(p.mode);
+        }
+
+        function populateVehicleModels(make, selectedModel) {
+            const cat = VEHICLE_CATALOG[make] || VEHICLE_CATALOG.vag;
+            const sel = document.getElementById('profile-select');
+            if (!sel) return cat.defaultModel;
+            sel.innerHTML = '';
+            for (const m of cat.models) {
+                const opt = document.createElement('option');
+                opt.value = m.value;
+                opt.textContent = m.label;
+                sel.appendChild(opt);
+            }
+            const model = selectedModel && cat.models.some(m => m.value === selectedModel) ? selectedModel : cat.defaultModel;
+            sel.value = model;
+            return model;
+        }
+
+        function updateVehicleUi() {
+            const nonVag = !VGATE_VEHICLE.isVag;
+            document.body.classList.toggle('non-vag', nonVag);
+            const lbl = document.getElementById('lbl-mode');
+            if (lbl) lbl.innerText = nonVag ? 'OBD2' : ((typeof VGATE !== 'undefined' && VGATE.protocolMode) || 'TP20');
+            const naIds = ['c-oilTemp', 'c-oilLevel', 'e-oil', 'i-dpfDiff', 'i-dpfTemp', 'i-soot', 'i-ash'];
+            for (const id of naIds) {
+                const el = document.getElementById(id);
+                if (!el) continue;
+                if (nonVag) el.innerText = 'N/A';
+                else if (el.innerText === 'N/A') el.innerText = '--';
+            }
+            if (nonVag) {
+                VGATE_TCM.online = false;
+                VGATE_TCM.lastAt = 0;
+                VGATE_TCM.modeCode = null;
+                VGATE_TCM.gearCode = null;
+                VGATE_PERF.dsgSource = 'fallback';
+                VGATE_PERF.dsgMode = null;
+                VGATE_PERF.dsgGear = null;
+                VGATE_PERF.soot = null;
+                VGATE_PERF.mass = null;
+                if (typeof vgateRenderDsg === 'function') vgateRenderDsg();
+                if (typeof setDpfRing === 'function') setDpfRing(null, null);
+                const pctEl = document.getElementById('perf-dpf-pct');
+                const gramsEl = document.getElementById('perf-dpf-grams');
+                if (pctEl) pctEl.innerText = 'N/A';
+                if (gramsEl) gramsEl.innerText = 'N/A';
+            } else if (typeof setDpfRing === 'function') {
+                setDpfRing(null, null);
+            }
+        }
+
+        function applyVehicleSelection(make, model, save) {
+            const makeKey = VEHICLE_CATALOG[make] ? make : 'vag';
+            const cat = VEHICLE_CATALOG[makeKey];
+            const modelKey = cat.models.some(m => m.value === model) ? model : cat.defaultModel;
+            const def = cat.models.find(m => m.value === modelKey) || cat.models[0];
+            VGATE_VEHICLE.make = makeKey;
+            VGATE_VEHICLE.model = modelKey;
+            VGATE_VEHICLE.isVag = makeKey === 'vag';
+            const makeSel = document.getElementById('make-select');
+            if (makeSel) makeSel.value = makeKey;
+            const modelSel = document.getElementById('profile-select');
+            if (modelSel) modelSel.value = modelKey;
+            applyProfile(def.profile || 'ss2');
+            const label = document.getElementById('header-profile-label');
+            if (label) label.innerText = def.label;
+            if (save) {
+                localStorage.setItem('vag_selected_make', makeKey);
+                localStorage.setItem('vag_selected_model', modelKey);
+            }
+            updateVehicleUi();
+        }
+
+        function applyVehicleMake(make) {
+            const makeKey = VEHICLE_CATALOG[make] ? make : 'vag';
+            const model = populateVehicleModels(makeKey, null);
+            applyVehicleSelection(makeKey, model, true);
+        }
+
+        function applyVehicleModel(model) {
+            const makeSel = document.getElementById('make-select');
+            const makeKey = makeSel && VEHICLE_CATALOG[makeSel.value] ? makeSel.value : VGATE_VEHICLE.make;
+            applyVehicleSelection(makeKey, model, true);
         }
 
         function initProfile() {
-            let saved = localStorage.getItem('vag_selected_profile') || 'ss2';
-            applyProfile(saved);
+            let savedMake = localStorage.getItem('vag_selected_make') || 'vag';
+            if (!VEHICLE_CATALOG[savedMake]) savedMake = 'vag';
+            const savedModel = localStorage.getItem('vag_selected_model');
+            const model = populateVehicleModels(savedMake, savedModel);
+            applyVehicleSelection(savedMake, model, false);
         }
 
         // OBD2 BLE (Web Bluetooth): dongle generic (Vgate, ELM327, Konnwei, Viecar, OBDLink, HM-10, ESP32), fara ESP32
         const VGATE = { device: null, rx: null, tx: null, connected: false, connecting: false, busy: false, session: 0, buffer: '', lastRx: 0, chain: Promise.resolve(), adapterId: '', protocolMode: 'TP20' };
+        const VGATE_VEHICLE = { make: 'vag', model: 'ss2', isVag: true };
         const VGATE_UI_STATE = Object.create(null);
         const VGATE_TCM = { online: false, lastAt: 0, modeCode: null, gearCode: null };
         const VGATE_PERF = {
@@ -1070,6 +1341,7 @@
         }
 
         async function vgateSlowClusterOilPoll(session) {
+            if (!VGATE_VEHICLE.isVag) return;
             if (!VGATE.connected || VGATE.session !== session || VGATE.busy) return;
             const q = VGATE_UDS_CLUSTER.find(x => x.did === '202F');
             if (!q) return;
@@ -1079,6 +1351,7 @@
         }
 
         async function vgateSlowTcmPoll(session) {
+            if (!VGATE_VEHICLE.isVag) return;
             if (!VGATE.connected || VGATE.session !== session || VGATE.busy) return;
             try {
                 const tcm = await vgateUdsReadGroup(session, VGATE_UDS_GROUPS.tcm, VGATE_UDS_TCM);
@@ -1134,18 +1407,20 @@
         }
 
         function vgateSlowNextTp20Group() {
-            if (VGATE.protocolMode !== 'TP20') return null;
+            if (VGATE.protocolMode !== 'TP20' || !VGATE_VEHICLE.isVag) return null;
             return VGATE_SLOW_TP20_GROUPS[VGATE_SLOW_STATE.jobIndex++ % VGATE_SLOW_TP20_GROUPS.length];
         }
 
         async function vgateSlowPollOnce(session) {
             if (!(await vgateWaitBusIdle(session, 1500))) return;
-            await vgateSlowClusterOilPoll(session);
-            if (!VGATE.connected || VGATE.session !== session) return;
-            VGATE_SLOW_STATE.tick++;
-            if (VGATE_SLOW_STATE.tick % 2 === 0) {
-                await vgateSlowTcmPoll(session);
+            if (VGATE_VEHICLE.isVag) {
+                await vgateSlowClusterOilPoll(session);
                 if (!VGATE.connected || VGATE.session !== session) return;
+                VGATE_SLOW_STATE.tick++;
+                if (VGATE_SLOW_STATE.tick % 2 === 0) {
+                    await vgateSlowTcmPoll(session);
+                    if (!VGATE.connected || VGATE.session !== session) return;
+                }
             }
             await vgateSlowObdBatch(session);
             if (!VGATE.connected || VGATE.session !== session) return;
@@ -2343,9 +2618,12 @@
             }
             d = ui;
             if (d.mode) {
-                document.getElementById('lbl-mode').innerText = d.mode;
-                document.getElementById('btn-tp20').classList.toggle('active', d.mode === 'TP20');
-                document.getElementById('btn-kwp').classList.toggle('active', d.mode === 'KWP1281');
+                const vagMode = !VGATE_VEHICLE || VGATE_VEHICLE.isVag;
+                document.getElementById('lbl-mode').innerText = vagMode ? d.mode : 'OBD2';
+                if (vagMode) {
+                    document.getElementById('btn-tp20').classList.toggle('active', d.mode === 'TP20');
+                    document.getElementById('btn-kwp').classList.toggle('active', d.mode === 'KWP1281');
+                }
             }
             if (d.activeModule !== undefined) {
                 document.getElementById('btn-mod-01').classList.toggle('active', d.activeModule === 1);
@@ -2803,7 +3081,5 @@
             }
         }
     </script>
-
-    <div class="version-badge" aria-hidden="true">v0.0.1</div>
 </body>
 </html>
