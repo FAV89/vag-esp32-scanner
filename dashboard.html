@@ -728,6 +728,7 @@
             body:has(#tab-crystal.active) header { padding: 4px 8px; gap: 4px; }
             body:has(#tab-crystal.active) .nav-tabs { padding: 2px 6px; gap: 3px; }
             body:has(#tab-crystal.active) .tab-btn { padding: 4px 8px; font-size: 0.68rem; }
+            #tab-crystal .tach-core .dsg-gear { font-size: clamp(2rem, 8.5vw, 3rem); }
             #tab-crystal .cockpit-shell .perf-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 grid-template-rows: auto auto;
@@ -796,10 +797,10 @@
             body:has(#tab-crystal.active) #make-select { max-width: 150px; }
 
             #tab-crystal .cockpit-shell {
-                --tach-size: clamp(260px, min(42vw, 62vh), 460px);
-                --tach-size: clamp(260px, min(42vw, 62dvh), 460px);
-                --side-size: clamp(190px, min(28vw, 44vh), 330px);
-                --side-size: clamp(190px, min(28vw, 44dvh), 330px);
+                --tach-size: clamp(270px, min(43vw, 64vh), 480px);
+                --tach-size: clamp(270px, min(43vw, 64dvh), 480px);
+                --side-size: clamp(200px, min(29vw, 46vh), 340px);
+                --side-size: clamp(200px, min(29vw, 46dvh), 340px);
                 --dpf-size: clamp(64px, 9vh, 86px);
                 gap: 4px;
                 padding: 4px 8px 5px;
@@ -819,47 +820,47 @@
             #tab-crystal .cockpit-shell .boost-gauge,
             #tab-crystal .cockpit-shell .temp-circle { width: min(var(--side-size), 100%); }
 
-            #tab-crystal .cockpit-shell .perf-col-title { font-size: 0.72rem; letter-spacing: 1.2px; }
-            #tab-crystal .cockpit-shell .tach-core .dsg-letters { gap: 3px; margin-bottom: 3px; }
-            #tab-crystal .cockpit-shell .tach-core .dsg-letters span { width: 16px; height: 16px; font-size: 0.52rem; border-radius: 4px; }
-            #tab-crystal .cockpit-shell .tach-core .dsg-gear { font-size: clamp(2.6rem, 13vh, 5.4rem); }
-            #tab-crystal .cockpit-shell .tach-core .dsg-source { font-size: 0.58rem; letter-spacing: 1.2px; }
-            #tab-crystal .cockpit-shell .tach-stats { gap: 2px; margin-top: 4px; }
-            #tab-crystal .cockpit-shell .tach-stat { gap: 4px; font-size: 0.58rem; }
-            #tab-crystal .cockpit-shell .tach-stat b { font-size: clamp(0.9rem, 2.4vh, 1.3rem); }
-            #tab-crystal .cockpit-shell .tach-speed b { font-size: clamp(1.2rem, 3.8vh, 1.85rem); }
+            #tab-crystal .cockpit-shell .perf-col-title { font-size: 0.78rem; letter-spacing: 1.35px; }
+            #tab-crystal .cockpit-shell .tach-core .dsg-letters { gap: 4px; margin-bottom: 4px; }
+            #tab-crystal .cockpit-shell .tach-core .dsg-letters span { width: 18px; height: 18px; font-size: 0.58rem; border-radius: 5px; }
+            #tab-crystal .cockpit-shell .tach-core .dsg-gear { font-size: clamp(2.9rem, 14.5vh, 6rem); }
+            #tab-crystal .cockpit-shell .tach-core .dsg-source { font-size: 0.64rem; letter-spacing: 1.35px; }
+            #tab-crystal .cockpit-shell .tach-stats { gap: 3px; margin-top: 5px; }
+            #tab-crystal .cockpit-shell .tach-stat { gap: 5px; font-size: 0.64rem; }
+            #tab-crystal .cockpit-shell .tach-stat b { font-size: clamp(1rem, 2.7vh, 1.45rem); }
+            #tab-crystal .cockpit-shell .tach-speed b { font-size: clamp(1.35rem, 4.2vh, 2.05rem); }
 
-            #tab-crystal .cockpit-shell .boost-value { font-size: clamp(1.1rem, 3.2vh, 1.55rem); }
-            #tab-crystal .cockpit-shell .boost-unit { font-size: 0.62rem; letter-spacing: 1.5px; }
-            #tab-crystal .cockpit-shell .perf-peak { gap: 5px; font-size: 0.68rem; }
-            #tab-crystal .cockpit-shell .perf-peak b { font-size: clamp(0.9rem, 2.2vh, 1.15rem); }
-            #tab-crystal .cockpit-shell .perf-mini-btn { padding: 3px 7px; font-size: 0.58rem; }
+            #tab-crystal .cockpit-shell .boost-value { font-size: clamp(1.25rem, 3.6vh, 1.75rem); }
+            #tab-crystal .cockpit-shell .boost-unit { font-size: 0.68rem; letter-spacing: 1.6px; }
+            #tab-crystal .cockpit-shell .perf-peak { gap: 6px; font-size: 0.74rem; }
+            #tab-crystal .cockpit-shell .perf-peak b { font-size: clamp(0.98rem, 2.4vh, 1.25rem); }
+            #tab-crystal .cockpit-shell .perf-mini-btn { padding: 3px 8px; font-size: 0.62rem; }
 
-            #tab-crystal .cockpit-shell .temp-label { font-size: 0.72rem; letter-spacing: 0.8px; }
-            #tab-crystal .cockpit-shell .temp-val b { font-size: clamp(1.05rem, 3vh, 1.55rem); }
-            #tab-crystal .cockpit-shell .temp-val span { font-size: 0.6rem; }
-            #tab-crystal .cockpit-shell .temp-sub { font-size: 0.62rem; }
+            #tab-crystal .cockpit-shell .temp-label { font-size: 0.78rem; letter-spacing: 0.9px; }
+            #tab-crystal .cockpit-shell .temp-val b { font-size: clamp(1.18rem, 3.3vh, 1.72rem); }
+            #tab-crystal .cockpit-shell .temp-val span { font-size: 0.66rem; }
+            #tab-crystal .cockpit-shell .temp-sub { font-size: 0.68rem; }
 
             #tab-crystal .cockpit-shell .cockpit-band {
                 gap: 8px;
                 min-height: calc(var(--dpf-size) + 8px);
                 padding: 4px 10px;
             }
-            #tab-crystal .cockpit-shell .band-battery { min-width: 92px; }
-            #tab-crystal .cockpit-shell .band-accel { flex: 1 1 300px; gap: 9px; }
-            #tab-crystal .cockpit-shell .band-load, #tab-crystal .cockpit-shell .band-maf { min-width: 82px; }
+            #tab-crystal .cockpit-shell .band-battery { min-width: 96px; }
+            #tab-crystal .cockpit-shell .band-accel { flex: 1 1 310px; gap: 9px; }
+            #tab-crystal .cockpit-shell .band-load, #tab-crystal .cockpit-shell .band-maf { min-width: 86px; }
             #tab-crystal .cockpit-shell .band-item { gap: 2px; padding: 3px 7px; }
-            #tab-crystal .cockpit-shell .band-label { gap: 4px; font-size: 0.72rem; letter-spacing: 0.7px; }
+            #tab-crystal .cockpit-shell .band-label { gap: 4px; font-size: 0.76rem; letter-spacing: 0.75px; }
             #tab-crystal .cockpit-shell .band-val { gap: 3px; }
-            #tab-crystal .cockpit-shell .band-val b { font-size: clamp(1.15rem, 2.2vh, 1.35rem); }
-            #tab-crystal .cockpit-shell .band-val span { font-size: 0.62rem; }
+            #tab-crystal .cockpit-shell .band-val b { font-size: clamp(1.15rem, 2.4vh, 1.4rem); }
+            #tab-crystal .cockpit-shell .band-val span { font-size: 0.68rem; }
             #tab-crystal .cockpit-shell .band-accel-pair { gap: 3px; }
-            #tab-crystal .cockpit-shell .band-accel-pair span:first-child { font-size: 0.72rem; }
-            #tab-crystal .cockpit-shell .band-accel-pair b { font-size: clamp(1.15rem, 2.2vh, 1.35rem); }
-            #tab-crystal .cockpit-shell .band-accel-pair span:last-child { font-size: 0.62rem; }
-            #tab-crystal .cockpit-shell .band-accel .perf-mini-btn { padding: 3px 8px; font-size: 0.62rem; }
-            #tab-crystal .cockpit-shell .band-dpf .dpf-grams { font-size: clamp(0.82rem, 1.8vh, 1.05rem); }
-            #tab-crystal .cockpit-shell .band-dpf .dpf-pct { font-size: 0.62rem; }
+            #tab-crystal .cockpit-shell .band-accel-pair span:first-child { font-size: 0.76rem; }
+            #tab-crystal .cockpit-shell .band-accel-pair b { font-size: clamp(1.15rem, 2.4vh, 1.4rem); }
+            #tab-crystal .cockpit-shell .band-accel-pair span:last-child { font-size: 0.68rem; }
+            #tab-crystal .cockpit-shell .band-accel .perf-mini-btn { padding: 3px 8px; font-size: 0.66rem; }
+            #tab-crystal .cockpit-shell .band-dpf .dpf-grams { font-size: clamp(0.9rem, 2vh, 1.14rem); }
+            #tab-crystal .cockpit-shell .band-dpf .dpf-pct { font-size: 0.66rem; }
         }
         @media (min-width: 700px) and (orientation: landscape) and (max-height: 469px) {
             #tab-crystal .cockpit-heading { display: none; }
@@ -1763,16 +1764,16 @@
         }
 
         async function vgateSlowTcmPoll(session) {
-            if (!VGATE_VEHICLE.isVag) return;
+            if (!VGATE_VEHICLE.isVag || VGATE.protocolMode !== 'TP20') return;
             if (!VGATE.connected || VGATE.session !== session || VGATE.busy) return;
             try {
-                const tcm = await vgateUdsReadGroup(session, VGATE_UDS_GROUPS.tcm, VGATE_UDS_TCM);
+                const tcm = await vgateTp20TcmPoll(session);
                 if (VGATE.session !== session) return;
-                if (Object.keys(tcm).length) {
+                if (tcm && (tcm.modeCode !== null || tcm.gearCode !== null)) {
                     VGATE_TCM.online = true;
                     VGATE_TCM.lastAt = Date.now();
-                    if (tcm.dsgModeCode !== undefined) VGATE_TCM.modeCode = tcm.dsgModeCode;
-                    if (tcm.dsgGearCode !== undefined) VGATE_TCM.gearCode = tcm.dsgGearCode;
+                    VGATE_TCM.modeCode = tcm.modeCode !== undefined ? tcm.modeCode : null;
+                    VGATE_TCM.gearCode = tcm.gearCode !== undefined ? tcm.gearCode : null;
                     const u = { dsgSource: 'tcm' };
                     if (VGATE_TCM.modeCode !== null) u.dsgModeCode = VGATE_TCM.modeCode;
                     if (VGATE_TCM.gearCode !== null) u.dsgGearCode = VGATE_TCM.gearCode;
@@ -1783,6 +1784,7 @@
                 }
             } catch (e) {
                 VGATE_TCM.online = false;
+                updateUI({ dsgSource: 'fallback' });
             }
         }
 
@@ -1879,8 +1881,7 @@
         const VGATE_UDS_DPF_FULL_G = 24;
         const VGATE_UDS_GROUPS = {
             engine: { tx: '7E0', rx: '7E8', label: 'ENG' },
-            cluster: { tx: '714', rx: '77E', label: 'CLU' },
-            tcm: { tx: '7E1', rx: '7E9', label: 'TCM' }
+            cluster: { tx: '714', rx: '77E', label: 'CLU' }
         };
 
         function vgateUdsFmt(resp) {
@@ -1972,11 +1973,6 @@
             { did: '2203', key: 'odometerKm', name: 'Odometer', unit: 'km', decode: b => udsPlausible(uds24(b), 0, 9999999) },
             { did: '224B', key: 'oilWearKm', name: 'Uzura termica ulei', unit: 'km', decode: b => b.length < 2 ? null : udsPlausible(uds16(b), 0, 1000000) },
             { did: '2299', key: 'avgCons', name: 'Consum mediu', unit: 'l/100km', decode: b => b.length < 2 ? null : udsPlausible(uds16(b) / 10, 0, 60) }
-        ];
-
-        const VGATE_UDS_TCM = [
-            { did: '3815', key: 'dsgModeCode', name: 'DSG mod', unit: '', decode: b => b.length < 1 ? null : udsPlausible(b[0], 0, 5) },
-            { did: '3816', key: 'dsgGearCode', name: 'DSG treapta', unit: '', decode: b => b.length < 1 ? null : udsPlausible(b[0], 0, 15) }
         ];
 
         const VGATE_UDS_EXTRA_DIDS = [
@@ -2081,8 +2077,8 @@
         window.vagUdsRawText = vagUdsRawText;
 
         const VGATE_TP20 = {
-            open: false, txId: 0, rxId: 0, seq: 0, blockIndex: 0,
-            raw: false, retryAt: 0, got4B: false, lastError: ''
+            open: false, moduleId: 1, txId: 0, rxId: 0, seq: 0, blockIndex: 0,
+            raw: false, retryAt: 0, tcmRetryAt: 0, got4B: false, lastError: ''
         };
         const VGATE_TP20_BLOCKS = [
             { group: 0x01, name: 'Grup 001' },
@@ -2093,10 +2089,16 @@
             { group: 0x44, name: 'Grup 044' },
             { group: 0x4B, name: 'Grup 075' }
         ];
+        const VGATE_TP20_TCM_BLOCKS = [
+            { group: 0x02, name: 'DSG grup 002' },
+            { group: 0x03, name: 'DSG grup 003' }
+        ];
 
         function vgateHex2(v) { return (v & 0xFF).toString(16).toUpperCase().padStart(2, '0'); }
         function vgateHex3(v) { return (v & 0xFFFF).toString(16).toUpperCase().padStart(3, '0'); }
         function vgateHexBytesStr(bytes) { return bytes.map(v => vgateHex2(v)).join(''); }
+        function vgateTp20Tag() { return VGATE_TP20.moduleId === 2 ? 'TCM TP20' : 'TP20'; }
+        function vgateTp20Log(line) { vgateUdsLog(vgateTp20Tag() + ' ' + line); }
 
         function vgateTp20ParseFrames(resp) {
             const frames = [];
@@ -2145,11 +2147,11 @@
             const frame = [0x10 | (VGATE_TP20.seq & 0x0F), 0x00, payload.length & 0xFF].concat(payload);
             const txHex = vgateHexBytesStr(frame);
             VGATE_TP20.seq = (VGATE_TP20.seq + 1) & 0x0F;
-            vgateUdsLog('TP20 TX ' + txHex);
+            vgateTp20Log('TX ' + txHex);
             const resp = await vgateSend(txHex, 2500);
             if (VGATE.session !== session) return null;
             const frames = vgateTp20ParseFrames(resp);
-            vgateUdsLog('TP20 RX ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(resp)));
+            vgateTp20Log('RX ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(resp)));
             if (!frames.length) return null;
             const expectAck = 0xB0 | VGATE_TP20.seq;
             let declared = null, data = [], lastData = null, ackOk = false;
@@ -2177,7 +2179,7 @@
                 await sleep(12);
                 await vgateSend(vgateHex2(ackByte), 700);
             }
-            if (!ackOk) vgateUdsLog('TP20 fara ACK ' + vgateHex2(expectAck));
+            if (!ackOk) vgateTp20Log('fara ACK ' + vgateHex2(expectAck));
             return data;
         }
 
@@ -2191,16 +2193,23 @@
                 const r = await vgateAt(cmd, 1200);
                 if (!VGATE.connected || VGATE.session !== session) return false;
                 const ok = /\bOK\b/i.test(r);
-                vgateUdsLog('TP20 filtru >> ' + cmd + ' -> ' + (ok ? 'OK' : (r || 'NO RESPONSE')));
+                vgateTp20Log('filtru >> ' + cmd + ' -> ' + (ok ? 'OK' : (r || 'NO RESPONSE')));
                 if (!ok) throw new Error('filtru TP20 esuat: ' + cmd);
             }
             return true;
         }
 
-        async function vgateTp20Open(session) {
-            if (VGATE_TP20.open) return true;
+        async function vgateTp20Open(session, moduleId = 1) {
+            if (VGATE_TP20.open) {
+                if (VGATE_TP20.moduleId === moduleId) return true;
+                await vgateTp20Close(session);
+                if (!VGATE.connected || VGATE.session !== session) return false;
+            }
             if (!VGATE.connected || VGATE.session !== session) return false;
+            VGATE_TP20.moduleId = moduleId;
             VGATE_TP20.lastError = '';
+            const setupFrame = vgateHex2(moduleId) + 'C00010000301';
+            const setupCanId = 0x200 + moduleId;
             try {
                 await vgateAt('ATPC', 1000);
                 await vgateAt('ATSP6', 1500);
@@ -2210,15 +2219,15 @@
                 await vgateAt('ATV1', 1200);
                 await vgateAt('ATAL', 1200);
                 await vgateAt('ATSH 200', 1200);
-                await vgateAt('ATCRA 201', 1200);
+                await vgateAt('ATCRA ' + vgateHex3(setupCanId), 1200);
                 await vgateAt('ATST 10', 1000);
                 VGATE_TP20.raw = true;
                 const setupStarted = Date.now();
-                vgateUdsLog('TP20 setup >> 01C00010000301');
-                const setupResp = await vgateSend('01C00010000301', 2500);
+                vgateTp20Log('setup >> ' + setupFrame);
+                const setupResp = await vgateSend(setupFrame, 2500);
                 if (VGATE.session !== session) return false;
                 const frames = vgateTp20ParseFrames(setupResp);
-                vgateUdsLog('TP20 setup << ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(setupResp)));
+                vgateTp20Log('setup << ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(setupResp)));
                 const d0 = frames.find(f => f[0] === 0xD0 || f[1] === 0xD0);
                 if (!d0) throw new Error('fara raspuns D0');
                 const di = d0[0] === 0xD0 ? 0 : 1;
@@ -2233,24 +2242,25 @@
                 VGATE_TP20.got4B = false;
                 const filterOk = await vgateTp20ApplyFilter(session, txId, rxId, false);
                 if (!filterOk || VGATE.session !== session) return false;
-                vgateUdsLog('TP20 canal tx=' + vgateHex3(txId) + ' rx=' + vgateHex3(rxId));
-                vgateUdsLog('TP20 timing >> A00F8AFF32FF (+' + (Date.now() - setupStarted) + 'ms)');
+                vgateTp20Log('canal tx=' + vgateHex3(txId) + ' rx=' + vgateHex3(rxId));
+                vgateTp20Log('timing >> A00F8AFF32FF (+' + (Date.now() - setupStarted) + 'ms)');
                 const timingResp = await vgateSend('A00F8AFF32FF', 2000);
                 if (VGATE.session !== session) return false;
                 const tf = vgateTp20ParseFrames(timingResp);
-                vgateUdsLog('TP20 timing << ' + (tf.length ? tf.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(timingResp)));
+                vgateTp20Log('timing << ' + (tf.length ? tf.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(timingResp)));
                 if (!tf.some(f => f[0] === 0xA1)) throw new Error('fara raspuns A1');
                 await vgateAt('ATST 64', 1000);
                 VGATE_TP20.open = true;
                 const start = await vgateTp20Exchange(session, [0x10, 0x89]);
                 if (!start || start[0] !== 0x50 || start[1] !== 0x89) throw new Error('start sesiune KWP esuat');
                 VGATE_TP20.retryAt = 0;
-                vgateUdsLog('TP20 canal deschis');
+                vgateTp20Log('canal deschis');
                 return true;
             } catch (e) {
                 VGATE_TP20.lastError = e && e.message ? e.message : String(e);
-                vgateUdsLog('TP20 OPEN FAIL: ' + VGATE_TP20.lastError);
+                vgateTp20Log('OPEN FAIL: ' + VGATE_TP20.lastError);
                 VGATE_TP20.open = false;
+                VGATE_TP20.moduleId = 0;
                 VGATE_TP20.txId = 0;
                 VGATE_TP20.rxId = 0;
                 VGATE_TP20.seq = 0;
@@ -2271,12 +2281,14 @@
         async function vgateTp20Close(session) {
             if (VGATE_TP20.open && VGATE_TP20.txId && VGATE.connected && VGATE.session === session) {
                 try {
+                    if (!VGATE_TP20.raw) await vgateTp20EnsureRaw(session);
                     await vgateAt('ATSH ' + vgateHex3(VGATE_TP20.txId), 800);
                     await vgateAt('ATCRA ' + vgateHex3(VGATE_TP20.rxId), 800);
                     await vgateSend('A8', 600);
                 } catch (e) { /* deconectat */ }
             }
             VGATE_TP20.open = false;
+            VGATE_TP20.moduleId = 0;
             VGATE_TP20.txId = 0;
             VGATE_TP20.rxId = 0;
             VGATE_TP20.seq = 0;
@@ -2370,6 +2382,69 @@
             return out;
         }
 
+        function vgateTp20CellText(vals, raw, idx) {
+            const v = vals[idx];
+            if (typeof v === 'string' && v && !/^0x/i.test(v.trim())) return v.replace(/\0/g, '').trim();
+            if (raw && raw.length >= idx * 3 + 3) {
+                const a = raw[idx * 3 + 1], b = raw[idx * 3 + 2];
+                let s = '';
+                if (a >= 0x20 && a < 0x7F) s += String.fromCharCode(a);
+                if (b >= 0x20 && b < 0x7F) s += String.fromCharCode(b);
+                s = s.trim();
+                if (s) return s;
+            }
+            if (v !== null && v !== undefined) return String(v).trim();
+            return '';
+        }
+
+        function vgateTp20ParseDsgMode(vals, raw, idx) {
+            const v = vals[idx];
+            if (typeof v === 'number' && isFinite(v) && v >= 0 && v <= 5 && Math.abs(v - Math.round(v)) < 1e-6) {
+                return Math.round(v);
+            }
+            const s = vgateTp20CellText(vals, raw, idx).toUpperCase().replace(/[^A-Z]/g, '');
+            if (!s) return null;
+            if (s === 'P' || s === 'R' || s === 'N' || s === 'D' || s === 'S') return VGATE_DSG_MODES.indexOf(s);
+            if (s === 'M' || s === 'TT' || s === 'T' || s === 'PL' || s === 'MI' || s === 'TIP' || s === 'TIPTRONIC') return VGATE_DSG_MODES.indexOf('M');
+            return null;
+        }
+
+        function vgateTp20ParseDsgGear(vals, raw, idx) {
+            const v = vals[idx];
+            if (typeof v === 'number' && isFinite(v) && Math.abs(v - Math.round(v)) < 1e-6) {
+                const n = Math.round(v);
+                if (n >= 1 && n <= 6) return String(n);
+                if (n === 7 || n === 12) return 'R';
+            }
+            const s = vgateTp20CellText(vals, raw, idx).toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (!s) return null;
+            if (/^[PRND]$/.test(s)) return s;
+            if (/^[1-6]$/.test(s)) return s;
+            const m = s.match(/^(?:D|S|M|G)?([1-6])$/);
+            if (m) return m[1];
+            if (s === 'REV') return 'R';
+            if (s === 'NEUTRAL') return 'N';
+            if (s === 'PARK') return 'P';
+            if (s === 'DRIVE') return 'D';
+            return null;
+        }
+
+        function vgateTp20DecodeDsgBlock(group, vals, raw) {
+            const primary = vgateTp20ParseDsgMode(vals, raw, 0);
+            const plausible = vgateTp20ParseDsgMode(vals, raw, 1);
+            return {
+                modeCode: primary !== null ? primary : plausible,
+                gearCode: group === 0x02 ? vgateTp20ParseDsgGear(vals, raw, 3) : null
+            };
+        }
+
+        function vgateTp20NormalizeDsgGear(modeCode, gearCode) {
+            if (gearCode === null || gearCode === undefined) return '';
+            const mode = VGATE_DSG_MODES[modeCode];
+            if (gearCode === 'D' && (mode === 'D' || mode === 'S' || mode === 'M')) return '';
+            return gearCode;
+        }
+
         function vgateTp20MapBlock(group, vals) {
             const u = {};
             const num = (i, min, max) => {
@@ -2420,8 +2495,8 @@
             if (VGATE.busy || (VGATE_TP20.retryAt && Date.now() < VGATE_TP20.retryAt)) return;
             VGATE.busy = true;
             try {
-                if (!VGATE_TP20.open) {
-                    const ok = await vgateTp20Open(session);
+                if (!VGATE_TP20.open || VGATE_TP20.moduleId !== 1) {
+                    const ok = await vgateTp20Open(session, 1);
                     if (!ok) {
                         VGATE_TP20.retryAt = Date.now() + 5000;
                         return;
@@ -2437,29 +2512,95 @@
                 const kwp = await vgateTp20Request(session, '21' + vgateHex2(block.group));
                 if (VGATE.session !== session || !kwp) return;
                 if (kwp[0] === 0x7F) {
-                    vgateUdsLog('TP20 NRC ' + vgateHex2(kwp[2] || 0) + ' pe ' + block.name);
+                    vgateTp20Log('NRC ' + vgateHex2(kwp[2] || 0) + ' pe ' + block.name);
                     return;
                 }
                 if (kwp[0] !== 0x61 || kwp[1] !== block.group) {
-                    vgateUdsLog('TP20 raspuns neasteptat ' + block.name + ': ' + kwp.map(v => vgateHex2(v)).join(' '));
+                    vgateTp20Log('raspuns neasteptat ' + block.name + ': ' + kwp.map(v => vgateHex2(v)).join(' '));
                     return;
                 }
                 if (kwp.length < 14) {
-                    vgateUdsLog('TP20 raspuns scurt ' + block.name + ': ' + kwp.map(v => vgateHex2(v)).join(' '));
+                    vgateTp20Log('raspuns scurt ' + block.name + ': ' + kwp.map(v => vgateHex2(v)).join(' '));
                     return;
                 }
                 const vals = vgateTp20DecodeFrame(kwp.slice(2, 14));
                 const u = vgateTp20MapBlock(block.group, vals);
-                vgateUdsLog('  ' + block.name + ' = ' + vals.map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : String(v)).join(' | '));
+                vgateTp20Log('  ' + block.name + ' = ' + vals.map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : String(v)).join(' | '));
                 if (block.group === 0x4B) {
                     vgateUdsLog('  DPF RAW 21 4B: ' + kwp.map(v => vgateHex2(v)).join(' ') + ' | saturatie=' + (u.soot !== undefined ? u.soot + '%' : '--'));
                 }
                 if (Object.keys(u).length) updateUI(u);
             } catch (e) {
                 VGATE_TP20.lastError = e && e.message ? e.message : String(e);
-                vgateUdsLog('TP20 ERR: ' + VGATE_TP20.lastError);
+                vgateTp20Log('ERR: ' + VGATE_TP20.lastError);
                 await vgateTp20Close(session);
                 VGATE_TP20.retryAt = Date.now() + 5000;
+            } finally {
+                if (VGATE.session === session && VGATE.connected) await vgateTp20RestoreBus(session, false);
+                VGATE.busy = false;
+            }
+        }
+
+        async function vgateTp20TcmPoll(session) {
+            if (VGATE.protocolMode !== 'TP20' || !VGATE.connected || VGATE.session !== session) return null;
+            if (VGATE.busy) return null;
+            if (VGATE_TP20.tcmRetryAt && Date.now() < VGATE_TP20.tcmRetryAt) return null;
+            VGATE.busy = true;
+            try {
+                if (!VGATE_TP20.open || VGATE_TP20.moduleId !== 2) {
+                    const ok = await vgateTp20Open(session, 2);
+                    if (!ok) {
+                        VGATE_TP20.tcmRetryAt = Date.now() + 5000;
+                        return null;
+                    }
+                }
+                let modeCode = null;
+                let gearCode = null;
+                let gotBlock = false;
+                for (const block of VGATE_TP20_TCM_BLOCKS) {
+                    if (VGATE.session !== session || !VGATE.connected) break;
+                    const kwp = await vgateTp20Request(session, '21' + vgateHex2(block.group));
+                    if (VGATE.session !== session || !kwp) continue;
+                    if (kwp[0] === 0x7F) {
+                        vgateTp20Log('NRC ' + vgateHex2(kwp[2] || 0) + ' pe ' + block.name);
+                        continue;
+                    }
+                    if (kwp[0] !== 0x61 || kwp[1] !== block.group) {
+                        vgateTp20Log('raspuns neasteptat ' + block.name + ': ' + kwp.map(v => vgateHex2(v)).join(' '));
+                        continue;
+                    }
+                    if (kwp.length < 14) {
+                        vgateTp20Log('raspuns scurt ' + block.name + ': ' + kwp.map(v => vgateHex2(v)).join(' '));
+                        continue;
+                    }
+                    gotBlock = true;
+                    const raw = kwp.slice(2, 14);
+                    const vals = vgateTp20DecodeFrame(raw);
+                    const dsg = vgateTp20DecodeDsgBlock(block.group, vals, raw);
+                    vgateTp20Log('21 ' + vgateHex2(block.group) + ' << ' + kwp.map(v => vgateHex2(v)).join(' '));
+                    vgateTp20Log('  ' + block.name + ' = ' + vals.map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : String(v)).join(' | '));
+                    if (dsg.modeCode !== null) modeCode = dsg.modeCode;
+                    if (dsg.gearCode !== null) gearCode = dsg.gearCode;
+                }
+                if (!gotBlock) {
+                    VGATE_TP20.tcmRetryAt = Date.now() + 5000;
+                    return null;
+                }
+                VGATE_TP20.tcmRetryAt = 0;
+                if (modeCode === null && gearCode !== null) {
+                    if (gearCode === 'P' || gearCode === 'R' || gearCode === 'N') modeCode = VGATE_DSG_MODES.indexOf(gearCode);
+                    else if (/^[1-6]$/.test(gearCode)) modeCode = VGATE_DSG_MODES.indexOf('D');
+                }
+                gearCode = vgateTp20NormalizeDsgGear(modeCode, gearCode);
+                if (modeCode === null && !gearCode) return null;
+                vgateTp20Log('DSG citit: mod=' + (modeCode !== null ? (VGATE_DSG_MODES[modeCode] || modeCode) : '--') + ' treapta=' + (gearCode !== null ? (gearCode || '--') : '--'));
+                return { modeCode, gearCode };
+            } catch (e) {
+                VGATE_TP20.lastError = e && e.message ? e.message : String(e);
+                vgateTp20Log('ERR: ' + VGATE_TP20.lastError);
+                await vgateTp20Close(session).catch(() => {});
+                VGATE_TP20.tcmRetryAt = Date.now() + 5000;
+                return null;
             } finally {
                 if (VGATE.session === session && VGATE.connected) await vgateTp20RestoreBus(session, false);
                 VGATE.busy = false;
@@ -3176,6 +3317,16 @@
         }
 
         function vgateDsgGearFromCode(code) {
+            if (code === null || code === undefined) return null;
+            if (typeof code === 'string') {
+                const s = code.trim().toUpperCase();
+                if (!s) return '';
+                if (/^[PRND]$/.test(s)) return s;
+                if (/^[1-6]$/.test(s)) return s;
+                const m = s.match(/^(?:D|S|M|G)?([1-6])$/);
+                if (m) return m[1];
+                if (!isFinite(Number(s))) return null;
+            }
             const n = Number(code);
             if (!isFinite(n)) return null;
             if (n === 0) return '';
@@ -3189,8 +3340,7 @@
             const v = Number(speed), r = Number(rpm);
             if (!isFinite(v)) return null;
             if (v <= 0) {
-                const mode = (isFinite(r) && r > 300) ? 'N' : 'P';
-                return { mode: mode, gear: mode, source: 'fallback' };
+                return { mode: 'P', gear: 'P', source: 'fallback' };
             }
             if (!isFinite(r) || r <= 0) return { mode: 'D', gear: '', source: 'fallback' };
             const ratio = r / v;
