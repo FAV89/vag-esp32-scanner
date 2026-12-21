@@ -1615,7 +1615,7 @@
 
         // Comenzi serializate: un singur request in zbor. Asteapta '>' sau un raspuns final,
         // dar NU intrerupe cautarea protocolului (SEARCHING...).
-        function vgateSend(cmd, timeoutMs = 6000) {
+        function vgateSend(cmd, timeoutMs = 6000, tp20Raw = false) {
             const run = async () => {
                 VGATE.buffer = '';
                 VGATE.lastRx = 0;
@@ -1626,8 +1626,15 @@
                 }
                 const started = Date.now();
                 while (Date.now() - started < timeoutMs) {
-                    if (VGATE.buffer.includes('>')) break;
                     const up = VGATE.buffer.toUpperCase();
+                    if (tp20Raw) {
+                        const frames = vgateTp20ParseFrames(VGATE.buffer);
+                        if (frames.length && vgateTp20FramesComplete(frames) && VGATE.lastRx && Date.now() - VGATE.lastRx > 80) break;
+                        if (!frames.length && /NO\s*DATA|NODATA/.test(up) && VGATE.lastRx && Date.now() - VGATE.lastRx > 800) break;
+                        await sleep(25);
+                        continue;
+                    }
+                    if (VGATE.buffer.includes('>')) break;
                     const searching = /SEARCHING|BUS\s*INIT|BUSINIT/.test(up);
                     const terminal = /NO\s*DATA|NODATA|UNABLE|STOPPED|ERROR|CAN\s*ERROR|\?|\bOK\b|ELM327/.test(up);
                     const hasData = /(^|[\r\n])\s*(41|43|44|49|62|7F)|\d+(?:\.\d+)?V/.test(up);
@@ -2116,6 +2123,23 @@
             return frames;
         }
 
+        function vgateTp20FramesComplete(frames) {
+            let declared = null, got = 0;
+            for (const f of frames) {
+                if (!f.length || (f.length === 1 && (f[0] & 0xF0) === 0xB0)) continue;
+                if ((f[0] & 0xF0) === 0x10 || (f[0] & 0xF0) === 0x20) {
+                    if (declared === null) {
+                        if (f.length < 3) continue;
+                        declared = ((f[1] << 8) | f[2]) >>> 0;
+                        got = f.length - 3;
+                    } else {
+                        got += f.length - 1;
+                    }
+                }
+            }
+            return declared !== null && got >= declared;
+        }
+
         async function vgateTp20RestoreBus(session, resetAuto) {
             VGATE_TP20.raw = false;
             if (!VGATE.connected || VGATE.session !== session) return;
@@ -2148,7 +2172,7 @@
             const txHex = vgateHexBytesStr(frame);
             VGATE_TP20.seq = (VGATE_TP20.seq + 1) & 0x0F;
             vgateTp20Log('TX ' + txHex);
-            const resp = await vgateSend(txHex, 2500);
+            const resp = await vgateSend(txHex, 3500, true);
             if (VGATE.session !== session) return null;
             const frames = vgateTp20ParseFrames(resp);
             vgateTp20Log('RX ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(resp)));
@@ -2560,7 +2584,13 @@
                 for (const block of VGATE_TP20_TCM_BLOCKS) {
                     if (VGATE.session !== session || !VGATE.connected) break;
                     const kwp = await vgateTp20Request(session, '21' + vgateHex2(block.group));
-                    if (VGATE.session !== session || !kwp) continue;
+                    if (VGATE.session !== session || !VGATE.connected) break;
+                    if (!kwp) {
+                        vgateTp20Log('fara raspuns DSG grup ' + vgateHex2(block.group) + ', resetez canalul');
+                        await vgateTp20Close(session).catch(() => {});
+                        VGATE_TP20.tcmRetryAt = Date.now() + 5000;
+                        return null;
+                    }
                     if (kwp[0] === 0x7F) {
                         vgateTp20Log('NRC ' + vgateHex2(kwp[2] || 0) + ' pe ' + block.name);
                         continue;
