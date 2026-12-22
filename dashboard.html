@@ -960,7 +960,7 @@
                     <select id="profile-select" onchange="applyVehicleModel(this.value)" aria-label="Model">
                         <option value="ss2">Skoda Superb 2 · 2.0 TDI BMP</option>
                     </select>
-                    <span class="version-badge-inline" aria-label="Versiune">v0.0.7</span>
+                    <span class="version-badge-inline" aria-label="Versiune">v0.0.8</span>
                 </div>
                 <span class="vehicle-info" id="vehicle-info" style="display: none;"></span>
             </div>
@@ -1446,6 +1446,8 @@
 
         // OBD2 BLE (Web Bluetooth): dongle generic (Vgate, ELM327, Konnwei, Viecar, OBDLink, HM-10, ESP32), fara ESP32
         const VGATE = { device: null, rx: null, tx: null, connected: false, connecting: false, busy: false, session: 0, buffer: '', lastRx: 0, chain: Promise.resolve(), adapterId: '', protocolMode: 'TP20' };
+        const VGATE_RACE_TIMEOUT = {};
+        const VGATE_WRITE_TIMEOUT_MS = 1500;
         const VGATE_VEHICLE = { make: 'vag', model: 'ss2', isVag: true };
         const VGATE_UI_STATE = Object.create(null);
         const VGATE_TCM = { online: false, lastAt: 0, modeCode: null, gearCode: null };
@@ -1555,6 +1557,7 @@
         const VGATE_SLOW_STATE = { jobIndex: 0, tick: 0 };
         const VGATE_FAST_INTERVAL_MS = 180;
         const VGATE_SLOW_INTERVAL_MS = 7000;
+        const VGATE_TCM_INTERVAL_MS = 20000;
 
         function vgateSetStatus(text) {
             document.getElementById('btn-src-vgate').innerText = 'OBD2 BLE' + (text === 'OFF' ? '' : ' · ' + text);
@@ -1596,20 +1599,43 @@
             VGATE.lastRx = Date.now();
         }
 
-        async function vgateWrite(bytes) {
+        function vgateRace(promise, ms, fallback) {
+            return new Promise(resolve => {
+                let done = false;
+                const timer = setTimeout(() => {
+                    if (!done) { done = true; resolve(fallback); }
+                }, Math.max(1, ms));
+                Promise.resolve(promise).then(
+                    value => { if (!done) { done = true; clearTimeout(timer); resolve(value); } },
+                    () => { if (!done) { done = true; clearTimeout(timer); resolve(fallback); } }
+                );
+            });
+        }
+
+        async function vgateWrite(bytes, timeoutMs = VGATE_WRITE_TIMEOUT_MS) {
             // BLE MTU implicit 23 -> scriem in bucati de 20 octeti
+            const deadline = Date.now() + timeoutMs;
             for (let i = 0; i < bytes.length; i += 20) {
                 const chunk = bytes.slice(i, i + 20);
                 const p = VGATE.tx.properties;
                 let sent = false;
+                const writeChunk = async fn => {
+                    const left = deadline - Date.now();
+                    if (left <= 0) throw new Error('BLE write timeout');
+                    const result = await vgateRace(fn(), left, VGATE_RACE_TIMEOUT);
+                    if (result === VGATE_RACE_TIMEOUT) throw new Error('BLE write timeout');
+                    return result;
+                };
                 if (p.writeWithoutResponse) {
-                    try { await VGATE.tx.writeValueWithoutResponse(chunk); sent = true; } catch (e) { /* reincercam cu write cu raspuns */ }
+                    try { await writeChunk(() => VGATE.tx.writeValueWithoutResponse(chunk)); sent = true; } catch (e) {
+                        if (e && /timeout/i.test(e.message || '')) throw e;
+                    }
                 }
                 if (!sent && p.write) {
-                    await VGATE.tx.writeValue(chunk);
+                    await writeChunk(() => VGATE.tx.writeValue(chunk));
                     sent = true;
                 }
-                if (!sent) await VGATE.tx.writeValueWithoutResponse(chunk);
+                if (!sent) await writeChunk(() => VGATE.tx.writeValueWithoutResponse(chunk));
             }
         }
 
@@ -1617,19 +1643,21 @@
         // dar NU intrerupe cautarea protocolului (SEARCHING...).
         function vgateSend(cmd, timeoutMs = 6000, tp20Raw = false) {
             const run = async () => {
+                const started = Date.now();
+                const deadline = started + timeoutMs;
                 VGATE.buffer = '';
                 VGATE.lastRx = 0;
                 try {
-                    await vgateWrite(new TextEncoder().encode(cmd + '\r'));
+                    await vgateWrite(new TextEncoder().encode(cmd + '\r'), Math.min(VGATE_WRITE_TIMEOUT_MS, timeoutMs));
                 } catch (e) {
                     return '';
                 }
-                const started = Date.now();
-                while (Date.now() - started < timeoutMs) {
+                while (Date.now() < deadline) {
                     const up = VGATE.buffer.toUpperCase();
                     if (tp20Raw) {
                         const frames = vgateTp20ParseFrames(VGATE.buffer);
                         if (frames.length && vgateTp20FramesComplete(frames) && VGATE.lastRx && Date.now() - VGATE.lastRx > 80) break;
+                        if (frames.length && frames.some(f => f.length === 1 && (f[0] & 0xF0) === 0x90) && VGATE.lastRx && Date.now() - VGATE.lastRx > 150) break;
                         if (!frames.length && /NO\s*DATA|NODATA/.test(up) && VGATE.lastRx && Date.now() - VGATE.lastRx > 800) break;
                         await sleep(25);
                         continue;
@@ -1643,7 +1671,8 @@
                 }
                 return VGATE.buffer.replace(/>/g, '').trim();
             };
-            VGATE.chain = VGATE.chain.then(run, run);
+            const guarded = () => vgateRace(run(), timeoutMs + 1000, '');
+            VGATE.chain = VGATE.chain.then(guarded, guarded);
             return VGATE.chain;
         }
 
@@ -1718,6 +1747,7 @@
             vgateReadVehicleInfo(session);
             vgateFastPollLoop(session);
             vgateSlowPollLoop(session);
+            vgateTcmPollLoop(session);
         }
 
         function vgateOnDisconnect() {
@@ -1837,21 +1867,19 @@
             if (VGATE_VEHICLE.isVag) {
                 await vgateSlowClusterOilPoll(session);
                 if (!VGATE.connected || VGATE.session !== session) return;
-                VGATE_SLOW_STATE.tick++;
-                if (VGATE_SLOW_STATE.tick % 2 === 0) {
-                    await vgateSlowTcmPoll(session);
-                    if (!VGATE.connected || VGATE.session !== session) return;
-                }
             }
+            await sleep(VGATE_FAST_INTERVAL_MS * 2);
+            if (!(await vgateWaitBusIdle(session, 1500))) return;
             await vgateSlowObdBatch(session);
             if (!VGATE.connected || VGATE.session !== session) return;
-            await sleep(VGATE_FAST_INTERVAL_MS + 60);
+            await sleep(VGATE_FAST_INTERVAL_MS * 2);
             if (!(await vgateWaitBusIdle(session, 1500))) return;
             const group = vgateSlowNextTp20Group();
             if (group !== null) {
                 try { await vgateTp20Poll(session, group); }
                 catch (e) { /* urmatorul tick slow reincearca */ }
             }
+            if (VGATE_VEHICLE.isVag) VGATE_SLOW_STATE.tick++;
         }
 
         // Mode 09: returneaza hex-ul raspunsului fara prefixele "0:", "1:" (multi-frame) si fara "014" (lungime)
@@ -2085,7 +2113,7 @@
 
         const VGATE_TP20 = {
             open: false, moduleId: 1, txId: 0, rxId: 0, seq: 0, blockIndex: 0,
-            raw: false, retryAt: 0, tcmRetryAt: 0, got4B: false, lastError: ''
+            raw: false, retryAt: 0, tcmRetryAt: 0, tcmMiss: 0, got4B: false, lastError: ''
         };
         const VGATE_TP20_BLOCKS = [
             { group: 0x01, name: 'Grup 001' },
@@ -2166,45 +2194,73 @@
             return VGATE.connected && VGATE.session === session;
         }
 
+        async function vgateTp20KeepAlive(session) {
+            if (!VGATE.connected || VGATE.session !== session || !VGATE_TP20.open) return false;
+            vgateTp20Log('keepalive A3');
+            const r = await vgateSend('A3', 700);
+            if (VGATE.session !== session) return false;
+            const frames = vgateTp20ParseFrames(r);
+            return frames.some(f => f[0] === 0xA1);
+        }
+
         async function vgateTp20Exchange(session, payload) {
             if (!VGATE.connected || VGATE.session !== session || !VGATE_TP20.txId || !payload || !payload.length) return null;
-            const frame = [0x10 | (VGATE_TP20.seq & 0x0F), 0x00, payload.length & 0xFF].concat(payload);
+            const seqUsed = VGATE_TP20.seq & 0x0F;
+            const frame = [0x10 | seqUsed, 0x00, payload.length & 0xFF].concat(payload);
             const txHex = vgateHexBytesStr(frame);
-            VGATE_TP20.seq = (VGATE_TP20.seq + 1) & 0x0F;
-            vgateTp20Log('TX ' + txHex);
-            const resp = await vgateSend(txHex, 3500, true);
-            if (VGATE.session !== session) return null;
-            const frames = vgateTp20ParseFrames(resp);
-            vgateTp20Log('RX ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(resp)));
-            if (!frames.length) return null;
-            const expectAck = 0xB0 | VGATE_TP20.seq;
-            let declared = null, data = [], lastData = null, ackOk = false;
-            for (const f of frames) {
-                if (!f.length) continue;
-                if (f.length === 1 && (f[0] & 0xF0) === 0xB0) {
-                    if (f[0] === expectAck) ackOk = true;
-                    continue;
-                }
-                if ((f[0] & 0xF0) === 0x10 || (f[0] & 0xF0) === 0x20) {
-                    if (declared === null) {
-                        if (f.length < 3) continue;
-                        declared = ((f[1] << 8) | f[2]) >>> 0;
-                        data.push(...f.slice(3));
-                    } else {
-                        data.push(...f.slice(1));
+            const expectAck = 0xB0 | ((seqUsed + 1) & 0x0F);
+            const maxAttempts = 3;
+            for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+                if (!VGATE.connected || VGATE.session !== session || !VGATE_TP20.txId) return null;
+                vgateTp20Log('TX ' + txHex + (attempt > 1 ? ' (retry ' + attempt + ')' : ''));
+                const resp = await vgateSend(txHex, 2200, true);
+                if (VGATE.session !== session) return null;
+                const frames = vgateTp20ParseFrames(resp);
+                vgateTp20Log('RX ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(resp)));
+                let declared = null, data = [], lastData = null, ackOk = false, notReady = false;
+                for (const f of frames) {
+                    if (!f.length) continue;
+                    const hi = f[0] & 0xF0;
+                    if (f.length === 1 && hi === 0xB0) {
+                        if (f[0] === expectAck) ackOk = true;
+                        continue;
                     }
-                    lastData = f;
+                    if (f.length === 1 && hi === 0x90) {
+                        notReady = true;
+                        continue;
+                    }
+                    if (hi === 0x10 || hi === 0x20) {
+                        if (declared === null) {
+                            if (f.length < 3) continue;
+                            declared = ((f[1] << 8) | f[2]) >>> 0;
+                            data.push(...f.slice(3));
+                        } else {
+                            data.push(...f.slice(1));
+                        }
+                        lastData = f;
+                    }
                 }
+                if (declared !== null && data.length >= declared) {
+                    if (declared > 0 && declared <= 256) data = data.slice(0, declared);
+                    if (lastData) {
+                        const ackByte = 0xB0 | (((lastData[0] & 0x0F) + 1) & 0x0F);
+                        await sleep(12);
+                        await vgateSend(vgateHex2(ackByte), 700);
+                    }
+                    if (!ackOk) vgateTp20Log('fara ACK ' + vgateHex2(expectAck));
+                    VGATE_TP20.seq = (seqUsed + 1) & 0x0F;
+                    return data;
+                }
+                if (notReady) vgateTp20Log('ACK not ready 0x90, incerc din nou acelasi seq');
+                if (attempt >= maxAttempts) {
+                    if (notReady) vgateTp20Log('fara raspuns dupa ' + maxAttempts + ' incercari');
+                    return null;
+                }
+                await sleep(250);
+                if (VGATE_TP20.open) await vgateTp20KeepAlive(session);
+                await sleep(150);
             }
-            if (declared === null) return null;
-            if (declared > 0 && declared <= 256) data = data.slice(0, declared);
-            if (lastData) {
-                const ackByte = 0xB0 | (((lastData[0] & 0x0F) + 1) & 0x0F);
-                await sleep(12);
-                await vgateSend(vgateHex2(ackByte), 700);
-            }
-            if (!ackOk) vgateTp20Log('fara ACK ' + vgateHex2(expectAck));
-            return data;
+            return null;
         }
 
         async function vgateTp20ApplyFilter(session, txId, rxId, withCaf = true) {
@@ -2586,8 +2642,14 @@
                     const kwp = await vgateTp20Request(session, '21' + vgateHex2(block.group));
                     if (VGATE.session !== session || !VGATE.connected) break;
                     if (!kwp) {
-                        vgateTp20Log('fara raspuns DSG grup ' + vgateHex2(block.group) + ', resetez canalul');
-                        await vgateTp20Close(session).catch(() => {});
+                        VGATE_TP20.tcmMiss++;
+                        if (VGATE_TP20.tcmMiss >= 2) {
+                            vgateTp20Log('fara raspuns DSG grup ' + vgateHex2(block.group) + ' de 2 ori, resetez canalul');
+                            VGATE_TP20.tcmMiss = 0;
+                            await vgateTp20Close(session).catch(() => {});
+                        } else {
+                            vgateTp20Log('fara raspuns DSG grup ' + vgateHex2(block.group) + ', pastrez canalul');
+                        }
                         VGATE_TP20.tcmRetryAt = Date.now() + 5000;
                         return null;
                     }
@@ -2617,6 +2679,7 @@
                     return null;
                 }
                 VGATE_TP20.tcmRetryAt = 0;
+                VGATE_TP20.tcmMiss = 0;
                 if (modeCode === null && gearCode !== null) {
                     if (gearCode === 'P' || gearCode === 'R' || gearCode === 'N') modeCode = VGATE_DSG_MODES.indexOf(gearCode);
                     else if (/^[1-6]$/.test(gearCode)) modeCode = VGATE_DSG_MODES.indexOf('D');
@@ -2712,6 +2775,19 @@
                 const t0 = Date.now();
                 try { await vgateSlowPollOnce(session); } catch (e) { /* reincearca la urmatorul tick */ }
                 await sleep(Math.max(0, VGATE_SLOW_INTERVAL_MS - (Date.now() - t0)));
+            }
+        }
+
+        async function vgateTcmPollLoop(session) {
+            while (VGATE.connected && VGATE.session === session) {
+                const t0 = Date.now();
+                try {
+                    if (await vgateWaitBusIdle(session, 2000)) await vgateSlowTcmPoll(session);
+                } catch (e) { /* reincearca la urmatorul tick */ }
+                const until = Date.now() + VGATE_TCM_INTERVAL_MS;
+                while (VGATE.connected && VGATE.session === session && Date.now() < until) {
+                    await sleep(Math.min(200, Math.max(1, until - Date.now())));
+                }
             }
         }
 
