@@ -960,7 +960,7 @@
                     <select id="profile-select" onchange="applyVehicleModel(this.value)" aria-label="Model">
                         <option value="ss2">Skoda Superb 2 · 2.0 TDI BMP</option>
                     </select>
-                    <span class="version-badge-inline" aria-label="Versiune">v0.0.9</span>
+                    <span class="version-badge-inline" aria-label="Versiune">v0.0.10</span>
                 </div>
                 <span class="vehicle-info" id="vehicle-info" style="display: none;"></span>
             </div>
@@ -2135,6 +2135,28 @@
         function vgateTp20Tag() { return VGATE_TP20.moduleId === 2 ? 'TCM TP20' : 'TP20'; }
         function vgateTp20Log(line) { vgateUdsLog(vgateTp20Tag() + ' ' + line); }
 
+        function vgateTp20ResetChannel() {
+            VGATE_TP20.open = false;
+            VGATE_TP20.moduleId = 0;
+            VGATE_TP20.txId = 0;
+            VGATE_TP20.rxId = 0;
+            VGATE_TP20.seq = 0;
+        }
+
+        async function vgateTp20HandleControl(session, frames) {
+            if (frames.some(f => f.length === 1 && f[0] === 0xA8)) {
+                vgateTp20Log('ECU a trimis A8, inchid canalul');
+                vgateTp20ResetChannel();
+                return false;
+            }
+            if (frames.some(f => f.length === 1 && f[0] === 0xA3)) {
+                vgateTp20Log('channel test A3 >> A10F8AFF32FF');
+                await vgateSend('A10F8AFF32FF', 300);
+                if (VGATE.session !== session) return false;
+            }
+            return true;
+        }
+
         function vgateTp20ParseFrames(resp) {
             const frames = [];
             if (!resp) return frames;
@@ -2210,6 +2232,8 @@
             const txHex = vgateHexBytesStr(frame);
             const expectAck = 0xB0 | ((seqUsed + 1) & 0x0F);
             const maxAttempts = 12;
+            const maxNakAttempts = 4;
+            let nakCount = 0;
             for (let attempt = 1; attempt <= maxAttempts; attempt++) {
                 if (!VGATE.connected || VGATE.session !== session || !VGATE_TP20.txId) return null;
                 vgateTp20Log('TX ' + txHex + (attempt > 1 ? ' (retry ' + attempt + ')' : ''));
@@ -2217,6 +2241,7 @@
                 if (VGATE.session !== session) return null;
                 const frames = vgateTp20ParseFrames(resp);
                 vgateTp20Log('RX ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(resp)));
+                if (!(await vgateTp20HandleControl(session, frames))) return null;
                 let declared = null, data = [], lastData = null, ackOk = false, notReady = false;
                 for (const f of frames) {
                     if (!f.length) continue;
@@ -2253,9 +2278,15 @@
                     VGATE_TP20.seq = (seqUsed + 1) & 0x0F;
                     return data;
                 }
-                if (notReady) vgateTp20Log('NAK 0x9x, reincerc acelasi seq');
+                if (notReady) {
+                    nakCount++;
+                    vgateTp20Log('NAK 0x9x');
+                    if (nakCount >= maxNakAttempts) {
+                        vgateTp20Log('fara raspuns dupa ' + maxNakAttempts + ' NAK-uri');
+                        return null;
+                    }
+                }
                 if (attempt >= maxAttempts) {
-                    if (notReady) vgateTp20Log('fara raspuns dupa ' + maxAttempts + ' NAK-uri');
                     return null;
                 }
                 if (notReady) {
@@ -2334,6 +2365,7 @@
                 if (VGATE.session !== session) return false;
                 const tf = vgateTp20ParseFrames(timingResp);
                 vgateTp20Log('timing << ' + (tf.length ? tf.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(timingResp)));
+                if (!(await vgateTp20HandleControl(session, tf))) throw new Error('canal TP20 inchis');
                 if (!tf.some(f => f[0] === 0xA1)) throw new Error('fara raspuns A1');
                 await vgateAt('ATST 64', 1000);
                 VGATE_TP20.open = true;
