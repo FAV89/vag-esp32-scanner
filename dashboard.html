@@ -2152,7 +2152,7 @@
             }
             if (frames.some(f => f.length === 1 && f[0] === 0xA3)) {
                 vgateTp20Log('channel test A3 >> A10F8AFF32FF');
-                await vgateSend('A10F8AFF32FF', 300);
+                await vgateSend('A10F8AFF32FF', 1200);
                 if (VGATE.session !== session) return false;
             }
             return true;
@@ -2220,7 +2220,7 @@
         async function vgateTp20KeepAlive(session) {
             if (!VGATE.connected || VGATE.session !== session || !VGATE_TP20.open) return false;
             vgateTp20Log('keepalive A3');
-            const r = await vgateSend('A3', 700);
+            const r = await vgateSend('A3', 1200);
             if (VGATE.session !== session) return false;
             const frames = vgateTp20ParseFrames(r);
             return frames.some(f => f[0] === 0xA1);
@@ -2395,6 +2395,7 @@
                 VGATE_TP20.open = true;
                 const start = await vgateTp20Exchange(session, [0x10, 0x89]);
                 if (!start || start[0] !== 0x50 || start[1] !== 0x89) throw new Error('start sesiune KWP esuat');
+                await vgateTp20KeepAlive(session);
                 VGATE_TP20.retryAt = 0;
                 vgateTp20Log('canal deschis');
                 return true;
@@ -2418,7 +2419,9 @@
             if (!clean || clean.length % 2 || clean.length > 60) return null;
             if (!(await vgateTp20EnsureRaw(session))) return null;
             const payload = (clean.match(/../g) || []).map(h => parseInt(h, 16));
-            return vgateTp20Exchange(session, payload);
+            const data = await vgateTp20Exchange(session, payload);
+            if (data) await vgateTp20KeepAlive(session);
+            return data;
         }
 
         async function vgateTp20Close(session) {
@@ -2427,7 +2430,8 @@
                     if (!VGATE_TP20.raw) await vgateTp20EnsureRaw(session);
                     await vgateAt('ATSH ' + vgateHex3(VGATE_TP20.txId), 800);
                     await vgateAt('ATCRA ' + vgateHex3(VGATE_TP20.rxId), 800);
-                    await vgateSend('A8', 600);
+                    await vgateAt('ATST 20', 800);
+                    await vgateSend('A8', 800);
                 } catch (e) { /* deconectat */ }
             }
             VGATE_TP20.open = false;
