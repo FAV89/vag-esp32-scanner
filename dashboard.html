@@ -2112,7 +2112,7 @@
         window.vagUdsRawText = vagUdsRawText;
 
         const VGATE_TP20 = {
-            open: false, moduleId: 1, txId: 0, rxId: 0, seq: 0, blockIndex: 0,
+            open: false, moduleId: 1, txId: 0, rxId: 0, seq: 0, rxSeq: 0, blockIndex: 0,
             raw: false, retryAt: 0, tcmRetryAt: 0, got4B: false, lastError: ''
         };
         const VGATE_TP20_BLOCKS = [
@@ -2141,6 +2141,7 @@
             VGATE_TP20.txId = 0;
             VGATE_TP20.rxId = 0;
             VGATE_TP20.seq = 0;
+            VGATE_TP20.rxSeq = 0;
         }
 
         async function vgateTp20HandleControl(session, frames) {
@@ -2190,12 +2191,12 @@
             return declared !== null && got >= declared;
         }
 
-        async function vgateTp20RestoreBus(session, resetAuto) {
+        async function vgateTp20RestoreBus(session) {
             VGATE_TP20.raw = false;
             if (!VGATE.connected || VGATE.session !== session) return;
             try {
                 await vgateAt('ATCAF1', 1000);
-                await vgateAt(resetAuto ? 'ATSP0' : 'ATSP6', 1500);
+                await vgateAt('ATSP6', 1500);
                 await vgateAt('ATSH 7DF', 1000);
                 await vgateAt('ATAR', 1000);
             } catch (e) { /* deconectat */ }
@@ -2211,7 +2212,7 @@
             await vgateAt('ATAL', 1200);
             const filterOk = await vgateTp20ApplyFilter(session, VGATE_TP20.txId, VGATE_TP20.rxId);
             if (!filterOk) return false;
-            await vgateAt('ATST 64', 1000);
+            await vgateAt('ATST FF', 1000);
             VGATE_TP20.raw = true;
             return VGATE.connected && VGATE.session === session;
         }
@@ -2242,10 +2243,13 @@
                 const frames = vgateTp20ParseFrames(resp);
                 vgateTp20Log('RX ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(resp)));
                 if (!(await vgateTp20HandleControl(session, frames))) return null;
-                let declared = null, data = [], lastData = null, ackOk = false, notReady = false;
+                let declared = null, data = [], firstData = null, lastSeq = -1, ackOk = false, notReady = false;
+                let staleSeq = null, seqBad = false;
+                const expectedRx = VGATE_TP20.rxSeq & 0x0F;
                 for (const f of frames) {
                     if (!f.length) continue;
                     const hi = f[0] & 0xF0;
+                    const seq = f[0] & 0x0F;
                     if (f.length === 1 && hi === 0xB0) {
                         if (f[0] === expectAck) ackOk = true;
                         continue;
@@ -2254,29 +2258,47 @@
                         notReady = true;
                         continue;
                     }
-                    if (hi === 0x10 || hi === 0x20) {
-                        if (declared === null) {
-                            if (f.length < 3) continue;
-                            declared = ((f[1] << 8) | f[2]) >>> 0;
-                            data.push(...f.slice(3));
-                        } else {
-                            data.push(...f.slice(1));
+                    if (hi === 0x10) {
+                        if (declared !== null) continue;
+                        if (seq !== expectedRx) {
+                            staleSeq = seq;
+                            continue;
                         }
-                        lastData = f;
+                        if (f.length < 3) continue;
+                        declared = ((f[1] << 8) | f[2]) >>> 0;
+                        data.push(...f.slice(3));
+                        firstData = f;
+                        lastSeq = seq;
+                    } else if (hi === 0x20) {
+                        if (declared === null) continue;
+                        if (seq !== ((lastSeq + 1) & 0x0F)) {
+                            seqBad = true;
+                            continue;
+                        }
+                        data.push(...f.slice(1));
+                        lastSeq = seq;
                     }
                 }
-                if (declared !== null && data.length >= declared) {
+                if (declared !== null && !seqBad && data.length >= declared) {
                     if (declared > 0 && declared <= 256) data = data.slice(0, declared);
-                    if (lastData) {
-                        const ackByte = 0xB0 | (((lastData[0] & 0x0F) + 1) & 0x0F);
+                    if (firstData) {
+                        const ackByte = 0xB0 | (((firstData[0] & 0x0F) + 1) & 0x0F);
                         await sleep(30);
                         vgateTp20Log('ACK ' + vgateHex2(ackByte));
                         await vgateSend(vgateHex2(ackByte), 700);
                         await sleep(30);
+                        VGATE_TP20.rxSeq = (lastSeq + 1) & 0x0F;
                     }
                     if (!ackOk) vgateTp20Log('fara ACK ' + vgateHex2(expectAck));
                     VGATE_TP20.seq = (seqUsed + 1) & 0x0F;
                     return data;
+                }
+                if (staleSeq !== null) {
+                    const dupAck = 0xB0 | ((staleSeq + 1) & 0x0F);
+                    vgateTp20Log('cadru stale seq ' + vgateHex2(staleSeq) + ', ACK ' + vgateHex2(dupAck));
+                    await sleep(30);
+                    await vgateSend(vgateHex2(dupAck), 700);
+                    await sleep(30);
                 }
                 if (notReady) {
                     nakCount++;
@@ -2337,7 +2359,7 @@
                 await vgateAt('ATAL', 1200);
                 await vgateAt('ATSH 200', 1200);
                 await vgateAt('ATCRA ' + vgateHex3(setupCanId), 1200);
-                await vgateAt('ATST 10', 1000);
+                await vgateAt('ATST FF', 1000);
                 VGATE_TP20.raw = true;
                 const setupStarted = Date.now();
                 vgateTp20Log('setup >> ' + setupFrame);
@@ -2356,6 +2378,7 @@
                 VGATE_TP20.rxId = rxId;
                 VGATE_TP20.txId = txId;
                 VGATE_TP20.seq = 0;
+                VGATE_TP20.rxSeq = 0;
                 VGATE_TP20.got4B = false;
                 const filterOk = await vgateTp20ApplyFilter(session, txId, rxId, false);
                 if (!filterOk || VGATE.session !== session) return false;
@@ -2367,7 +2390,7 @@
                 vgateTp20Log('timing << ' + (tf.length ? tf.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(timingResp)));
                 if (!(await vgateTp20HandleControl(session, tf))) throw new Error('canal TP20 inchis');
                 if (!tf.some(f => f[0] === 0xA1)) throw new Error('fara raspuns A1');
-                await vgateAt('ATST 64', 1000);
+                await vgateAt('ATST FF', 1000);
                 VGATE_TP20.open = true;
                 const start = await vgateTp20Exchange(session, [0x10, 0x89]);
                 if (!start || start[0] !== 0x50 || start[1] !== 0x89) throw new Error('start sesiune KWP esuat');
@@ -2382,7 +2405,8 @@
                 VGATE_TP20.txId = 0;
                 VGATE_TP20.rxId = 0;
                 VGATE_TP20.seq = 0;
-                await vgateTp20RestoreBus(session, true);
+                VGATE_TP20.rxSeq = 0;
+                await vgateTp20RestoreBus(session);
                 return false;
             }
         }
@@ -2410,10 +2434,11 @@
             VGATE_TP20.txId = 0;
             VGATE_TP20.rxId = 0;
             VGATE_TP20.seq = 0;
+            VGATE_TP20.rxSeq = 0;
             VGATE_TP20.blockIndex = 0;
             VGATE_TP20.got4B = false;
             VGATE_TP20.retryAt = 0;
-            await vgateTp20RestoreBus(session, true);
+            await vgateTp20RestoreBus(session);
         }
 
         function vgateTp20DecodeFrame(data) {
@@ -2612,11 +2637,12 @@
             if (VGATE.protocolMode !== 'TP20' || !VGATE.connected || VGATE.session !== session) return;
             if (VGATE.busy || (VGATE_TP20.retryAt && Date.now() < VGATE_TP20.retryAt)) return;
             VGATE.busy = true;
+            let failed = false;
             try {
                 if (!VGATE_TP20.open || VGATE_TP20.moduleId !== 1) {
                     const ok = await vgateTp20Open(session, 1);
                     if (!ok) {
-                        VGATE_TP20.retryAt = Date.now() + 5000;
+                        failed = true;
                         return;
                     }
                 }
@@ -2628,7 +2654,11 @@
                     VGATE_TP20.blockIndex = (VGATE_TP20.blockIndex + 1) % VGATE_TP20_BLOCKS.length;
                 }
                 const kwp = await vgateTp20Request(session, '21' + vgateHex2(block.group));
-                if (VGATE.session !== session || !kwp) return;
+                if (VGATE.session !== session) return;
+                if (!kwp) {
+                    failed = true;
+                    return;
+                }
                 if (kwp[0] === 0x7F) {
                     vgateTp20Log('NRC ' + vgateHex2(kwp[2] || 0) + ' pe ' + block.name);
                     return;
@@ -2649,12 +2679,12 @@
                 }
                 if (Object.keys(u).length) updateUI(u);
             } catch (e) {
+                failed = true;
                 VGATE_TP20.lastError = e && e.message ? e.message : String(e);
                 vgateTp20Log('ERR: ' + VGATE_TP20.lastError);
-                await vgateTp20Close(session);
-                VGATE_TP20.retryAt = Date.now() + 5000;
             } finally {
-                if (VGATE.session === session && VGATE.connected) await vgateTp20RestoreBus(session, false);
+                if (VGATE.session === session && VGATE.connected) await vgateTp20Close(session).catch(() => {});
+                if (failed) VGATE_TP20.retryAt = Date.now() + 5000;
                 VGATE.busy = false;
             }
         }
