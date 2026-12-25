@@ -678,10 +678,12 @@
         #tab-crystal .cockpit-shell .temp-circle.cold { border-color: rgba(56, 189, 248, 0.55); }
         #tab-crystal .cockpit-shell .temp-row { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 1px 0; overflow: hidden; }
         #tab-crystal .cockpit-shell .temp-row + .temp-row { border-top: 1px solid rgba(175, 210, 245, 0.18); }
-        #tab-crystal .cockpit-shell .temp-label { display: flex; align-items: center; gap: 3px; font-size: clamp(0.34rem, 1.15vh, 0.5rem); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); line-height: 1; white-space: nowrap; }
-        #tab-crystal .cockpit-shell .temp-label::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 5px #38bdf8; flex-shrink: 0; }
-        #tab-crystal .cockpit-shell .temp-oil .temp-label::before { background: #f59e0b; box-shadow: 0 0 5px #f59e0b; }
-        #tab-crystal .cockpit-shell .temp-intake .temp-label::before { background: #22c55e; box-shadow: 0 0 5px #22c55e; }
+        #tab-crystal .cockpit-shell .temp-label { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: clamp(0.34rem, 1.15vh, 0.5rem); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); line-height: 1; white-space: nowrap; }
+        #tab-crystal .cockpit-shell .temp-label::before { display: none; }
+        #tab-crystal .cockpit-shell .temp-icon { width: 1.45em; height: 1.45em; display: block; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        #tab-crystal .cockpit-shell .temp-water .temp-label { color: #38bdf8; filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55)); }
+        #tab-crystal .cockpit-shell .temp-oil .temp-label { color: #f59e0b; filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.5)); }
+        #tab-crystal .cockpit-shell .temp-intake .temp-label { color: #22c55e; filter: drop-shadow(0 0 4px rgba(34, 197, 94, 0.5)); }
         #tab-crystal .cockpit-shell .temp-val { display: flex; align-items: baseline; justify-content: center; gap: 1px; white-space: nowrap; line-height: 1; }
         #tab-crystal .cockpit-shell .temp-val b { font-size: clamp(0.72rem, 2.3vh, 1.15rem); font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
         #tab-crystal .cockpit-shell .temp-val span { font-size: 0.42rem; font-weight: 700; color: var(--accent-secondary); }
@@ -960,7 +962,7 @@
                     <select id="profile-select" onchange="applyVehicleModel(this.value)" aria-label="Model">
                         <option value="ss2">Skoda Superb 2 · 2.0 TDI BMP</option>
                     </select>
-                    <span class="version-badge-inline" aria-label="Versiune">v0.0.10</span>
+                    <span class="version-badge-inline" aria-label="Versiune">v0.0.11</span>
                 </div>
                 <span class="vehicle-info" id="vehicle-info" style="display: none;"></span>
             </div>
@@ -1072,16 +1074,22 @@
                             <div class="perf-col-title">Temperaturi</div>
                             <div class="temp-circle" id="cool-dial">
                                 <div class="temp-row temp-water">
-                                    <span class="temp-label">G62 Apă</span>
+                                    <span class="temp-label" role="img" aria-label="Temperatură apă" title="Temperatură apă (G62)">
+                                        <svg class="temp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.2 4.4 6.4 7.9 6.4 12.2a6.4 6.4 0 0 1-12.8 0C5.6 10.4 8.8 6.9 12 2.5Z"/><path d="M8.6 14.2c.1 2 1.4 3.3 3.4 3.4"/></svg>
+                                    </span>
                                     <div class="temp-val"><b id="c-coolant">--</b><span>°C</span></div>
                                 </div>
                                 <div class="temp-row temp-oil">
-                                    <span class="temp-label">Ulei</span>
+                                    <span class="temp-label" role="img" aria-label="Temperatură ulei" title="Temperatură ulei">
+                                        <svg class="temp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h11v-6H4z"/><path d="M13.5 13.5 21 6.5l1 1.5-5.2 6.5"/><path d="M4 16H2.5v2H4"/><path d="M7 13.5v-2h3.5v2"/></svg>
+                                    </span>
                                     <div class="temp-val"><b id="c-oilTemp">--</b></div>
                                     <div class="temp-sub">NIVEL <b id="c-oilLevel">--</b></div>
                                 </div>
                                 <div class="temp-row temp-intake">
-                                    <span class="temp-label">Admisie</span>
+                                    <span class="temp-label" role="img" aria-label="Temperatură aer admisie" title="Temperatură aer admisie">
+                                        <svg class="temp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h10.5a2.7 2.7 0 1 0-2.4-3.9"/><path d="M3 12.5h15a2.7 2.7 0 1 1-2.4 3.9"/><path d="M3 16.5h7.5"/></svg>
+                                    </span>
                                     <div class="temp-val"><b id="c-intakeTemp">--</b><span>°C</span></div>
                                 </div>
                             </div>
@@ -1200,7 +1208,7 @@
                 <button class="btn btn-mini" onclick="sendUdsCustomProbe()">Trimite</button>
             </div>
             <pre id="uds-raw-log" style="max-height:240px; overflow:auto; font-size:0.7rem; line-height:1.35;">Raw log activ. Conectează OBD2 BLE și deschide tabul Erori DTC.</pre>
-            <div style="font-size:0.68rem;color:var(--text-muted);margin-top:6px;">Console: <code>vagUdsRawText()</code> sau <code>VAG_UDS.raw</code>. Logul se completează automat cu cluster UDS și, în modul TP2.0, cu grupurile EDC16 001/003/007/011/043/044/075.</div>
+            <div style="font-size:0.68rem;color:var(--text-muted);margin-top:6px;">Console: <code>vagUdsRawText()</code> sau <code>VAG_UDS.raw</code>. Logul se completează automat doar cu date OBD; probele UDS/KWP și TP2.0 rămân manuale.</div>
         </div>
 
         <!-- Mini-Dicționar 30 Erori VAG -->
@@ -1553,11 +1561,9 @@
             { key: 'intakeTemp', ...obdPid('010F', b => b[0] - 40) },
             { key: 'battery', cmd: 'ATRV', fn: r => { let m = r.match(/(\d+(?:\.\d+)?)\s*V/); return m ? parseFloat(m[1]) : null; } }
         ];
-        const VGATE_SLOW_TP20_GROUPS = [0x01, 0x03, 0x07, 0x4B, 0x43, 0x44, 0x0B];
-        const VGATE_SLOW_STATE = { jobIndex: 0, tick: 0 };
         const VGATE_FAST_INTERVAL_MS = 180;
-        const VGATE_SLOW_INTERVAL_MS = 7000;
-        const VGATE_TCM_INTERVAL_MS = 20000;
+        const VGATE_FAST_SLOW_EVERY = 6;
+        const VGATE_FAST_STATE = { tick: 0, slowIndex: 0 };
 
         function vgateSetStatus(text) {
             document.getElementById('btn-src-vgate').innerText = 'OBD2 BLE' + (text === 'OFF' ? '' : ' · ' + text);
@@ -1745,9 +1751,9 @@
             const bleBtn = document.getElementById('btn-src-vgate');
             if (bleBtn && VGATE.adapterId) bleBtn.title = 'Adaptor: ' + VGATE.adapterId;
             vgateReadVehicleInfo(session);
+            VGATE_FAST_STATE.tick = 0;
+            VGATE_FAST_STATE.slowIndex = 0;
             vgateFastPollLoop(session);
-            vgateSlowPollLoop(session);
-            vgateTcmPollLoop(session);
         }
 
         function vgateOnDisconnect() {
@@ -1774,11 +1780,19 @@
             if (!VGATE.connected || VGATE.session !== session || VGATE.busy) return;
             VGATE.busy = true;
             try {
-                const d = { mode: VGATE.protocolMode === 'KWP1281' ? 'KWP1281' : 'TP20' };
+                const d = { mode: 'OBD2' };
                 for (const p of VGATE_FAST_POLL) {
                     if (!VGATE.connected || VGATE.session !== session) return;
                     let val = null;
                     try { val = p.fn(await vgateSend(p.cmd)); } catch (e) { return; }
+                    d[p.key] = val === null ? '--' : val;
+                }
+                VGATE_FAST_STATE.tick++;
+                if (VGATE_FAST_STATE.tick % VGATE_FAST_SLOW_EVERY === 0 && VGATE_SLOW_OBD_POLL.length) {
+                    if (!VGATE.connected || VGATE.session !== session) return;
+                    const p = VGATE_SLOW_OBD_POLL[VGATE_FAST_STATE.slowIndex++ % VGATE_SLOW_OBD_POLL.length];
+                    let val = null;
+                    try { val = p.fn(await vgateSend(p.cmd)); } catch (e) { val = null; }
                     d[p.key] = val === null ? '--' : val;
                 }
                 if (!VGATE.connected || VGATE.session !== session) return;
@@ -1788,98 +1802,6 @@
             } finally {
                 if (VGATE.session === session) VGATE.busy = false;
             }
-        }
-
-        async function vgateSlowClusterOilPoll(session) {
-            if (!VGATE_VEHICLE.isVag) return;
-            if (!VGATE.connected || VGATE.session !== session || VGATE.busy) return;
-            const q = VGATE_UDS_CLUSTER.find(x => x.did === '202F');
-            if (!q) return;
-            const clu = await vgateUdsReadGroup(session, VGATE_UDS_GROUPS.cluster, [q]);
-            if (VGATE.session !== session) return;
-            if (Object.keys(clu).length) updateUI(clu);
-        }
-
-        async function vgateSlowTcmPoll(session) {
-            if (!VGATE_VEHICLE.isVag || VGATE.protocolMode !== 'TP20') return;
-            if (!VGATE.connected || VGATE.session !== session || VGATE.busy) return;
-            try {
-                const tcm = await vgateTp20TcmPoll(session);
-                if (VGATE.session !== session) return;
-                if (tcm && (tcm.modeCode !== null || tcm.gearCode !== null)) {
-                    VGATE_TCM.online = true;
-                    VGATE_TCM.lastAt = Date.now();
-                    VGATE_TCM.modeCode = tcm.modeCode !== undefined ? tcm.modeCode : null;
-                    VGATE_TCM.gearCode = tcm.gearCode !== undefined ? tcm.gearCode : null;
-                    const u = { dsgSource: 'tcm' };
-                    if (VGATE_TCM.modeCode !== null) u.dsgModeCode = VGATE_TCM.modeCode;
-                    if (VGATE_TCM.gearCode !== null) u.dsgGearCode = VGATE_TCM.gearCode;
-                    updateUI(u);
-                } else {
-                    VGATE_TCM.online = false;
-                    updateUI({ dsgSource: 'fallback' });
-                }
-            } catch (e) {
-                VGATE_TCM.online = false;
-                updateUI({ dsgSource: 'fallback' });
-            }
-        }
-
-        async function vgateSlowRestoreObdBus(session) {
-            if (!VGATE.connected || VGATE.session !== session) return false;
-            try {
-                await vgateAt('ATCAF1', 1000);
-                await vgateAt('ATSP6', 1200);
-                await vgateAt('ATSH 7DF', 1000);
-                await vgateAt('ATAR', 1000);
-                return true;
-            } catch (e) {
-                return false;
-            }
-        }
-
-        async function vgateSlowObdBatch(session) {
-            if (!VGATE.connected || VGATE.session !== session || VGATE.busy) return;
-            VGATE.busy = true;
-            try {
-                if (!(await vgateSlowRestoreObdBus(session))) return;
-                const d = {};
-                for (const item of VGATE_SLOW_OBD_POLL) {
-                    if (!VGATE.connected || VGATE.session !== session) return;
-                    let val = null;
-                    try { val = item.fn(await vgateSend(item.cmd)); } catch (e) { val = null; }
-                    d[item.key] = val === null ? '--' : val;
-                }
-                if (!VGATE.connected || VGATE.session !== session) return;
-                updateUI(d);
-            } finally {
-                if (VGATE.session === session) VGATE.busy = false;
-            }
-        }
-
-        function vgateSlowNextTp20Group() {
-            if (VGATE.protocolMode !== 'TP20' || !VGATE_VEHICLE.isVag) return null;
-            return VGATE_SLOW_TP20_GROUPS[VGATE_SLOW_STATE.jobIndex++ % VGATE_SLOW_TP20_GROUPS.length];
-        }
-
-        async function vgateSlowPollOnce(session) {
-            if (!(await vgateWaitBusIdle(session, 1500))) return;
-            if (VGATE_VEHICLE.isVag) {
-                await vgateSlowClusterOilPoll(session);
-                if (!VGATE.connected || VGATE.session !== session) return;
-            }
-            await sleep(VGATE_FAST_INTERVAL_MS * 2);
-            if (!(await vgateWaitBusIdle(session, 1500))) return;
-            await vgateSlowObdBatch(session);
-            if (!VGATE.connected || VGATE.session !== session) return;
-            await sleep(VGATE_FAST_INTERVAL_MS * 2);
-            if (!(await vgateWaitBusIdle(session, 1500))) return;
-            const group = vgateSlowNextTp20Group();
-            if (group !== null) {
-                try { await vgateTp20Poll(session, group); }
-                catch (e) { /* urmatorul tick slow reincearca */ }
-            }
-            if (VGATE_VEHICLE.isVag) VGATE_SLOW_STATE.tick++;
         }
 
         // Mode 09: returneaza hex-ul raspunsului fara prefixele "0:", "1:" (multi-frame) si fara "014" (lungime)
@@ -2151,8 +2073,10 @@
                 return false;
             }
             if (frames.some(f => f.length === 1 && f[0] === 0xA3)) {
-                vgateTp20Log('channel test A3 >> A10F8AFF32FF');
-                await vgateSend('A10F8AFF32FF', 1200);
+                vgateTp20Log('channel test A3 >> A10F8AFF4AFF');
+                await vgateAt('ATST 10', 500);
+                await vgateSend('A10F8AFF4AFF', 500);
+                await vgateAt('ATST FF', 500);
                 if (VGATE.session !== session) return false;
             }
             return true;
@@ -2234,14 +2158,23 @@
             const expectAck = 0xB0 | ((seqUsed + 1) & 0x0F);
             const maxAttempts = 12;
             const maxNakAttempts = 4;
+            const exchangeDeadline = Date.now() + 4000;
             let nakCount = 0;
             for (let attempt = 1; attempt <= maxAttempts; attempt++) {
                 if (!VGATE.connected || VGATE.session !== session || !VGATE_TP20.txId) return null;
+                if (Date.now() > exchangeDeadline) {
+                    vgateTp20Log('timeout schimb TP20');
+                    return null;
+                }
                 vgateTp20Log('TX ' + txHex + (attempt > 1 ? ' (retry ' + attempt + ')' : ''));
                 const resp = await vgateSend(txHex, 1800, true);
                 if (VGATE.session !== session) return null;
                 const frames = vgateTp20ParseFrames(resp);
                 vgateTp20Log('RX ' + (frames.length ? frames.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(resp)));
+                if (!frames.length) {
+                    vgateTp20Log('fara cadru TP20, resetez canalul');
+                    return null;
+                }
                 if (!(await vgateTp20HandleControl(session, frames))) return null;
                 let declared = null, data = [], firstData = null, lastSeq = -1, ackOk = false, notReady = false;
                 let staleSeq = null, seqBad = false;
@@ -2384,8 +2317,8 @@
                 if (!filterOk || VGATE.session !== session) return false;
                 vgateTp20Log('canal tx=' + vgateHex3(txId) + ' rx=' + vgateHex3(rxId));
                 await vgateAt('ATST 64', 1000);
-                vgateTp20Log('timing >> A00F8AFF32FF (+' + (Date.now() - setupStarted) + 'ms)');
-                const timingResp = await vgateSend('A00F8AFF32FF', 2000);
+                vgateTp20Log('timing >> A00F8AFF4AFF (+' + (Date.now() - setupStarted) + 'ms)');
+                const timingResp = await vgateSend('A00F8AFF4AFF', 2000);
                 if (VGATE.session !== session) return false;
                 const tf = vgateTp20ParseFrames(timingResp);
                 vgateTp20Log('timing << ' + (tf.length ? tf.map(vgateHexBytesStr).join(' | ') : vgateUdsFmt(timingResp)));
@@ -2831,27 +2764,6 @@
                 const t0 = Date.now();
                 try { await vgateFastPollOnce(session); } catch (e) { /* reincearca la urmatorul tick */ }
                 await sleep(Math.max(0, VGATE_FAST_INTERVAL_MS - (Date.now() - t0)));
-            }
-        }
-
-        async function vgateSlowPollLoop(session) {
-            while (VGATE.connected && VGATE.session === session) {
-                const t0 = Date.now();
-                try { await vgateSlowPollOnce(session); } catch (e) { /* reincearca la urmatorul tick */ }
-                await sleep(Math.max(0, VGATE_SLOW_INTERVAL_MS - (Date.now() - t0)));
-            }
-        }
-
-        async function vgateTcmPollLoop(session) {
-            while (VGATE.connected && VGATE.session === session) {
-                const t0 = Date.now();
-                try {
-                    if (await vgateWaitBusIdle(session, 2000)) await vgateSlowTcmPoll(session);
-                } catch (e) { /* reincearca la urmatorul tick */ }
-                const until = Date.now() + VGATE_TCM_INTERVAL_MS;
-                while (VGATE.connected && VGATE.session === session && Date.now() < until) {
-                    await sleep(Math.min(200, Math.max(1, until - Date.now())));
-                }
             }
         }
 
