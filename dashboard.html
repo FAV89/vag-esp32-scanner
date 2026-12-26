@@ -618,6 +618,11 @@
             flex-shrink: 0;
             position: relative;
             padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(2px, 0.9vh, 6px);
             overflow: hidden;
             border-radius: 50%;
             border: 2px solid rgba(150, 190, 230, 0.3);
@@ -633,10 +638,7 @@
         #tab-crystal .cockpit-shell .temp-arc.cold { stroke: #38bdf8; filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.65)); }
         #tab-crystal .cockpit-shell .temp-arc.optimal { stroke: #22c55e; filter: drop-shadow(0 0 4px rgba(34, 197, 94, 0.65)); }
         #tab-crystal .cockpit-shell .temp-arc.hot { stroke: #ff2a5f; filter: drop-shadow(0 0 5px rgba(255, 42, 95, 0.75)); }
-        #tab-crystal .cockpit-shell .temp-readout { position: absolute; display: flex; align-items: center; justify-content: center; gap: clamp(2px, 0.7vh, 5px); line-height: 1; white-space: nowrap; transform: translate(-50%, -50%); }
-        #tab-crystal .cockpit-shell .temp-water { left: 50%; top: 23%; }
-        #tab-crystal .cockpit-shell .temp-oil { left: 36.5%; top: 72.5%; }
-        #tab-crystal .cockpit-shell .temp-air { left: 63.5%; top: 72.5%; }
+        #tab-crystal .cockpit-shell .temp-readout { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: clamp(2px, 0.7vh, 5px); line-height: 1; white-space: nowrap; }
         #tab-crystal .cockpit-shell .temp-label { display: flex; align-items: center; justify-content: center; font-size: clamp(0.62rem, 1.8vh, 0.9rem); color: var(--text-muted); line-height: 1; white-space: nowrap; }
         #tab-crystal .cockpit-shell .temp-label::before { display: none; }
         #tab-crystal .cockpit-shell .temp-icon { width: 1.15em; height: 1.15em; display: block; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -883,7 +885,7 @@
             <div class="logo-icon" id="header-pulse"></div>
             <div class="title-container">
                 <h1>VAG ESP32 Scanner</h1>
-                <span class="profile-subtitle" id="header-profile-label" style="display:none;">SKODA SUPERB 2 • 2.0 TDI BMP</span>
+                <span class="profile-subtitle" id="header-profile-label" style="display:none;">Skoda Superb 2</span>
                 <div class="vehicle-choice">
                     <select id="make-select" onchange="applyVehicleMake(this.value)" aria-label="Marcă">
                         <option value="vag">VAG (VW/Audi/Skoda/Seat)</option>
@@ -896,7 +898,7 @@
                         <option value="universal">Universal OBD2</option>
                     </select>
                     <select id="profile-select" onchange="applyVehicleModel(this.value)" aria-label="Model">
-                        <option value="ss2">Skoda Superb 2 · 2.0 TDI BMP</option>
+                        <option value="ss2">Skoda Superb 2</option>
                     </select>
                     <span class="version-badge-inline" aria-label="Versiune">v0.0.12</span>
                 </div>
@@ -1008,17 +1010,17 @@
                                     <path id="temp-arc-oil" class="temp-arc unknown" d="M24.29 106.63 A76 76 0 0 0 93.37 175.71"/>
                                     <path id="temp-arc-air" class="temp-arc unknown" d="M106.63 175.71 A76 76 0 0 0 175.71 106.63"/>
                                 </svg>
-                                <div class="temp-readout temp-water unknown" id="temp-water">
-                                    <span class="temp-label" role="img" aria-label="Temperatură apă" title="Temperatură apă (G62)">
-                                        <svg class="temp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.2 4.4 6.4 7.9 6.4 12.2a6.4 6.4 0 0 1-12.8 0C5.6 10.4 8.8 6.9 12 2.5Z"/><path d="M8.6 14.2c.1 2 1.4 3.3 3.4 3.4"/></svg>
-                                    </span>
-                                    <div class="temp-val"><b id="c-coolant">--</b><span>°C</span></div>
-                                </div>
                                 <div class="temp-readout temp-oil unknown" id="temp-oil">
                                     <span class="temp-label" role="img" aria-label="Temperatură ulei" title="Temperatură ulei">
                                         <svg class="temp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h11v-6H4z"/><path d="M13.5 13.5 21 6.5l1 1.5-5.2 6.5"/><path d="M4 16H2.5v2H4"/><path d="M7 13.5v-2h3.5v2"/></svg>
                                     </span>
                                     <div class="temp-val"><b id="c-oilTemp">--</b><span>°C</span></div>
+                                </div>
+                                <div class="temp-readout temp-water unknown" id="temp-water">
+                                    <span class="temp-label" role="img" aria-label="Temperatură apă" title="Temperatură apă (G62)">
+                                        <svg class="temp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.2 4.4 6.4 7.9 6.4 12.2a6.4 6.4 0 0 1-12.8 0C5.6 10.4 8.8 6.9 12 2.5Z"/><path d="M8.6 14.2c.1 2 1.4 3.3 3.4 3.4"/></svg>
+                                    </span>
+                                    <div class="temp-val"><b id="c-coolant">--</b><span>°C</span></div>
                                 </div>
                                 <div class="temp-readout temp-air unknown" id="temp-air">
                                     <span class="temp-label" role="img" aria-label="Temperatură aer admisie" title="Temperatură aer admisie">
@@ -1209,12 +1211,12 @@
 
         // VAG Car Profiles & Themes Configuration
         const vagProfiles = {
-            ss2: { name: "SKODA SUPERB 2 • 2.0 TDI BMP", primary: "#4ba82e", secondary: "#b7e4c7", glow: "rgba(75, 168, 46, 0.42)", mode: "TP20" },
-            octavia: { name: "SKODA OCTAVIA vRS • 2.0 TDI", primary: "#00e676", secondary: "#b9f6ca", glow: "rgba(0, 230, 118, 0.4)", mode: "TP20" },
-            vw: { name: "VW GOLF GTI • 2.0 TFSI", primary: "#ff1744", secondary: "#ff8a80", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
-            passat: { name: "VW PASSAT B6 • 2.0 TDI", primary: "#2979ff", secondary: "#82b1ff", glow: "rgba(41, 121, 255, 0.4)", mode: "TP20" },
-            audi: { name: "AUDI SPORT • 3.0 TDI QUATTRO", primary: "#ff1744", secondary: "#ff8a80", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
-            dudu: { name: "DUDU CRYSTAL • VAG MULTI", primary: "#00f0ff", secondary: "#84ffff", glow: "rgba(0, 240, 255, 0.4)", mode: "TP20" }
+            ss2: { name: "SKODA SUPERB 2", primary: "#4ba82e", secondary: "#b7e4c7", glow: "rgba(75, 168, 46, 0.42)", mode: "TP20" },
+            octavia: { name: "SKODA OCTAVIA / VW GOLF", primary: "#00e676", secondary: "#b9f6ca", glow: "rgba(0, 230, 118, 0.4)", mode: "TP20" },
+            vw: { name: "VW GOLF GTI", primary: "#ff1744", secondary: "#ff8a80", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
+            passat: { name: "VW PASSAT B6", primary: "#2979ff", secondary: "#82b1ff", glow: "rgba(41, 121, 255, 0.4)", mode: "TP20" },
+            audi: { name: "AUDI A4/A6", primary: "#ff1744", secondary: "#ff8a80", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
+            dudu: { name: "VAG GENERIC", primary: "#00f0ff", secondary: "#84ffff", glow: "rgba(0, 240, 255, 0.4)", mode: "TP20" }
         };
 
         const VEHICLE_GENERIC_MODELS = [
@@ -1223,10 +1225,10 @@
         ];
         const VEHICLE_CATALOG = {
             vag: { label: "VAG (VW/Audi/Skoda/Seat)", defaultModel: "ss2", models: [
-                { value: "ss2", label: "Skoda Superb 2 · 2.0 TDI BMP", profile: "ss2" },
-                { value: "passat", label: "VW Passat B6 · 2.0 TDI", profile: "passat" },
-                { value: "audi_a4", label: "Audi A4/A6 · 2.0 TDI", profile: "audi" },
-                { value: "octavia_golf", label: "Skoda Octavia / VW Golf · TDI", profile: "octavia" },
+                { value: "ss2", label: "Skoda Superb 2", profile: "ss2" },
+                { value: "passat", label: "VW Passat B6", profile: "passat" },
+                { value: "audi_a4", label: "Audi A4/A6", profile: "audi" },
+                { value: "octavia_golf", label: "Skoda Octavia / VW Golf", profile: "octavia" },
                 { value: "vag_generic", label: "VAG Generic", profile: "dudu" }
             ] },
             dacia: { label: "Dacia", defaultModel: "duster", models: [
