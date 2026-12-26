@@ -14,12 +14,12 @@
             --glass-bg: rgba(20, 30, 48, 0.55);
             --glass-border: rgba(0, 240, 255, 0.18);
             --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
-            --accent-primary: #00f0ff;
-            --accent-secondary: #03dac6;
+            --accent-primary: #4ba82e;
+            --accent-secondary: #b7e4c7;
             --rose-alert: #ff2a5f;
             --text-main: #f0f4f8;
             --text-muted: #8a99ad;
-            --glow-color: rgba(0, 240, 255, 0.4);
+            --glow-color: rgba(75, 168, 46, 0.42);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
@@ -223,16 +223,6 @@
         .perf-peak { display: flex; align-items: center; gap: 5px; font-size: 0.6rem; color: var(--text-muted); letter-spacing: 0.8px; }
         .perf-peak b { color: #fff; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
         .perf-mini-btn { padding: 2px 6px; font-size: 0.56rem; line-height: 1.2; }
-        .dsg-letters { display: flex; gap: clamp(4px, 1.2vw, 10px); align-items: center; justify-content: center; }
-        .dsg-letters span { width: clamp(24px, 4.6vw, 34px); height: clamp(24px, 4.6vw, 34px); display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 800; font-size: clamp(0.72rem, 2vw, 0.95rem); color: rgba(214, 235, 255, 0.35); background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); transition: all 0.22s; }
-        .dsg-letters span.active { color: #031018; background: var(--accent-primary); border-color: var(--accent-primary); box-shadow: 0 0 16px var(--glow-color); }
-        .dsg-gear { font-size: clamp(2.2rem, 7vh, 3.6rem); font-weight: 800; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -1px; text-shadow: 0 0 20px var(--glow-color); }
-        .dsg-source { font-size: 0.55rem; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-muted); }
-        .accel-box { width: 100%; display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
-        .accel-row { display: flex; align-items: baseline; gap: 6px; padding: 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); }
-        .accel-row span:first-child { flex: 1; font-size: 0.58rem; letter-spacing: 0.6px; color: var(--text-muted); }
-        .accel-row b { font-size: clamp(0.95rem, 2.4vh, 1.25rem); color: #fff; font-variant-numeric: tabular-nums; }
-        .accel-row .accel-unit { flex: 0; color: var(--accent-secondary); font-size: 0.56rem; }
         .dpf-ring-wrap { position: relative; width: clamp(150px, 25vh, 240px); aspect-ratio: 1 / 1; }
         .dpf-svg { width: 100%; height: 100%; display: block; }
         .dpf-track { fill: none; stroke: rgba(255, 255, 255, 0.08); stroke-width: 10; }
@@ -254,7 +244,6 @@
             .perf-col { padding: 4px 4px; gap: 4px; }
             .boost-gauge { width: 118px; max-width: 118px; height: 118px; aspect-ratio: 1 / 1; flex-shrink: 0; }
             .dpf-ring-wrap { width: clamp(120px, 24vh, 190px); }
-            .dsg-gear { font-size: clamp(1.8rem, 6vh, 2.6rem); }
         }
 
         .tab-section { padding: 12px 16px; max-width: 1150px; overflow-y: auto; }
@@ -452,14 +441,6 @@
             .boost-value { font-size: 0.85rem; }
             .boost-unit { font-size: 0.55rem; letter-spacing: 1.2px; }
             .dpf-ring-wrap { width: clamp(96px, min(15vw, 22vh), 190px); }
-            .dsg-letters { gap: 4px; }
-            .dsg-letters span { width: clamp(20px, 4vh, 28px); height: clamp(20px, 4vh, 28px); font-size: clamp(0.62rem, 2vh, 0.82rem); }
-            .dsg-gear { font-size: clamp(1.7rem, 5.4vh, 2.9rem); }
-            .dsg-source { font-size: 0.5rem; }
-            .accel-box { gap: 3px; margin-top: 1px; }
-            .accel-row { padding: 2px 6px; }
-            .accel-row span:first-child { font-size: 0.52rem; }
-            .accel-row b { font-size: clamp(0.88rem, 2.2vh, 1.1rem); }
             .perf-peak { font-size: 0.54rem; }
             .perf-mini-btn { padding: 1px 5px; font-size: 0.5rem; }
         }
@@ -490,16 +471,6 @@
             .dpf-pct { margin-top: 1px; font-size: clamp(0.5rem, 1.8vh, 0.7rem); }
             .perf-peak { font-size: 0.46rem; gap: 3px; }
             .perf-peak b { font-size: 0.64rem; }
-            .dsg-letters { gap: 3px; }
-            .dsg-letters span { width: 15px; height: 15px; border-radius: 5px; font-size: 0.5rem; }
-            .dsg-gear { font-size: clamp(0.95rem, 4vh, 1.4rem); }
-            .dsg-source { font-size: 0.4rem; }
-            .accel-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; width: 100%; margin-top: 1px; }
-            .accel-box .perf-mini-btn { grid-column: 1 / -1; }
-            .accel-row { padding: 1px 4px; gap: 3px; }
-            .accel-row span:first-child { font-size: 0.44rem; }
-            .accel-row b { font-size: clamp(0.7rem, 2vh, 0.86rem); }
-            .accel-row .accel-unit { font-size: 0.44rem; }
             .perf-mini-btn { padding: 1px 4px; font-size: 0.44rem; }
         }
         @media (min-width: 700px) and (orientation: landscape) and (max-height: 340px) {
@@ -587,7 +558,7 @@
         }
         #tab-crystal .cockpit-shell .perf-col:hover { border-color: transparent; box-shadow: none; }
         #tab-crystal .cockpit-shell .perf-boost { grid-area: boost; }
-        #tab-crystal .cockpit-shell .perf-dsg { grid-area: tach; }
+        #tab-crystal .cockpit-shell .perf-rpm { grid-area: tach; }
         #tab-crystal .cockpit-shell .perf-temp { grid-area: temp; }
         #tab-crystal .cockpit-shell .perf-col-title { font-size: 0.46rem; letter-spacing: 1px; color: var(--text-muted); line-height: 1; text-align: center; white-space: nowrap; }
         #tab-crystal .cockpit-shell .dial { flex-shrink: 0; aspect-ratio: 1 / 1; }
@@ -620,21 +591,6 @@
             pointer-events: none;
             line-height: 1;
         }
-        #tab-crystal .tach-core .dsg-letters { display: flex; gap: 2px; margin: 0 0 2px; }
-        #tab-crystal .tach-core .dsg-letters span { width: 12px; height: 12px; border-radius: 3px; font-size: 0.36rem; background: rgba(255, 255, 255, 0.025); border-color: rgba(255, 255, 255, 0.08); color: rgba(214, 235, 255, 0.35); }
-        #tab-crystal .tach-core .dsg-letters span.active { color: #fff; background: #ff334d; border-color: #ff334d; box-shadow: 0 0 8px rgba(255, 51, 77, 0.8); }
-        #tab-crystal .tach-core .dsg-gear {
-            font-size: clamp(2rem, 9.5vh, 4.2rem);
-            font-weight: 900;
-            font-style: italic;
-            line-height: 0.86;
-            letter-spacing: -1px;
-            color: #fff;
-            text-shadow: 0 0 16px rgba(255, 51, 77, 0.9), 0 0 30px rgba(0, 240, 255, 0.35);
-        }
-        #tab-crystal .tach-core .dsg-gear.dsg-red { color: #ff4458; text-shadow: 0 0 16px rgba(255, 51, 77, 0.95), 0 0 28px rgba(255, 51, 77, 0.45); }
-        #tab-crystal .tach-core .dsg-gear.dsg-cyan { color: #5eeaff; text-shadow: 0 0 16px rgba(0, 240, 255, 0.9), 0 0 30px rgba(0, 240, 255, 0.45); }
-        #tab-crystal .tach-core .dsg-source { margin-top: 1px; font-size: 0.4rem; letter-spacing: 1px; color: var(--text-muted); }
         #tab-crystal .tach-stats { display: flex; flex-direction: column; align-items: center; gap: 1px; margin-top: 3px; }
         #tab-crystal .tach-stat { display: flex; align-items: baseline; gap: 3px; color: var(--text-muted); font-size: 0.42rem; letter-spacing: 0.7px; }
         #tab-crystal .tach-stat b { font-size: clamp(0.62rem, 2vh, 0.92rem); font-weight: 800; color: #dcecff; font-variant-numeric: tabular-nums; text-shadow: 0 0 7px rgba(0, 240, 255, 0.35); }
@@ -661,10 +617,7 @@
             aspect-ratio: 1 / 1;
             flex-shrink: 0;
             position: relative;
-            display: grid;
-            grid-template-rows: 1fr 1.16fr 1fr;
-            align-items: stretch;
-            padding: 8% 14%;
+            padding: 0;
             overflow: hidden;
             border-radius: 50%;
             border: 2px solid rgba(150, 190, 230, 0.3);
@@ -674,26 +627,30 @@
             transition: border-color 0.3s, box-shadow 0.3s;
         }
         #tab-crystal .cockpit-shell .temp-circle::after { content: ''; position: absolute; inset: 4%; border-radius: 50%; border: 1px solid rgba(214, 235, 255, 0.08); pointer-events: none; }
-        #tab-crystal .cockpit-shell .temp-circle.hot { border-color: rgba(255, 42, 95, 0.75); box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75), 0 0 16px rgba(255, 42, 95, 0.35); }
-        #tab-crystal .cockpit-shell .temp-circle.cold { border-color: rgba(56, 189, 248, 0.55); }
-        #tab-crystal .cockpit-shell .temp-row { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 1px 0; overflow: hidden; }
-        #tab-crystal .cockpit-shell .temp-row + .temp-row { border-top: 1px solid rgba(175, 210, 245, 0.18); }
-        #tab-crystal .cockpit-shell .temp-label { display: flex; align-items: center; justify-content: center; gap: 3px; font-size: clamp(0.34rem, 1.15vh, 0.5rem); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); line-height: 1; white-space: nowrap; }
+        #tab-crystal .cockpit-shell .temp-ring { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        #tab-crystal .cockpit-shell .temp-arc-track { fill: none; stroke: rgba(150, 190, 230, 0.16); stroke-width: 12; stroke-linecap: round; }
+        #tab-crystal .cockpit-shell .temp-arc { fill: none; stroke: rgba(148, 163, 184, 0.5); stroke-width: 11; stroke-linecap: round; transition: stroke 0.3s ease, filter 0.3s ease; }
+        #tab-crystal .cockpit-shell .temp-arc.cold { stroke: #38bdf8; filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.65)); }
+        #tab-crystal .cockpit-shell .temp-arc.optimal { stroke: #22c55e; filter: drop-shadow(0 0 4px rgba(34, 197, 94, 0.65)); }
+        #tab-crystal .cockpit-shell .temp-arc.hot { stroke: #ff2a5f; filter: drop-shadow(0 0 5px rgba(255, 42, 95, 0.75)); }
+        #tab-crystal .cockpit-shell .temp-readout { position: absolute; display: flex; align-items: center; justify-content: center; gap: clamp(2px, 0.7vh, 5px); line-height: 1; white-space: nowrap; transform: translate(-50%, -50%); }
+        #tab-crystal .cockpit-shell .temp-water { left: 50%; top: 23%; }
+        #tab-crystal .cockpit-shell .temp-oil { left: 36.5%; top: 72.5%; }
+        #tab-crystal .cockpit-shell .temp-air { left: 63.5%; top: 72.5%; }
+        #tab-crystal .cockpit-shell .temp-label { display: flex; align-items: center; justify-content: center; font-size: clamp(0.62rem, 1.8vh, 0.9rem); color: var(--text-muted); line-height: 1; white-space: nowrap; }
         #tab-crystal .cockpit-shell .temp-label::before { display: none; }
-        #tab-crystal .cockpit-shell .temp-icon { width: 1.45em; height: 1.45em; display: block; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-        #tab-crystal .cockpit-shell .temp-water .temp-label { color: #38bdf8; filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55)); }
-        #tab-crystal .cockpit-shell .temp-oil .temp-label { color: #f59e0b; filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.5)); }
-        #tab-crystal .cockpit-shell .temp-intake .temp-label { color: #22c55e; filter: drop-shadow(0 0 4px rgba(34, 197, 94, 0.5)); }
+        #tab-crystal .cockpit-shell .temp-icon { width: 1.15em; height: 1.15em; display: block; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        #tab-crystal .cockpit-shell .temp-readout.cold .temp-label { color: #38bdf8; filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55)); }
+        #tab-crystal .cockpit-shell .temp-readout.optimal .temp-label { color: #22c55e; filter: drop-shadow(0 0 4px rgba(34, 197, 94, 0.55)); }
+        #tab-crystal .cockpit-shell .temp-readout.hot .temp-label { color: #ff2a5f; filter: drop-shadow(0 0 5px rgba(255, 42, 95, 0.65)); }
         #tab-crystal .cockpit-shell .temp-val { display: flex; align-items: baseline; justify-content: center; gap: 1px; white-space: nowrap; line-height: 1; }
-        #tab-crystal .cockpit-shell .temp-val b { font-size: clamp(0.72rem, 2.3vh, 1.15rem); font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
-        #tab-crystal .cockpit-shell .temp-val span { font-size: 0.42rem; font-weight: 700; color: var(--accent-secondary); }
-        #tab-crystal .cockpit-shell .temp-sub { display: flex; align-items: baseline; gap: 2px; font-size: clamp(0.32rem, 1vh, 0.44rem); font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; line-height: 1; white-space: nowrap; }
-        #tab-crystal .cockpit-shell .temp-sub b { font-size: 1.08em; color: #e7f4ff; font-weight: 800; }
+        #tab-crystal .cockpit-shell .temp-val b { font-size: clamp(0.68rem, 2.05vh, 1rem); font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 8px rgba(0, 240, 255, 0.4); }
+        #tab-crystal .cockpit-shell .temp-val span { font-size: 0.4rem; font-weight: 700; color: var(--accent-secondary); }
         #tab-crystal .cockpit-shell .cockpit-band {
             flex-shrink: 0;
             display: grid;
-            grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.7fr);
-            grid-template-areas: "dpf bat accel" "dpf load maf";
+            grid-template-columns: auto repeat(3, minmax(0, 1fr));
+            grid-template-areas: "dpf bat load maf";
             align-items: center;
             gap: 2px 6px;
             min-height: 58px;
@@ -711,7 +668,6 @@
         #tab-crystal .cockpit-shell .band-dpf .dpf-pct { margin-top: 1px; font-size: 0.4rem; }
         #tab-crystal .cockpit-shell .band-item { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 4px; overflow: hidden; line-height: 1; }
         #tab-crystal .cockpit-shell .band-battery { grid-area: bat; border-left: 1px solid rgba(175, 210, 245, 0.14); }
-        #tab-crystal .cockpit-shell .band-accel { grid-area: accel; border-left: 1px solid rgba(175, 210, 245, 0.14); flex-direction: row; align-items: center; gap: 5px; }
         #tab-crystal .cockpit-shell .band-load { grid-area: load; border-left: 1px solid rgba(175, 210, 245, 0.14); }
         #tab-crystal .cockpit-shell .band-maf { grid-area: maf; border-left: 1px solid rgba(175, 210, 245, 0.14); }
         #tab-crystal .cockpit-shell .band-label { display: flex; align-items: center; gap: 3px; font-size: clamp(0.34rem, 1.1vh, 0.46rem); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
@@ -720,17 +676,11 @@
         #tab-crystal .cockpit-shell .band-val span { font-size: 0.4rem; font-weight: 700; color: var(--accent-secondary); }
         #tab-crystal .cockpit-shell .band-battery.warn { color: var(--rose-alert); }
         #tab-crystal .cockpit-shell .band-battery.warn .band-val b { color: var(--rose-alert); text-shadow: 0 0 8px rgba(255, 42, 95, 0.6); }
-        #tab-crystal .cockpit-shell .band-accel-pair { display: flex; align-items: baseline; gap: 2px; white-space: nowrap; }
-        #tab-crystal .cockpit-shell .band-accel-pair span:first-child { font-size: clamp(0.32rem, 1.05vh, 0.44rem); font-weight: 700; color: var(--text-muted); letter-spacing: 0.4px; }
-        #tab-crystal .cockpit-shell .band-accel-pair b { font-size: clamp(0.58rem, 1.85vh, 0.82rem); font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
-        #tab-crystal .cockpit-shell .band-accel-pair span:last-child { font-size: 0.36rem; color: var(--accent-secondary); font-weight: 700; }
-        #tab-crystal .cockpit-shell .band-accel .perf-mini-btn { flex-shrink: 0; }
 
         @media (orientation: portrait) {
             body:has(#tab-crystal.active) header { padding: 4px 8px; gap: 4px; }
             body:has(#tab-crystal.active) .nav-tabs { padding: 2px 6px; gap: 3px; }
             body:has(#tab-crystal.active) .tab-btn { padding: 4px 8px; font-size: 0.68rem; }
-            #tab-crystal .tach-core .dsg-gear { font-size: clamp(2rem, 8.5vw, 3rem); }
             #tab-crystal .cockpit-shell .perf-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 grid-template-rows: auto auto;
@@ -770,9 +720,8 @@
                 padding: 2px 7px;
             }
             #tab-crystal .cockpit-shell .band-dpf { flex: 0 0 auto; }
-            #tab-crystal .cockpit-shell .band-battery { flex: 0 0 auto; min-width: 66px; }
-            #tab-crystal .cockpit-shell .band-accel { flex: 1 1 190px; }
-            #tab-crystal .cockpit-shell .band-load, #tab-crystal .cockpit-shell .band-maf { flex: 0 0 auto; min-width: 58px; }
+            #tab-crystal .cockpit-shell .band-battery { flex: 1 1 0; min-width: 66px; }
+            #tab-crystal .cockpit-shell .band-load, #tab-crystal .cockpit-shell .band-maf { flex: 1 1 0; min-width: 58px; }
         }
         @media (orientation: landscape) and (max-height: 430px) {
             body:has(#tab-crystal.active) header { padding: 3px 8px; }
@@ -823,10 +772,6 @@
             #tab-crystal .cockpit-shell .temp-circle { width: min(var(--side-size), 100%); }
 
             #tab-crystal .cockpit-shell .perf-col-title { font-size: 0.78rem; letter-spacing: 1.35px; }
-            #tab-crystal .cockpit-shell .tach-core .dsg-letters { gap: 4px; margin-bottom: 4px; }
-            #tab-crystal .cockpit-shell .tach-core .dsg-letters span { width: 18px; height: 18px; font-size: 0.58rem; border-radius: 5px; }
-            #tab-crystal .cockpit-shell .tach-core .dsg-gear { font-size: clamp(2.9rem, 14.5vh, 6rem); }
-            #tab-crystal .cockpit-shell .tach-core .dsg-source { font-size: 0.64rem; letter-spacing: 1.35px; }
             #tab-crystal .cockpit-shell .tach-stats { gap: 3px; margin-top: 5px; }
             #tab-crystal .cockpit-shell .tach-stat { gap: 5px; font-size: 0.64rem; }
             #tab-crystal .cockpit-shell .tach-stat b { font-size: clamp(1rem, 2.7vh, 1.45rem); }
@@ -841,7 +786,6 @@
             #tab-crystal .cockpit-shell .temp-label { font-size: 0.78rem; letter-spacing: 0.9px; }
             #tab-crystal .cockpit-shell .temp-val b { font-size: clamp(1.18rem, 3.3vh, 1.72rem); }
             #tab-crystal .cockpit-shell .temp-val span { font-size: 0.66rem; }
-            #tab-crystal .cockpit-shell .temp-sub { font-size: 0.68rem; }
 
             #tab-crystal .cockpit-shell .cockpit-band {
                 gap: 8px;
@@ -849,18 +793,12 @@
                 padding: 4px 10px;
             }
             #tab-crystal .cockpit-shell .band-battery { min-width: 96px; }
-            #tab-crystal .cockpit-shell .band-accel { flex: 1 1 310px; gap: 9px; }
             #tab-crystal .cockpit-shell .band-load, #tab-crystal .cockpit-shell .band-maf { min-width: 86px; }
             #tab-crystal .cockpit-shell .band-item { gap: 2px; padding: 3px 7px; }
             #tab-crystal .cockpit-shell .band-label { gap: 4px; font-size: 0.76rem; letter-spacing: 0.75px; }
             #tab-crystal .cockpit-shell .band-val { gap: 3px; }
             #tab-crystal .cockpit-shell .band-val b { font-size: clamp(1.15rem, 2.4vh, 1.4rem); }
             #tab-crystal .cockpit-shell .band-val span { font-size: 0.68rem; }
-            #tab-crystal .cockpit-shell .band-accel-pair { gap: 3px; }
-            #tab-crystal .cockpit-shell .band-accel-pair span:first-child { font-size: 0.76rem; }
-            #tab-crystal .cockpit-shell .band-accel-pair b { font-size: clamp(1.15rem, 2.4vh, 1.4rem); }
-            #tab-crystal .cockpit-shell .band-accel-pair span:last-child { font-size: 0.68rem; }
-            #tab-crystal .cockpit-shell .band-accel .perf-mini-btn { padding: 3px 8px; font-size: 0.66rem; }
             #tab-crystal .cockpit-shell .band-dpf .dpf-grams { font-size: clamp(0.9rem, 2vh, 1.14rem); }
             #tab-crystal .cockpit-shell .band-dpf .dpf-pct { font-size: 0.66rem; }
         }
@@ -879,7 +817,7 @@
             #tab-crystal .cockpit-shell .cockpit-titlebar { min-height: 14px; }
             #tab-crystal .cockpit-shell .perf-col-title { display: none; }
             #tab-crystal .cockpit-shell .cockpit-band { min-height: calc(var(--dpf-size) + 4px); padding: 2px 6px; gap: 5px; }
-            #tab-crystal .cockpit-shell .band-val b, #tab-crystal .cockpit-shell .band-accel-pair b { font-size: clamp(1.05rem, 2vh, 1.2rem); }
+            #tab-crystal .cockpit-shell .band-val b { font-size: clamp(1.05rem, 2vh, 1.2rem); }
             #tab-crystal .cockpit-shell .band-battery { min-width: 80px; }
             #tab-crystal .cockpit-shell .band-load, #tab-crystal .cockpit-shell .band-maf { min-width: 70px; }
         }
@@ -894,7 +832,6 @@
             #tab-crystal .cockpit-shell .temp-label { font-size: 0.56rem; }
             #tab-crystal .cockpit-shell .temp-val b { font-size: 0.9rem; }
             #tab-crystal .cockpit-shell .temp-val span { font-size: 0.5rem; }
-            #tab-crystal .cockpit-shell .temp-sub { font-size: 0.5rem; }
         }
         @media (min-width: 700px) and (orientation: landscape) and (max-height: 340px) {
             #tab-crystal .cockpit-shell {
@@ -908,7 +845,6 @@
             #tab-crystal .cockpit-shell .temp-label { font-size: 0.5rem; }
             #tab-crystal .cockpit-shell .temp-val b { font-size: 0.82rem; }
             #tab-crystal .cockpit-shell .temp-val span { font-size: 0.44rem; }
-            #tab-crystal .cockpit-shell .temp-sub { font-size: 0.44rem; }
         }
     </style>
 </head>
@@ -962,7 +898,7 @@
                     <select id="profile-select" onchange="applyVehicleModel(this.value)" aria-label="Model">
                         <option value="ss2">Skoda Superb 2 · 2.0 TDI BMP</option>
                     </select>
-                    <span class="version-badge-inline" aria-label="Versiune">v0.0.11</span>
+                    <span class="version-badge-inline" aria-label="Versiune">v0.0.12</span>
                 </div>
                 <span class="vehicle-info" id="vehicle-info" style="display: none;"></span>
             </div>
@@ -1033,10 +969,10 @@
                             <div class="perf-peak"><span>PEAK</span><b id="perf-boost-peak">--</b><span>bar</span><button class="btn btn-mini perf-mini-btn" onclick="resetBoostPeak()" title="Reset peak">↺</button></div>
                             <span id="gval-turbo" class="perf-compat">--</span>
                         </section>
-                        <section class="perf-col perf-dsg">
-                            <div class="perf-col-title">RPM · DSG</div>
+                        <section class="perf-col perf-rpm">
+                            <div class="perf-col-title">RPM</div>
                             <div class="dial tach tach-main" id="tach-dial">
-                                <svg class="dial-svg" viewBox="0 0 240 240" role="img" aria-label="Turometru RPM și DSG">
+                                <svg class="dial-svg" viewBox="0 0 240 240" role="img" aria-label="Turometru RPM">
                                     <circle cx="120" cy="120" r="118" fill="url(#dialRing)"/>
                                     <circle cx="120" cy="120" r="112" fill="#050910"/>
                                     <circle cx="120" cy="120" r="104" fill="url(#tachFace)"/>
@@ -1054,15 +990,6 @@
                                     <circle cx="120" cy="120" r="6" class="needle-cap-inner"/>
                                 </svg>
                                 <div class="tach-core">
-                                    <div class="dsg-letters" id="dsg-letters">
-                                        <span data-dsg-mode="P">P</span>
-                                        <span data-dsg-mode="R">R</span>
-                                        <span data-dsg-mode="N">N</span>
-                                        <span data-dsg-mode="D">D</span>
-                                        <span data-dsg-mode="S">S</span>
-                                    </div>
-                                    <div class="dsg-gear" id="perf-dsg-gear">P</div>
-                                    <div class="dsg-source" id="perf-dsg-source">TCM</div>
                                     <div class="tach-stats">
                                         <div class="tach-stat"><span>RPM</span><b id="c-rpm">--</b></div>
                                         <div class="tach-stat tach-speed"><b id="c-speed">--</b><span>KM/H</span></div>
@@ -1073,20 +1000,27 @@
                         <section class="perf-col perf-temp">
                             <div class="perf-col-title">Temperaturi</div>
                             <div class="temp-circle" id="cool-dial">
-                                <div class="temp-row temp-water">
+                                <svg class="temp-ring" viewBox="0 0 200 200" aria-hidden="true">
+                                    <path class="temp-arc-track" d="M24.29 93.37 A76 76 0 0 1 175.71 93.37"/>
+                                    <path class="temp-arc-track" d="M24.29 106.63 A76 76 0 0 0 93.37 175.71"/>
+                                    <path class="temp-arc-track" d="M106.63 175.71 A76 76 0 0 0 175.71 106.63"/>
+                                    <path id="temp-arc-water" class="temp-arc unknown" d="M24.29 93.37 A76 76 0 0 1 175.71 93.37"/>
+                                    <path id="temp-arc-oil" class="temp-arc unknown" d="M24.29 106.63 A76 76 0 0 0 93.37 175.71"/>
+                                    <path id="temp-arc-air" class="temp-arc unknown" d="M106.63 175.71 A76 76 0 0 0 175.71 106.63"/>
+                                </svg>
+                                <div class="temp-readout temp-water unknown" id="temp-water">
                                     <span class="temp-label" role="img" aria-label="Temperatură apă" title="Temperatură apă (G62)">
                                         <svg class="temp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.2 4.4 6.4 7.9 6.4 12.2a6.4 6.4 0 0 1-12.8 0C5.6 10.4 8.8 6.9 12 2.5Z"/><path d="M8.6 14.2c.1 2 1.4 3.3 3.4 3.4"/></svg>
                                     </span>
                                     <div class="temp-val"><b id="c-coolant">--</b><span>°C</span></div>
                                 </div>
-                                <div class="temp-row temp-oil">
+                                <div class="temp-readout temp-oil unknown" id="temp-oil">
                                     <span class="temp-label" role="img" aria-label="Temperatură ulei" title="Temperatură ulei">
                                         <svg class="temp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h11v-6H4z"/><path d="M13.5 13.5 21 6.5l1 1.5-5.2 6.5"/><path d="M4 16H2.5v2H4"/><path d="M7 13.5v-2h3.5v2"/></svg>
                                     </span>
-                                    <div class="temp-val"><b id="c-oilTemp">--</b></div>
-                                    <div class="temp-sub">NIVEL <b id="c-oilLevel">--</b></div>
+                                    <div class="temp-val"><b id="c-oilTemp">--</b><span>°C</span></div>
                                 </div>
-                                <div class="temp-row temp-intake">
+                                <div class="temp-readout temp-air unknown" id="temp-air">
                                     <span class="temp-label" role="img" aria-label="Temperatură aer admisie" title="Temperatură aer admisie">
                                         <svg class="temp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5h10.5a2.7 2.7 0 1 0-2.4-3.9"/><path d="M3 12.5h15a2.7 2.7 0 1 1-2.4 3.9"/><path d="M3 16.5h7.5"/></svg>
                                     </span>
@@ -1109,11 +1043,6 @@
                         <div class="band-item band-battery" id="pill-battery">
                             <span class="band-label"><span class="pill-dot"></span>Baterie</span>
                             <div class="band-val"><b id="c-battery">--</b><span>V</span></div>
-                        </div>
-                        <div class="band-item band-accel" title="Cronometru 0-50 / 0-100 km/h">
-                            <div class="band-accel-pair"><span>0-50</span><b id="perf-accel-50">--</b><span>s</span></div>
-                            <div class="band-accel-pair"><span>0-100</span><b id="perf-accel-100">--</b><span>s</span></div>
-                            <button class="btn btn-mini perf-mini-btn" onclick="resetAccelTimer()" title="Reset cronometru">Reset</button>
                         </div>
                         <div class="band-item band-load">
                             <span class="band-label">Sarcină</span>
@@ -1146,7 +1075,7 @@
                 <div class="metric-box"><span class="metric-label">Presiune Turbo (Act/Req)</span><div><span class="metric-value" id="e-boost">--</span></div></div>
                 <div class="metric-box"><span class="metric-label">Duty Cycle N75</span><div><span class="metric-value" id="e-n75">--</span></div></div>
                 <div class="metric-box"><span class="metric-label">Tensiune Baterie</span><div><span class="metric-value" id="e-battery">--</span></div></div>
-                <div class="metric-box"><span class="metric-label">Ulei (Nivel / Temp)</span><div><span class="metric-value" id="e-oil">--</span></div></div>
+                <div class="metric-box"><span class="metric-label">Temperatură Ulei</span><div><span class="metric-value" id="e-oil">--</span></div></div>
             </div>
         </div>
     </div>
@@ -1280,12 +1209,12 @@
 
         // VAG Car Profiles & Themes Configuration
         const vagProfiles = {
-            ss2: { name: "SKODA SUPERB 2 • 2.0 TDI BMP", primary: "#4ba82e", secondary: "#ffffff", glow: "rgba(75, 168, 46, 0.4)", mode: "TP20" },
-            octavia: { name: "SKODA OCTAVIA vRS • 2.0 TDI", primary: "#00e676", secondary: "#e0e0e0", glow: "rgba(0, 230, 118, 0.4)", mode: "TP20" },
-            vw: { name: "VW GOLF GTI • 2.0 TFSI", primary: "#ff1744", secondary: "#0077ff", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
-            passat: { name: "VW PASSAT B6 • 2.0 TDI", primary: "#2979ff", secondary: "#00e5ff", glow: "rgba(41, 121, 255, 0.4)", mode: "TP20" },
-            audi: { name: "AUDI SPORT • 3.0 TDI QUATTRO", primary: "#ff1744", secondary: "#ffffff", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
-            dudu: { name: "DUDU CRYSTAL • VAG MULTI", primary: "#00f0ff", secondary: "#03dac6", glow: "rgba(0, 240, 255, 0.4)", mode: "TP20" }
+            ss2: { name: "SKODA SUPERB 2 • 2.0 TDI BMP", primary: "#4ba82e", secondary: "#b7e4c7", glow: "rgba(75, 168, 46, 0.42)", mode: "TP20" },
+            octavia: { name: "SKODA OCTAVIA vRS • 2.0 TDI", primary: "#00e676", secondary: "#b9f6ca", glow: "rgba(0, 230, 118, 0.4)", mode: "TP20" },
+            vw: { name: "VW GOLF GTI • 2.0 TFSI", primary: "#ff1744", secondary: "#ff8a80", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
+            passat: { name: "VW PASSAT B6 • 2.0 TDI", primary: "#2979ff", secondary: "#82b1ff", glow: "rgba(41, 121, 255, 0.4)", mode: "TP20" },
+            audi: { name: "AUDI SPORT • 3.0 TDI QUATTRO", primary: "#ff1744", secondary: "#ff8a80", glow: "rgba(255, 23, 68, 0.4)", mode: "TP20" },
+            dudu: { name: "DUDU CRYSTAL • VAG MULTI", primary: "#00f0ff", secondary: "#84ffff", glow: "rgba(0, 240, 255, 0.4)", mode: "TP20" }
         };
 
         const VEHICLE_GENERIC_MODELS = [
@@ -1386,7 +1315,7 @@
             document.body.classList.toggle('non-vag', nonVag);
             const lbl = document.getElementById('lbl-mode');
             if (lbl) lbl.innerText = nonVag ? 'OBD2' : ((typeof VGATE !== 'undefined' && VGATE.protocolMode) || 'TP20');
-            const naIds = ['c-oilTemp', 'c-oilLevel', 'e-oil', 'i-dpfDiff', 'i-dpfTemp', 'i-soot', 'i-ash'];
+            const naIds = ['c-oilTemp', 'e-oil', 'i-dpfDiff', 'i-dpfTemp', 'i-soot', 'i-ash'];
             for (const id of naIds) {
                 const el = document.getElementById(id);
                 if (!el) continue;
@@ -1394,16 +1323,9 @@
                 else if (el.innerText === 'N/A') el.innerText = '--';
             }
             if (nonVag) {
-                VGATE_TCM.online = false;
-                VGATE_TCM.lastAt = 0;
-                VGATE_TCM.modeCode = null;
-                VGATE_TCM.gearCode = null;
-                VGATE_PERF.dsgSource = 'fallback';
-                VGATE_PERF.dsgMode = null;
-                VGATE_PERF.dsgGear = null;
                 VGATE_PERF.soot = null;
                 VGATE_PERF.mass = null;
-                if (typeof vgateRenderDsg === 'function') vgateRenderDsg();
+                if (typeof setTempState === 'function') { setTempState('oil', null); setTempState('air', null); }
                 if (typeof setDpfRing === 'function') setDpfRing(null, null);
             } else if (typeof setDpfRing === 'function') {
                 setDpfRing(null, null);
@@ -1458,28 +1380,12 @@
         const VGATE_WRITE_TIMEOUT_MS = 1500;
         const VGATE_VEHICLE = { make: 'vag', model: 'ss2', isVag: true };
         const VGATE_UI_STATE = Object.create(null);
-        const VGATE_TCM = { online: false, lastAt: 0, modeCode: null, gearCode: null };
         const VGATE_PERF = {
             peakBoost: null,
-            dsgMode: null,
-            dsgGear: null,
-            dsgSource: 'fallback',
-            speed: null,
-            rpm: null,
             soot: null,
-            mass: null,
-            accel: { armed: false, running: false, startAt: 0, t50: null, t100: null }
+            mass: null
         };
         const VGATE_PERF_DPF_FULL_G = 24;
-        const VGATE_DSG_MODES = ['P', 'R', 'N', 'D', 'S', 'M'];
-        const VGATE_DSG6_GEARS = [
-            { gear: 1, ratio: 3.461, final: 4.059 },
-            { gear: 2, ratio: 2.050, final: 4.059 },
-            { gear: 3, ratio: 1.300, final: 4.059 },
-            { gear: 4, ratio: 0.881, final: 4.059 },
-            { gear: 5, ratio: 0.910, final: 3.136 },
-            { gear: 6, ratio: 0.756, final: 3.136 }
-        ].map(g => ({ ...g, rpmPerKmh: g.ratio * g.final * 1000 / (2.0 * 60) }));
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
         function vgateUiValueValid(v) {
@@ -1494,32 +1400,23 @@
 
         function vgateResetUiState() {
             for (const k in VGATE_UI_STATE) delete VGATE_UI_STATE[k];
-            const ids = ['c-rpm', 'c-coolant', 'c-oilTemp', 'c-oilLevel', 'c-speed', 'c-load', 'c-maf', 'c-intakeTemp', 'c-battery', 'gval-turbo', 'gval-dpf', 'perf-boost-value', 'perf-boost-peak', 'perf-dsg-gear', 'perf-dsg-source', 'perf-accel-50', 'perf-accel-100', 'perf-dpf-grams', 'perf-dpf-pct', 'e-injQty', 'e-maf', 'e-egr', 'e-torsion', 'e-fuelTemp', 'e-intakeTemp', 'e-boost', 'e-n75', 'e-battery', 'e-oil', 'i-inj1', 'i-inj2', 'i-inj3', 'i-inj4', 'i-dpfDiff', 'i-dpfTemp', 'i-soot', 'i-ash', 'dtc-readiness', 'dtc-freeze'];
+            const ids = ['c-rpm', 'c-coolant', 'c-oilTemp', 'c-speed', 'c-load', 'c-maf', 'c-intakeTemp', 'c-battery', 'gval-turbo', 'gval-dpf', 'perf-boost-value', 'perf-boost-peak', 'perf-dpf-grams', 'perf-dpf-pct', 'e-injQty', 'e-maf', 'e-egr', 'e-torsion', 'e-fuelTemp', 'e-intakeTemp', 'e-boost', 'e-n75', 'e-battery', 'e-oil', 'i-inj1', 'i-inj2', 'i-inj3', 'i-inj4', 'i-dpfDiff', 'i-dpfTemp', 'i-soot', 'i-ash', 'dtc-readiness', 'dtc-freeze'];
             for (const id of ids) {
                 const el = document.getElementById(id);
                 if (el) el.innerText = '--';
             }
             const pill = document.getElementById('pill-battery');
             if (pill) pill.classList.remove('warn');
-            VGATE_TCM.online = false;
-            VGATE_TCM.lastAt = 0;
-            VGATE_TCM.modeCode = null;
-            VGATE_TCM.gearCode = null;
             VGATE_PERF.peakBoost = null;
-            VGATE_PERF.dsgMode = null;
-            VGATE_PERF.dsgGear = null;
-            VGATE_PERF.dsgSource = 'fallback';
-            VGATE_PERF.speed = null;
-            VGATE_PERF.rpm = null;
             VGATE_PERF.soot = null;
             VGATE_PERF.mass = null;
-            VGATE_PERF.accel = { armed: false, running: false, startAt: 0, t50: null, t100: null };
             setRpmGauge(0);
-            setCoolantGauge(50);
+            setCoolantGauge(50, false);
+            setTempState('water', null);
+            setTempState('oil', null);
+            setTempState('air', null);
             setBoostGauge(null);
             setDpfRing(null, null);
-            vgateRenderDsg();
-            vgateRenderAccel();
             lastLiveSample = {};
         }
         // Servicii permise la requestDevice (Web Bluetooth acceseaza doar serviciile listate aici)
@@ -2035,7 +1932,7 @@
 
         const VGATE_TP20 = {
             open: false, moduleId: 1, txId: 0, rxId: 0, seq: 0, rxSeq: 0, blockIndex: 0,
-            raw: false, retryAt: 0, tcmRetryAt: 0, got4B: false, lastError: ''
+            raw: false, retryAt: 0, got4B: false, lastError: ''
         };
         const VGATE_TP20_BLOCKS = [
             { group: 0x01, name: 'Grup 001' },
@@ -2046,15 +1943,10 @@
             { group: 0x44, name: 'Grup 044' },
             { group: 0x4B, name: 'Grup 075' }
         ];
-        const VGATE_TP20_TCM_BLOCKS = [
-            { group: 0x02, name: 'DSG grup 002' },
-            { group: 0x03, name: 'DSG grup 003' }
-        ];
-
         function vgateHex2(v) { return (v & 0xFF).toString(16).toUpperCase().padStart(2, '0'); }
         function vgateHex3(v) { return (v & 0xFFFF).toString(16).toUpperCase().padStart(3, '0'); }
         function vgateHexBytesStr(bytes) { return bytes.map(v => vgateHex2(v)).join(''); }
-        function vgateTp20Tag() { return VGATE_TP20.moduleId === 2 ? 'TCM TP20' : 'TP20'; }
+        function vgateTp20Tag() { return 'TP20'; }
         function vgateTp20Log(line) { vgateUdsLog(vgateTp20Tag() + ' ' + line); }
 
         function vgateTp20ResetChannel() {
@@ -2463,69 +2355,6 @@
             return out;
         }
 
-        function vgateTp20CellText(vals, raw, idx) {
-            const v = vals[idx];
-            if (typeof v === 'string' && v && !/^0x/i.test(v.trim())) return v.replace(/\0/g, '').trim();
-            if (raw && raw.length >= idx * 3 + 3) {
-                const a = raw[idx * 3 + 1], b = raw[idx * 3 + 2];
-                let s = '';
-                if (a >= 0x20 && a < 0x7F) s += String.fromCharCode(a);
-                if (b >= 0x20 && b < 0x7F) s += String.fromCharCode(b);
-                s = s.trim();
-                if (s) return s;
-            }
-            if (v !== null && v !== undefined) return String(v).trim();
-            return '';
-        }
-
-        function vgateTp20ParseDsgMode(vals, raw, idx) {
-            const v = vals[idx];
-            if (typeof v === 'number' && isFinite(v) && v >= 0 && v <= 5 && Math.abs(v - Math.round(v)) < 1e-6) {
-                return Math.round(v);
-            }
-            const s = vgateTp20CellText(vals, raw, idx).toUpperCase().replace(/[^A-Z]/g, '');
-            if (!s) return null;
-            if (s === 'P' || s === 'R' || s === 'N' || s === 'D' || s === 'S') return VGATE_DSG_MODES.indexOf(s);
-            if (s === 'M' || s === 'TT' || s === 'T' || s === 'PL' || s === 'MI' || s === 'TIP' || s === 'TIPTRONIC') return VGATE_DSG_MODES.indexOf('M');
-            return null;
-        }
-
-        function vgateTp20ParseDsgGear(vals, raw, idx) {
-            const v = vals[idx];
-            if (typeof v === 'number' && isFinite(v) && Math.abs(v - Math.round(v)) < 1e-6) {
-                const n = Math.round(v);
-                if (n >= 1 && n <= 6) return String(n);
-                if (n === 7 || n === 12) return 'R';
-            }
-            const s = vgateTp20CellText(vals, raw, idx).toUpperCase().replace(/[^A-Z0-9]/g, '');
-            if (!s) return null;
-            if (/^[PRND]$/.test(s)) return s;
-            if (/^[1-6]$/.test(s)) return s;
-            const m = s.match(/^(?:D|S|M|G)?([1-6])$/);
-            if (m) return m[1];
-            if (s === 'REV') return 'R';
-            if (s === 'NEUTRAL') return 'N';
-            if (s === 'PARK') return 'P';
-            if (s === 'DRIVE') return 'D';
-            return null;
-        }
-
-        function vgateTp20DecodeDsgBlock(group, vals, raw) {
-            const primary = vgateTp20ParseDsgMode(vals, raw, 0);
-            const plausible = vgateTp20ParseDsgMode(vals, raw, 1);
-            return {
-                modeCode: primary !== null ? primary : plausible,
-                gearCode: group === 0x02 ? vgateTp20ParseDsgGear(vals, raw, 3) : null
-            };
-        }
-
-        function vgateTp20NormalizeDsgGear(modeCode, gearCode) {
-            if (gearCode === null || gearCode === undefined) return '';
-            const mode = VGATE_DSG_MODES[modeCode];
-            if (gearCode === 'D' && (mode === 'D' || mode === 'S' || mode === 'M')) return '';
-            return gearCode;
-        }
-
         function vgateTp20MapBlock(group, vals) {
             const u = {};
             const num = (i, min, max) => {
@@ -2623,76 +2452,6 @@
             } finally {
                 if (VGATE.session === session && VGATE.connected) await vgateTp20Close(session).catch(() => {});
                 if (failed) VGATE_TP20.retryAt = Date.now() + 5000;
-                VGATE.busy = false;
-            }
-        }
-
-        async function vgateTp20TcmPoll(session) {
-            if (VGATE.protocolMode !== 'TP20' || !VGATE.connected || VGATE.session !== session) return null;
-            if (VGATE.busy) return null;
-            if (VGATE_TP20.tcmRetryAt && Date.now() < VGATE_TP20.tcmRetryAt) return null;
-            VGATE.busy = true;
-            try {
-                if (!VGATE_TP20.open || VGATE_TP20.moduleId !== 2) {
-                    const ok = await vgateTp20Open(session, 2);
-                    if (!ok) {
-                        VGATE_TP20.tcmRetryAt = Date.now() + 5000;
-                        return null;
-                    }
-                }
-                let modeCode = null;
-                let gearCode = null;
-                let gotBlock = false;
-                for (const block of VGATE_TP20_TCM_BLOCKS) {
-                    if (VGATE.session !== session || !VGATE.connected) break;
-                    const kwp = await vgateTp20Request(session, '21' + vgateHex2(block.group));
-                    if (VGATE.session !== session || !VGATE.connected) break;
-                    if (!kwp) {
-                        vgateTp20Log('fara raspuns DSG grup ' + vgateHex2(block.group) + ', resetez canalul');
-                        VGATE_TP20.tcmRetryAt = Date.now() + 5000;
-                        return null;
-                    }
-                    if (kwp[0] === 0x7F) {
-                        vgateTp20Log('NRC ' + vgateHex2(kwp[2] || 0) + ' pe ' + block.name);
-                        continue;
-                    }
-                    if (kwp[0] !== 0x61 || kwp[1] !== block.group) {
-                        vgateTp20Log('raspuns neasteptat ' + block.name + ': ' + kwp.map(v => vgateHex2(v)).join(' '));
-                        continue;
-                    }
-                    if (kwp.length < 14) {
-                        vgateTp20Log('raspuns scurt ' + block.name + ': ' + kwp.map(v => vgateHex2(v)).join(' '));
-                        continue;
-                    }
-                    gotBlock = true;
-                    const raw = kwp.slice(2, 14);
-                    const vals = vgateTp20DecodeFrame(raw);
-                    const dsg = vgateTp20DecodeDsgBlock(block.group, vals, raw);
-                    vgateTp20Log('21 ' + vgateHex2(block.group) + ' << ' + kwp.map(v => vgateHex2(v)).join(' '));
-                    vgateTp20Log('  ' + block.name + ' = ' + vals.map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : String(v)).join(' | '));
-                    if (dsg.modeCode !== null) modeCode = dsg.modeCode;
-                    if (dsg.gearCode !== null) gearCode = dsg.gearCode;
-                }
-                if (!gotBlock) {
-                    VGATE_TP20.tcmRetryAt = Date.now() + 5000;
-                    return null;
-                }
-                VGATE_TP20.tcmRetryAt = 0;
-                if (modeCode === null && gearCode !== null) {
-                    if (gearCode === 'P' || gearCode === 'R' || gearCode === 'N') modeCode = VGATE_DSG_MODES.indexOf(gearCode);
-                    else if (/^[1-6]$/.test(gearCode)) modeCode = VGATE_DSG_MODES.indexOf('D');
-                }
-                gearCode = vgateTp20NormalizeDsgGear(modeCode, gearCode);
-                if (modeCode === null && !gearCode) return null;
-                vgateTp20Log('DSG citit: mod=' + (modeCode !== null ? (VGATE_DSG_MODES[modeCode] || modeCode) : '--') + ' treapta=' + (gearCode !== null ? (gearCode || '--') : '--'));
-                return { modeCode, gearCode };
-            } catch (e) {
-                VGATE_TP20.lastError = e && e.message ? e.message : String(e);
-                vgateTp20Log('ERR: ' + VGATE_TP20.lastError);
-                VGATE_TP20.tcmRetryAt = Date.now() + 5000;
-                return null;
-            } finally {
-                if (VGATE.session === session && VGATE.connected) await vgateTp20Close(session).catch(() => {});
                 VGATE.busy = false;
             }
         }
@@ -3160,29 +2919,48 @@
             const dial = document.getElementById('tach-dial');
             if (dial) dial.classList.toggle('redline', v >= 4500);
         }
-        function setCoolantGauge(v) {
-            if (!isFinite(v)) return;
-            const pct = Math.max(0, Math.min(1, (v - 50) / 80));
+        const VGATE_TEMP_RANGES = {
+            water: { cold: 70, hot: 105 },
+            oil: { cold: 70, hot: 130 },
+            air: { cold: 10, hot: 55 }
+        };
+        function setTempState(key, value) {
+            const range = VGATE_TEMP_RANGES[key];
+            const n = (value === null || value === undefined || value === '') ? NaN : Number(value);
+            let state = 'unknown';
+            if (range && isFinite(n)) state = n < range.cold ? 'cold' : (n > range.hot ? 'hot' : 'optimal');
+            const arc = document.getElementById('temp-arc-' + key);
+            const readout = document.getElementById('temp-' + key);
+            for (const el of [arc, readout]) {
+                if (!el) continue;
+                el.classList.remove('unknown', 'cold', 'optimal', 'hot');
+                el.classList.add(state);
+            }
+            return state;
+        }
+        function setCoolantGauge(v, updateState) {
+            const n = (v === null || v === undefined || v === '') ? NaN : Number(v);
+            if (!isFinite(n)) {
+                if (updateState !== false) setTempState('water', null);
+                return;
+            }
+            const pct = Math.max(0, Math.min(1, (n - 50) / 80));
             const needle = document.getElementById('cool-needle');
             const arc = document.getElementById('cool-arc');
             if (needle) needle.style.transform = 'rotate(' + (GAUGE_MIN_ANGLE + pct * GAUGE_SWEEP) + 'deg)';
             if (arc) arc.style.strokeDashoffset = String(100 * (1 - pct));
-            const dial = document.getElementById('cool-dial');
-            if (dial) {
-                dial.classList.toggle('hot', v >= 105);
-                dial.classList.toggle('cold', v <= 60);
-            }
+            if (updateState !== false) setTempState('water', n);
         }
         let gaugeDataSeen = false;
         function playStartupSweep() {
             requestAnimationFrame(() => {
                 setRpmGauge(6000);
-                setCoolantGauge(130);
+                setCoolantGauge(130, false);
             });
             setTimeout(() => {
                 if (!gaugeDataSeen) {
                     setRpmGauge(0);
-                    setCoolantGauge(50);
+                    setCoolantGauge(50, false);
                 }
             }, 650);
         }
@@ -3239,10 +3017,6 @@
                     ui[k] = v;
                 }
             }
-            if (('oilLevel' in ui) || ('oilTemp' in ui)) {
-                if (!('oilLevel' in ui) && VGATE_UI_STATE.oilLevel !== undefined) ui.oilLevel = VGATE_UI_STATE.oilLevel;
-                if (!('oilTemp' in ui) && VGATE_UI_STATE.oilTemp !== undefined) ui.oilTemp = VGATE_UI_STATE.oilTemp;
-            }
             if (('boostAct' in ui) || ('boostReq' in ui)) {
                 if (!('boostAct' in ui) && VGATE_UI_STATE.boostAct !== undefined) ui.boostAct = VGATE_UI_STATE.boostAct;
                 if (!('boostReq' in ui) && VGATE_UI_STATE.boostReq !== undefined) ui.boostReq = VGATE_UI_STATE.boostReq;
@@ -3292,12 +3066,19 @@
 
             vgatePerfUpdate(d);
 
-            if (d.oilTemp !== undefined) document.getElementById('c-oilTemp').innerText = d.oilTemp + '°C';
-            if (d.oilLevel !== undefined) document.getElementById('c-oilLevel').innerText = d.oilLevel + ' mm';
+            if (d.oilTemp !== undefined) {
+                const n = Number(d.oilTemp);
+                document.getElementById('c-oilTemp').innerText = isFinite(n) ? Math.round(n) : '--';
+                setTempState('oil', isFinite(n) ? n : null);
+            }
             if (d.speed !== undefined) document.getElementById('c-speed').innerText = d.speed;
             if (d.load !== undefined) document.getElementById('c-load').innerText = d.load;
             if (d.maf !== undefined) document.getElementById('c-maf').innerText = d.maf;
-            if (d.intakeTemp !== undefined) document.getElementById('c-intakeTemp').innerText = d.intakeTemp;
+            if (d.intakeTemp !== undefined) {
+                const n = Number(d.intakeTemp);
+                document.getElementById('c-intakeTemp').innerText = isFinite(n) ? Math.round(n) : '--';
+                setTempState('air', isFinite(n) ? n : null);
+            }
             if (d.battery !== undefined) {
                 const bat = Number(d.battery);
                 document.getElementById('c-battery').innerText = isFinite(bat) ? bat.toFixed(1) : '--';
@@ -3324,10 +3105,9 @@
                 document.getElementById('e-n75').innerText = Number.isFinite(n75) ? n75.toFixed(1) + "%" : '--';
             }
             if (d.battery !== undefined) document.getElementById('e-battery').innerText = d.battery + 'V';
-            if (d.oilLevel !== undefined || d.oilTemp !== undefined) {
-                const lvl = d.oilLevel !== undefined ? d.oilLevel + 'mm' : '--';
-                const tmp = d.oilTemp !== undefined ? d.oilTemp + '°C' : '--';
-                document.getElementById('e-oil').innerText = lvl + ' / ' + tmp;
+            if (d.oilTemp !== undefined) {
+                const n = Number(d.oilTemp);
+                document.getElementById('e-oil').innerText = isFinite(n) ? Math.round(n) + '°C' : '--';
             }
 
             // Injectors tab
@@ -3392,76 +3172,6 @@
             if (el) el.innerText = '--';
         }
 
-        function vgateDsgModeFromCode(code) {
-            const n = Number(code);
-            if (!isFinite(n)) return null;
-            return VGATE_DSG_MODES[n] || null;
-        }
-
-        function vgateDsgGearFromCode(code) {
-            if (code === null || code === undefined) return null;
-            if (typeof code === 'string') {
-                const s = code.trim().toUpperCase();
-                if (!s) return '';
-                if (/^[PRND]$/.test(s)) return s;
-                if (/^[1-6]$/.test(s)) return s;
-                const m = s.match(/^(?:D|S|M|G)?([1-6])$/);
-                if (m) return m[1];
-                if (!isFinite(Number(s))) return null;
-            }
-            const n = Number(code);
-            if (!isFinite(n)) return null;
-            if (n === 0) return '';
-            if (n === 12) return 'R';
-            if (n >= 2 && n <= 7) return String(n - 1);
-            if (n >= 1 && n <= 6) return String(n);
-            return null;
-        }
-
-        function vgateDsgEstimate(speed, rpm) {
-            const v = Number(speed), r = Number(rpm);
-            if (!isFinite(v)) return null;
-            if (v <= 0) {
-                return { mode: 'P', gear: 'P', source: 'fallback' };
-            }
-            if (!isFinite(r) || r <= 0) return { mode: 'D', gear: '', source: 'fallback' };
-            const ratio = r / v;
-            let best = null, bestErr = Infinity;
-            for (const g of VGATE_DSG6_GEARS) {
-                const err = Math.abs(ratio - g.rpmPerKmh) / g.rpmPerKmh;
-                if (err < bestErr) { bestErr = err; best = g; }
-            }
-            if (best && bestErr <= 0.22) return { mode: 'D', gear: String(best.gear), source: 'fallback' };
-            return { mode: 'D', gear: '', source: 'fallback' };
-        }
-
-        function vgateRenderDsg() {
-            const mode = VGATE_PERF.dsgMode;
-            const gear = VGATE_PERF.dsgGear;
-            const source = VGATE_PERF.dsgSource;
-            const active = mode === 'M' ? 'S' : mode;
-            if (document.querySelectorAll) {
-                document.querySelectorAll('#dsg-letters [data-dsg-mode]').forEach(el => {
-                    el.classList.toggle('active', el.dataset.dsgMode === active);
-                });
-            }
-            let text = '--';
-            if (mode === 'P' || mode === 'R' || mode === 'N') text = mode;
-            else if (mode) {
-                if (gear === 'R') text = 'R';
-                else if (gear) text = mode + gear;
-                else text = mode;
-            } else if (gear) text = 'D' + gear;
-            const gearEl = document.getElementById('perf-dsg-gear');
-            if (gearEl) {
-                gearEl.innerText = text;
-                gearEl.classList.toggle('dsg-red', mode === 'D' || mode === 'S' || mode === 'M');
-                gearEl.classList.toggle('dsg-cyan', mode === 'P' || mode === 'R' || mode === 'N');
-            }
-            const sourceEl = document.getElementById('perf-dsg-source');
-            if (sourceEl) sourceEl.innerText = source === 'tcm' ? 'TCM' : 'ESTIMAT';
-        }
-
         function setDpfRing(pct, grams) {
             const ring = document.getElementById('perf-dpf-ring');
             const pctEl = document.getElementById('perf-dpf-pct');
@@ -3495,61 +3205,8 @@
             if (gramsEl) gramsEl.innerText = shownG !== null ? shownG.toFixed(1) + ' g' : '-- g';
         }
 
-        function vgateRenderAccel(elapsed) {
-            const a = VGATE_PERF.accel;
-            const t = elapsed !== undefined ? elapsed : (a.running ? (Date.now() - a.startAt) / 1000 : null);
-            const e50 = document.getElementById('perf-accel-50');
-            const e100 = document.getElementById('perf-accel-100');
-            if (e50) e50.innerText = a.t50 !== null ? a.t50.toFixed(2) : (a.running && t !== null ? t.toFixed(2) : '--');
-            if (e100) e100.innerText = a.t100 !== null ? a.t100.toFixed(2) : (a.running && t !== null ? t.toFixed(2) : '--');
-        }
-
-        function vgateAccelUpdate(speed) {
-            const v = Number(speed);
-            if (!isFinite(v)) return;
-            const a = VGATE_PERF.accel;
-            if (v <= 0) {
-                if (a.running && a.t100 === null) { a.t50 = null; a.t100 = null; }
-                a.running = false;
-                a.armed = true;
-                vgateRenderAccel();
-                return;
-            }
-            if (a.armed) {
-                a.armed = false;
-                a.running = true;
-                a.startAt = Date.now();
-                a.t50 = null;
-                a.t100 = null;
-            }
-            if (!a.running) return;
-            const elapsed = (Date.now() - a.startAt) / 1000;
-            if (a.t50 === null && v >= 50) a.t50 = elapsed;
-            if (a.t100 === null && v >= 100) a.t100 = elapsed;
-            if (a.t50 !== null && a.t100 !== null) a.running = false;
-            vgateRenderAccel(elapsed);
-        }
-
-        function resetAccelTimer() {
-            const v = Number(VGATE_PERF.speed);
-            VGATE_PERF.accel = { armed: !isFinite(v) || v <= 0, running: false, startAt: 0, t50: null, t100: null };
-            vgateRenderAccel();
-        }
-
-        function vgateAccelTick() {
-            if (VGATE_PERF.accel.running) vgateRenderAccel();
-        }
-
         function vgatePerfUpdate(d) {
             const perf = VGATE_PERF;
-            if (d.speed !== undefined) {
-                const s = Number(d.speed);
-                if (isFinite(s)) perf.speed = s;
-            }
-            if (d.rpm !== undefined) {
-                const r = Number(d.rpm);
-                if (isFinite(r)) perf.rpm = r;
-            }
             let boostBar = null;
             if (d.map !== undefined) {
                 const mbar = vgateMapToMbar(d.map);
@@ -3566,21 +3223,6 @@
                     if (peakEl) peakEl.innerText = formatBoostBar(boostBar);
                 }
             }
-            if (d.dsgModeCode !== undefined) perf.dsgMode = vgateDsgModeFromCode(d.dsgModeCode);
-            if (d.dsgGearCode !== undefined) perf.dsgGear = vgateDsgGearFromCode(d.dsgGearCode);
-            if (d.dsgSource !== undefined) perf.dsgSource = d.dsgSource === 'tcm' ? 'tcm' : 'fallback';
-            const tcmFresh = VGATE_TCM.online && (Date.now() - VGATE_TCM.lastAt < 20000);
-            if ((d.speed !== undefined || d.rpm !== undefined || d.dsgSource === 'fallback') && !(perf.dsgSource === 'tcm' && tcmFresh)) {
-                const est = vgateDsgEstimate(perf.speed, perf.rpm);
-                if (est) {
-                    perf.dsgMode = est.mode;
-                    perf.dsgGear = est.gear;
-                    perf.dsgSource = est.source;
-                }
-            }
-            vgateRenderDsg();
-            if (d.speed !== undefined) vgateAccelUpdate(d.speed);
-            else if (perf.accel.running) vgateRenderAccel();
             const hasSoot = d.soot !== undefined && isFinite(Number(d.soot));
             const massField = d.sootMass !== undefined ? d.sootMass : (d.dpfSootMass !== undefined ? d.dpfSootMass : d.dpfMass);
             const hasMass = massField !== undefined && isFinite(Number(massField));
@@ -3666,9 +3308,6 @@
             initProfile();
             setBoostGauge(null);
             setDpfRing(null, null);
-            vgateRenderDsg();
-            vgateRenderAccel();
-            setInterval(vgateAccelTick, 100);
             const savedOtaToken = localStorage.getItem('vag_ota_token');
             if (savedOtaToken) { const ot = document.getElementById('otaToken'); if (ot) ot.value = savedOtaToken; }
             initDragAndDrop();
