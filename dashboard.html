@@ -1139,7 +1139,7 @@
                 <button class="btn btn-mini" onclick="sendUdsCustomProbe()">Trimite</button>
             </div>
             <pre id="uds-raw-log" style="max-height:240px; overflow:auto; font-size:0.7rem; line-height:1.35;">Raw log activ. Conectează OBD2 BLE și deschide tabul Erori DTC.</pre>
-            <div style="font-size:0.68rem;color:var(--text-muted);margin-top:6px;">Console: <code>vagUdsRawText()</code> sau <code>VAG_UDS.raw</code>. Logul se completează automat doar cu date OBD; probele UDS/KWP și TP2.0 rămân manuale.</div>
+            <div style="font-size:0.68rem;color:var(--text-muted);margin-top:6px;">Console: <code>vagUdsRawText()</code> sau <code>VAG_UDS.raw</code>. Logul se completează automat cu date OBD și cu temperatura ulei din cluster (VAG 202F); probele UDS/KWP și TP2.0 rămân manuale.</div>
         </div>
 
         <!-- Mini-Dicționar 30 Erori VAG -->
@@ -1464,6 +1464,7 @@
         const VGATE_FAST_INTERVAL_MS = 180;
         const VGATE_FAST_SLOW_EVERY = 6;
         const VGATE_FAST_STATE = { tick: 0, slowIndex: 0 };
+        const VGATE_OIL_POLL_INTERVAL_MS = 10000;
 
         function vgateSetStatus(text) {
             document.getElementById('btn-src-vgate').innerText = 'OBD2 BLE' + (text === 'OFF' ? '' : ' · ' + text);
@@ -1654,6 +1655,7 @@
             VGATE_FAST_STATE.tick = 0;
             VGATE_FAST_STATE.slowIndex = 0;
             vgateFastPollLoop(session);
+            vgateOilPollLoop(session);
         }
 
         function vgateOnDisconnect() {
@@ -1701,6 +1703,25 @@
                 updateUI(d);
             } finally {
                 if (VGATE.session === session) VGATE.busy = false;
+            }
+        }
+
+        async function vgateOilPollOnce(session) {
+            if (!VGATE_VEHICLE.isVag) return;
+            if (!VGATE.connected || VGATE.session !== session) return;
+            if (!(await vgateWaitBusIdle(session, 1500))) return;
+            const q = VGATE_UDS_CLUSTER.find(x => x.did === '202F');
+            if (!q) return;
+            const clu = await vgateUdsReadGroup(session, VGATE_UDS_GROUPS.cluster, [q]);
+            if (VGATE.session !== session) return;
+            if (Object.keys(clu).length) updateUI(clu);
+        }
+
+        async function vgateOilPollLoop(session) {
+            while (VGATE.connected && VGATE.session === session) {
+                const t0 = Date.now();
+                try { await vgateOilPollOnce(session); } catch (e) { /* reincearca la urmatorul tick */ }
+                await sleep(Math.max(0, VGATE_OIL_POLL_INTERVAL_MS - (Date.now() - t0)));
             }
         }
 
