@@ -1456,6 +1456,7 @@
         ];
         const VGATE_SLOW_OBD_POLL = [
             { key: 'coolantTemp', ...obdPid('0105', b => b[0] - 40) },
+            { key: 'oilTemp', ...obdPid('015C', b => b[0] - 40) },
             { key: 'load', ...obdPid('0104', b => (b[0] * 100 / 255).toFixed(1)) },
             { key: 'intakeTemp', ...obdPid('010F', b => b[0] - 40) },
             { key: 'battery', cmd: 'ATRV', fn: r => { let m = r.match(/(\d+(?:\.\d+)?)\s*V/); return m ? parseFloat(m[1]) : null; } }
